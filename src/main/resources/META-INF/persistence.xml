@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence xmlns="http://xmlns.jcp.org/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/persistence
+                                 http://xmlns.jcp.org/xml/ns/persistence/persistence_2_2.xsd"
+             version="2.2">
+
+    <!--
+        persistence-unit: SmartShopPU
+        Provider: Hibernate 5.6.x + HikariCP 5.x
+        hbm2ddl.auto = validate — không tự tạo bảng, chỉ kiểm tra schema khớp với Entity
+    -->
+    <persistence-unit name="SmartShopPU" transaction-type="RESOURCE_LOCAL">
+
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+
+        <!-- ========== Khai báo đủ 12 Entity class ========== -->
+        <class>com.smartshop.entity.User</class>
+        <class>com.smartshop.entity.Address</class>
+        <class>com.smartshop.entity.Category</class>
+        <class>com.smartshop.entity.Product</class>
+        <class>com.smartshop.entity.ProductImage</class>
+        <class>com.smartshop.entity.Cart</class>
+        <class>com.smartshop.entity.CartItem</class>
+        <class>com.smartshop.entity.Order</class>
+        <class>com.smartshop.entity.OrderDetail</class>
+        <class>com.smartshop.entity.Review</class>
+        <class>com.smartshop.entity.ReviewImage</class>
+        <class>com.smartshop.entity.Notification</class>
+
+        <!-- Chỉ scan các class đã khai báo bên trên -->
+        <exclude-unlisted-classes>true</exclude-unlisted-classes>
+
+        <properties>
+
+            <!-- ========== Tích hợp HikariCP qua hibernate-hikaricp module ========== -->
+            <property name="hibernate.connection.provider_class"
+                      value="org.hibernate.hikaricp.internal.HikariCPConnectionProvider"/>
+
+            <!-- Thông tin kết nối (truyền qua HikariCP) -->
+            <property name="hibernate.hikari.jdbcUrl"
+                      value="jdbc:mysql://localhost:3306/smartshop?useSSL=false&amp;serverTimezone=Asia/Ho_Chi_Minh&amp;characterEncoding=UTF-8&amp;allowPublicKeyRetrieval=true"/>
+            <property name="hibernate.hikari.username"     value="root"/>
+            <property name="hibernate.hikari.password"     value="123456"/>
+            <property name="hibernate.hikari.driverClassName" value="com.mysql.cj.jdbc.Driver"/>
+
+            <!-- Cấu hình pool -->
+            <property name="hibernate.hikari.maximumPoolSize"  value="10"/>
+            <property name="hibernate.hikari.minimumIdle"      value="5"/>
+            <property name="hibernate.hikari.connectionTimeout" value="30000"/>
+            <property name="hibernate.hikari.idleTimeout"      value="600000"/>
+            <property name="hibernate.hikari.maxLifetime"      value="1800000"/>
+            <property name="hibernate.hikari.poolName"         value="SmartShopJPAPool"/>
+
+            <!-- ========== Hibernate settings ========== -->
+            <!-- Dialect tối ưu cho MySQL 8.x -->
+            <property name="hibernate.dialect"
+                      value="org.hibernate.dialect.MySQL8Dialect"/>
+
+            <!--
+                validate: Hibernate kiểm tra schema hiện tại khớp với Entity,
+                KHÔNG tự tạo hay sửa bảng — đã có database.sql
+            -->
+            <property name="hibernate.hbm2ddl.auto" value="validate"/>
+
+            <!-- Hiển thị SQL ra console khi development -->
+            <property name="hibernate.show_sql"   value="true"/>
+            <property name="hibernate.format_sql" value="true"/>
+
+            <!-- Encoding -->
+            <property name="hibernate.connection.charSet"           value="UTF-8"/>
+            <property name="hibernate.connection.characterEncoding" value="UTF-8"/>
+            <property name="hibernate.connection.useUnicode"        value="true"/>
+
+        </properties>
+
+    </persistence-unit>
+
+</persistence>
