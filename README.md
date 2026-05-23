@@ -310,7 +310,7 @@ User gõ tự nhiên → AI phân tích thành bộ filter → query database.
 
 ## 👨‍💻 Tác giả
 
-**[Tên của bạn]**
+**[ Huỳnh Chí Thiện ]**
 - GitHub: [Thiez703](https://github.com/Thiez703/SmartShop.git)
 - Email: huynhchithien151@gmail.com
 
