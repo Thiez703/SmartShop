@@ -41,7 +41,7 @@ public class Product {
     private int stockQuantity;
 
     /** 0: ngừng bán, 1: đang bán */
-    @Column(name = "active", nullable = false)
+    @Column(name = "active", nullable = false, columnDefinition = "TINYINT")
     private boolean active;
 
     @Column(name = "created_at", nullable = false, updatable = false)

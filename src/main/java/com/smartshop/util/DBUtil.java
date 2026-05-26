@@ -11,7 +11,7 @@ import java.util.Properties;
 
 /**
  * Tiện ích kết nối JDBC thông qua HikariCP Connection Pool.
- * Cấu hình được đọc từ file resources/db.properties.
+ * Cấu hình được đọc từ file resources/config.properties.
  * Sử dụng: Connection conn = DBUtil.getConnection();
  */
 public class DBUtil {
@@ -22,11 +22,11 @@ public class DBUtil {
     static {
         try {
             Properties props = new Properties();
-            // Đọc db.properties từ classpath (src/main/resources)
+            // Đọc config.properties từ classpath (src/main/resources)
             InputStream inputStream = DBUtil.class.getClassLoader()
-                    .getResourceAsStream("db.properties");
+                    .getResourceAsStream("config.properties");
             if (inputStream == null) {
-                throw new RuntimeException("Không tìm thấy file db.properties trong classpath");
+                throw new RuntimeException("Không tìm thấy file config.properties trong classpath");
             }
             props.load(inputStream);
 
@@ -49,7 +49,7 @@ public class DBUtil {
             dataSource = new HikariDataSource(config);
 
         } catch (IOException e) {
-            throw new RuntimeException("Lỗi khi đọc file db.properties: " + e.getMessage(), e);
+            throw new RuntimeException("Lỗi khi đọc file config.properties: " + e.getMessage(), e);
         }
     }
 

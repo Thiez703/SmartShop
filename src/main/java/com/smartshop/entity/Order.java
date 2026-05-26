@@ -41,7 +41,7 @@ public class Order {
      * Trạng thái đơn hàng — dùng EnumType.STRING để lưu đúng tên enum vào cột ENUM của MySQL.
      */
     @Enumerated(EnumType.STRING)
-    @Column(name = "status", nullable = false)
+    @Column(name = "status", nullable = false, columnDefinition = "ENUM('PENDING','CONFIRMED','SHIPPING','DELIVERED','CANCELLED')")
     private OrderStatus status;
 
     @Column(name = "cancel_reason", columnDefinition = "TEXT")

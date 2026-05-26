@@ -1,0 +1,223 @@
+.page-wrapper {
+    background: var(--bg);
+    padding: 32px 0 56px;
+    min-height: 70vh;
+}
+
+.review-card {
+    background: #fff;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 32px;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.review-card-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+/* Product info */
+.review-product {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 28px;
+}
+
+.review-product-img {
+    width: 70px;
+    height: 70px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #f0f0f0;
+    flex-shrink: 0;
+}
+
+.review-product-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.review-product-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.review-product-cat {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 3px;
+}
+
+/* Star selector */
+.star-selector {
+    margin-bottom: 24px;
+}
+
+.star-selector-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 12px;
+}
+
+.stars-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.star-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 36px;
+    color: #E0E0E0;
+    padding: 0;
+    transition: var(--transition);
+    line-height: 1;
+}
+
+.star-btn.active, .star-btn.hovered {
+    color: #FFA726;
+}
+
+.star-text {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-left: 8px;
+    font-weight: 500;
+}
+
+/* Comment */
+.review-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 8px;
+}
+
+.review-textarea {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 14px;
+    line-height: 1.6;
+    outline: none;
+    resize: vertical;
+    min-height: 120px;
+    font-family: 'Inter', sans-serif;
+    transition: var(--transition);
+}
+
+.review-textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(243, 112, 33, .10);
+}
+
+/* Image upload */
+.upload-section {
+    margin-bottom: 24px;
+}
+
+.upload-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 1.5px dashed var(--border);
+    border-radius: 10px;
+    padding: 12px 20px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-muted);
+    transition: var(--transition);
+    background: #fafafa;
+}
+
+.upload-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: #FFF8F4;
+}
+
+.upload-btn input {
+    display: none;
+}
+
+.preview-grid {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+
+.preview-item {
+    position: relative;
+    width: 80px;
+    height: 80px;
+}
+
+.preview-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+}
+
+.preview-remove {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    background: #dc3545;
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    font-size: 11px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Submit */
+.btn-submit {
+    width: 100%;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: 'Inter', sans-serif;
+}
+
+.btn-submit:hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+}

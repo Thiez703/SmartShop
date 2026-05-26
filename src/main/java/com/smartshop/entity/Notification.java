@@ -33,7 +33,7 @@ public class Notification {
     private String message;
 
     /** 0: chưa đọc, 1: đã đọc */
-    @Column(name = "is_read", nullable = false)
+    @Column(name = "is_read", nullable = false, columnDefinition = "TINYINT")
     private boolean isRead;
 
     @Column(name = "created_at", nullable = false, updatable = false)

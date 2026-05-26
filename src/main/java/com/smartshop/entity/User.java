@@ -36,11 +36,11 @@ public class User {
     private String email;
 
     /** 0: khách hàng, 1: quản trị viên */
-    @Column(name = "is_admin", nullable = false)
+    @Column(name = "is_admin", nullable = false, columnDefinition = "TINYINT")
     private boolean isAdmin;
 
     /** 0: bị khóa, 1: đang hoạt động */
-    @Column(name = "active", nullable = false)
+    @Column(name = "active", nullable = false, columnDefinition = "TINYINT")
     private boolean active;
 
     @Column(name = "created_at", nullable = false, updatable = false)

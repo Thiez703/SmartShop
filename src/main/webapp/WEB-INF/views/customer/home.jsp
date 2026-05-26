@@ -320,10 +320,6 @@
                                         <%-- Badge "Mới" --%>
                                         <span class="badge-new">Mới</span>
 
-                                        <%-- Nút yêu thích --%>
-                                        <button class="btn-wishlist" title="Yêu thích"
-                                                onclick="event.stopPropagation()"><i class="bi bi-heart"></i></button>
-
                                         <%-- Nút thêm giỏ (hiện khi hover card) --%>
                                         <button class="btn-add-cart"
                                                 data-id="${product.id}"
@@ -416,17 +412,11 @@
             </div>
         </div>
     </nav>
-    <script>
-        function goPage(p) {
-            const url = new URL(window.location.href);
-            url.searchParams.set('page', p);
-            window.location.href = url.toString();
-        }
-    </script>
     </c:if>
     <!-- END PAGINATION -->
 
 </main>
 <!-- END MAIN -->
 
+<c:set var="extraJs" value="/assets/js/pages/home.js" scope="request"/>
 <jsp:include page="/WEB-INF/views/common/footer.jsp"/>

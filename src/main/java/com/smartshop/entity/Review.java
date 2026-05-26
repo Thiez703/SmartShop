@@ -39,7 +39,7 @@ public class Review {
     private Product product;
 
     /** Số sao đánh giá: 1–5 */
-    @Column(name = "rating", nullable = false)
+    @Column(name = "rating", nullable = false, columnDefinition = "TINYINT")
     private int rating;
 
     @Column(name = "comment", columnDefinition = "TEXT")

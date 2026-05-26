@@ -1,0 +1,360 @@
+:root {
+    --primary: #F37021;
+    --primary-dark: #E65100;
+    --secondary: #0066B3;
+    --bg: #F5F7FA;
+    --text: #212121;
+    --text-muted: #757575;
+    --border: #E0E0E0;
+    --radius: 12px;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+.admin-layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.admin-main {
+    flex: 1;
+    margin-left: 240px;
+    display: flex;
+    flex-direction: column;
+}
+
+@media (max-width: 991.98px) {
+    .admin-main {
+        margin-left: 0;
+    }
+}
+
+/* Topbar */
+.admin-topbar {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 0 28px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.topbar-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.topbar-date {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.btn-notif {
+    background: none;
+    border: none;
+    font-size: 20px;
+    color: var(--text-muted);
+    cursor: pointer;
+    position: relative;
+    padding: 4px 6px;
+}
+
+.btn-notif:hover {
+    color: var(--text);
+}
+
+.notif-badge {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    background: var(--primary);
+    color: #fff;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    font-size: 9px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Content */
+.admin-content {
+    padding: 28px;
+    flex: 1;
+}
+
+/* Stat cards */
+.stat-card {
+    background: #fff;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 22px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: all .2s;
+}
+
+.stat-card:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, .08);
+    transform: translateY(-2px);
+}
+
+.stat-icon-wrap {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+}
+
+.stat-icon-orange {
+    background: #FFF3E0;
+    color: var(--primary);
+}
+
+.stat-icon-blue {
+    background: #E3F2FD;
+    color: var(--secondary);
+}
+
+.stat-icon-green {
+    background: #E8F5E9;
+    color: #2E7D32;
+}
+
+.stat-icon-purple {
+    background: #F3E5F5;
+    color: #6A1B9A;
+}
+
+.stat-number {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1;
+}
+
+.stat-label {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 3px;
+}
+
+.stat-growth {
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    margin-top: 6px;
+}
+
+.growth-up {
+    color: #2E7D32;
+}
+
+.growth-down {
+    color: #dc3545;
+}
+
+/* Section heading */
+.section-heading {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Table */
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.admin-table th {
+    padding: 10px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    background: #fafafa;
+}
+
+.admin-table td {
+    padding: 13px 14px;
+    font-size: 13px;
+    color: var(--text);
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+}
+
+.admin-table tr:last-child td {
+    border-bottom: none;
+}
+
+.admin-table tr:hover td {
+    background: #fafafa;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 20px;
+}
+
+.badge-pending {
+    background: #FFF8E1;
+    color: #F57F17;
+}
+
+.badge-confirmed {
+    background: #E3F2FD;
+    color: #0066B3;
+}
+
+.badge-shipping {
+    background: #E0F7FA;
+    color: #00796B;
+}
+
+.badge-delivered {
+    background: #E8F5E9;
+    color: #2E7D32;
+}
+
+.badge-cancelled {
+    background: #FFEBEE;
+    color: #C62828;
+}
+
+.btn-icon {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    transition: all .15s;
+}
+
+.btn-icon:hover {
+    background: var(--bg);
+}
+
+/* Top products */
+.top-prod-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.top-prod-item:last-child {
+    border-bottom: none;
+}
+
+.top-prod-img {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #f0f0f0;
+    flex-shrink: 0;
+}
+
+.top-prod-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.top-prod-name {
+    font-size: 13px;
+    font-weight: 500;
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.top-prod-sold {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.top-prod-bar {
+    height: 6px;
+    background: var(--border);
+    border-radius: 4px;
+    margin-top: 4px;
+    overflow: hidden;
+}
+
+.top-prod-fill {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 4px;
+}
+
+.card-box {
+    background: #fff;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    overflow: hidden;
+}
+
+.card-box-head {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.btn-view-all {
+    font-size: 13px;
+    color: var(--secondary);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.btn-view-all:hover {
+    text-decoration: underline;
+}

@@ -43,7 +43,7 @@ public class Address {
     private String detail;
 
     /** 1: địa chỉ mặc định */
-    @Column(name = "is_default", nullable = false)
+    @Column(name = "is_default", nullable = false, columnDefinition = "TINYINT")
     private boolean isDefault;
 
     // ==================== Quan hệ ====================

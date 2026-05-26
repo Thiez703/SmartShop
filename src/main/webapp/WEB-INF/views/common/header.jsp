@@ -9,18 +9,10 @@
     <meta name="description" content="SmartShop — Thương mại điện tử mini. Hàng ngàn sản phẩm, giao hàng tận nơi.">
 
     <!-- Bootstrap 5 CSS -->
-    <link rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/bootstrap.min.css">
 
     <!-- Bootstrap Icons -->
-    <link rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
-    <!-- Google Fonts: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
-          rel="stylesheet">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/bootstrap-icons.min.css">
 
     <!-- SmartShop Global CSS -->
     <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/style.css">
@@ -97,12 +89,6 @@
                         </ul>
                     </div>
                 </div>
-
-                <!-- Yêu thích -->
-                <a href="${pageContext.request.contextPath}/wishlist"
-                   class="nav-icon-btn d-none d-md-flex" title="Danh sách yêu thích">
-                    <i class="bi bi-heart"></i>
-                </a>
 
                 <!-- Giỏ hàng + mini dropdown -->
                 <div class="cart-wrapper">

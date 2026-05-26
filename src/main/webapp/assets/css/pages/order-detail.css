@@ -1,0 +1,349 @@
+.page-wrapper {
+    background: var(--bg);
+    padding: 28px 0 56px;
+}
+
+.page-heading {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+}
+
+.order-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 20px;
+}
+
+.badge-shipping {
+    background: #E0F7FA;
+    color: #00796B;
+}
+
+/* Progress stepper */
+.progress-stepper {
+    background: #fff;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 28px 32px;
+    margin-bottom: 20px;
+    overflow-x: auto;
+}
+
+.stepper-wrap {
+    display: flex;
+    align-items: flex-start;
+    min-width: 500px;
+}
+
+.stepper-step {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+}
+
+.stepper-step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 21px;
+    left: calc(50% + 22px);
+    width: calc(100% - 44px);
+    height: 2px;
+    background: var(--border);
+    z-index: 0;
+}
+
+.stepper-step.done:not(:last-child)::after {
+    background: #28a745;
+}
+
+.stepper-step.active:not(:last-child)::after {
+    background: linear-gradient(90deg, var(--primary) 50%, var(--border) 50%);
+}
+
+.step-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    border: 2px solid var(--border);
+    background: #fff;
+    color: var(--text-muted);
+    position: relative;
+    z-index: 1;
+    transition: var(--transition);
+}
+
+.stepper-step.done .step-circle {
+    background: #28a745;
+    border-color: #28a745;
+    color: #fff;
+}
+
+.stepper-step.active .step-circle {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(243, 112, 33, .3);
+}
+
+.step-label {
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 8px;
+    text-align: center;
+    color: var(--text-muted);
+}
+
+.stepper-step.done .step-label {
+    color: #28a745;
+}
+
+.stepper-step.active .step-label {
+    color: var(--primary);
+}
+
+.step-time {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: center;
+    margin-top: 2px;
+}
+
+/* Main content */
+.detail-card {
+    background: #fff;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    margin-bottom: 14px;
+}
+
+.detail-card-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    background: #fafafa;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Products table */
+.products-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.products-table th {
+    padding: 10px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    background: #fafafa;
+}
+
+.products-table td {
+    padding: 14px 16px;
+    font-size: 14px;
+    color: var(--text);
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+}
+
+.products-table tr:last-child td {
+    border-bottom: none;
+}
+
+.prod-cell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.prod-thumb {
+    width: 52px;
+    height: 52px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #f0f0f0;
+    flex-shrink: 0;
+}
+
+.prod-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.prod-name {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.text-primary-custom {
+    color: var(--primary);
+    font-weight: 700;
+}
+
+/* Info section */
+.info-block {
+    padding: 16px 20px;
+}
+
+.info-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+.info-row:last-child {
+    margin-bottom: 0;
+}
+
+.info-label {
+    color: var(--text-muted);
+    min-width: 120px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.info-value {
+    font-weight: 500;
+    color: var(--text);
+}
+
+/* Summary sidebar */
+.summary-box {
+    background: #fff;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 22px;
+    position: sticky;
+    top: 80px;
+}
+
+.summary-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.summary-row .label {
+    color: var(--text-muted);
+}
+
+.summary-row.total {
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+    margin-top: 6px;
+}
+
+.summary-row.total .value {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--primary);
+}
+
+.btn-danger-outline {
+    width: 100%;
+    background: #fff;
+    color: #dc3545;
+    border: 1.5px solid #dc3545;
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 12px;
+    transition: var(--transition);
+    font-family: 'Inter', sans-serif;
+}
+
+.btn-danger-outline:hover {
+    background: #dc3545;
+    color: #fff;
+}
+
+.btn-success-outline {
+    width: 100%;
+    background: #fff;
+    color: #2E7D32;
+    border: 1.5px solid #2E7D32;
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 8px;
+    transition: var(--transition);
+    font-family: 'Inter', sans-serif;
+}
+
+.btn-success-outline:hover {
+    background: #2E7D32;
+    color: #fff;
+}
+
+.btn-review {
+    width: 100%;
+    background: #fff;
+    color: var(--secondary);
+    border: 1.5px solid var(--secondary);
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 8px;
+    transition: var(--transition);
+    font-family: 'Inter', sans-serif;
+    text-decoration: none;
+}
+
+.btn-review:hover {
+    background: var(--secondary);
+    color: #fff;
+}

@@ -30,6 +30,6 @@ public class ProductImage {
     private String imageUrl;
 
     /** 1: ảnh đại diện chính của sản phẩm */
-    @Column(name = "is_main", nullable = false)
+    @Column(name = "is_main", nullable = false, columnDefinition = "TINYINT")
     private boolean isMain;
 }

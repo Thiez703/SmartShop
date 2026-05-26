@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-SmartShop is a Jakarta EE web application (WAR) built with Maven. It uses Jakarta Servlet 6.1, JPA (via `persistence.xml`), and JUnit 5 for testing. The target Java version is 8.
+SmartShop is a Java EE web application (WAR) built with Maven, targeting **Tomcat 9** (`javax.servlet` 4.0 / Java EE 8 APIs — not Jakarta EE). Compiled with **Java 21**. ORM is Hibernate 5.6 + HikariCP pooling. Testing uses JUnit 4.
 
 ## Build & Run Commands
 
@@ -22,20 +22,84 @@ SmartShop is a Jakarta EE web application (WAR) built with Maven. It uses Jakart
 ./mvnw clean package -DskipTests
 ```
 
-The WAR must be deployed to a Jakarta EE-compatible servlet container (e.g., Apache Tomcat 10+). There is no embedded server configured — deploy `target/SmartShop-1.0-SNAPSHOT.war` to your container manually or via IDE run configuration.
+Deploy `target/SmartShop-1.0-SNAPSHOT.war` to Tomcat 9 (not Tomcat 10+, which uses Jakarta namespace). No embedded server is configured.
+
+## Configuration
+
+**Two separate config files — do not confuse them:**
+
+- `src/main/resources/config.properties` — used by `DBUtil` (raw JDBC) and `EmailUtil`. Covers `db.*`, `mail.*`, `ai.gemini.*`, `app.*`.
+- `src/main/resources/META-INF/persistence.xml` — used by JPA/Hibernate. DB connection is **hardcoded** here (not read from `config.properties`). Update both files if changing DB credentials.
+
+Run `Database/database.sql` to create the schema. `hbm2ddl.auto=validate` means Hibernate checks but never modifies the schema.
 
 ## Architecture
 
-- **`src/main/java/com/smartshop/smartshop/`** — Servlet classes (Jakarta Servlet annotations used; no XML servlet mappings)
-- **`src/main/webapp/`** — JSP views and static resources
-- **`src/main/webapp/WEB-INF/web.xml`** — Minimal web descriptor (Jakarta EE 6.0 schema)
-- **`src/main/resources/META-INF/persistence.xml`** — JPA configuration (currently empty; add `persistence-unit` here when wiring a database)
+```
+Controller (Servlet) → DAO → Entity (JPA)
+```
 
-## Key Dependencies
+The Service layer is not yet implemented. Controllers currently call DAOs directly.
 
-| Dependency | Version | Scope |
+| Layer | Package | Status |
 |---|---|---|
-| `jakarta.servlet-api` | 6.1.0 | provided (container supplies it) |
-| `junit-jupiter-api/engine` | 5.13.2 | test |
+| Entities | `com.smartshop.entity` | 12 Lombok+JPA entities |
+| DAO interfaces | `com.smartshop.dao.interfaces` | `UserDAO` implemented |
+| DAO implementations | `com.smartshop.dao.impl` | `UserDAOImpl` implemented |
+| Services | `com.smartshop.service` | Not yet implemented |
+| Controllers | `com.smartshop.controller` | `LoginServlet`, `RegisterServlet`; `customer.HomeServlet` |
+| Filters | `com.smartshop.filter` | `CharsetFilter` (UTF-8, `/*`) |
+| Utilities | `com.smartshop.util` | `JPAUtil`, `DBUtil`, `EmailUtil` |
 
-JPA is structurally present (`persistence.xml`) but no JPA provider (e.g., Hibernate, EclipseLink) or JDBC driver is declared in `pom.xml` yet — add them when implementing database features.
+**Two database access paths exist in parallel:**
+1. **JPA/Hibernate** via `JPAUtil.getEntityManager()` — use for all entity CRUD.
+2. **Raw JDBC** via `DBUtil.getConnection()` — use only for complex queries where JPA is impractical.
+
+## DAO Pattern
+
+All DAOs use `JPAUtil.getEntityManager()` directly (no injection). The pattern for each method:
+
+```java
+EntityManager em = JPAUtil.getEntityManager();
+try {
+    em.getTransaction().begin();
+    // ... work ...
+    em.getTransaction().commit();
+} catch (Exception e) {
+    if (em.getTransaction().isActive()) em.getTransaction().rollback();
+    throw e;
+} finally {
+    em.close();
+}
+```
+
+Read-only queries skip `begin`/`commit`. See `UserDAOImpl` as the reference implementation.
+
+## Authentication
+
+- Session attribute: `sessionUser` (stores the `User` entity)
+- Role check: `user.isAdmin()` → redirects to `/admin`; otherwise `/home`
+- Password hashing: BCrypt (`org.mindrot.jbcrypt`)
+- Logged-in check: `req.getSession(false) != null && session.getAttribute("sessionUser") != null`
+
+## JSP Views
+
+Views are under `src/main/webapp/WEB-INF/views/` split by role:
+- `auth/` — login, register, forgot-password
+- `common/` — header, footer, 404, 500
+- `customer/` — home, product-list, product-detail, cart, checkout, orders, review
+- `admin/` — dashboard, product/order/user management, reports, ai-tools; layout in `admin/layout/`
+- `account/` — profile
+
+Static assets: `src/main/webapp/assets/{css,js,images}/`. User uploads: `src/main/webapp/uploads/{products,reviews}/`.
+
+## Entity Model
+
+- `User` → `Address` (1:N), `Cart` (1:1), `Order` (1:N), `Review` (1:N), `Notification` (1:N)
+- `Category` → `Product` (1:N)
+- `Product` → `ProductImage` (1:N), `CartItem` (1:N), `OrderDetail` (1:N), `Review` (1:N)
+- `Cart` → `CartItem` (1:N)
+- `Order` → `OrderDetail` (1:N); uses `OrderStatus` enum
+- `Review` → `ReviewImage` (1:N)
+
+All entities use Lombok (`@Getter`, `@Setter`, `@Builder`, `@NoArgsConstructor`, `@AllArgsConstructor`). Note: entities use `@Getter`/`@Setter` individually rather than `@Data` to avoid Lombok's `equals`/`hashCode` on JPA entities. Fetch strategy is `LAZY` throughout.
