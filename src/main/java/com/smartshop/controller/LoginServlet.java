@@ -79,8 +79,11 @@ public class LoginServlet extends HttpServlet {
             session.setMaxInactiveInterval(7 * 24 * 60 * 60);
         }
 
-        // Redirect admin về /admin, user thường về /home
-        if (user.isAdmin()) {
+        // Redirect theo tham số "redirect" nếu có, ngược lại dùng default theo role
+        String redirectParam = req.getParameter("redirect");
+        if (redirectParam != null && !redirectParam.trim().isEmpty()) {
+            resp.sendRedirect(redirectParam);
+        } else if (user.isAdmin()) {
             resp.sendRedirect(req.getContextPath() + "/admin");
         } else {
             resp.sendRedirect(req.getContextPath() + "/home");

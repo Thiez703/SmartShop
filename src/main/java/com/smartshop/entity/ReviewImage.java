@@ -8,7 +8,7 @@ import javax.persistence.*;
  * Entity ánh xạ bảng `review_image` — ảnh đính kèm trong đánh giá sản phẩm.
  */
 @Entity
-@Table(name = "review_image")
+@Table(name = "review_images")
 @Getter
 @Setter
 @NoArgsConstructor

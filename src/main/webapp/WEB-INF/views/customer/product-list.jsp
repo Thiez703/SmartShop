@@ -1,9 +1,14 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c"   uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="fn"  uri="http://java.sun.com/jsp/jstl/functions" %>
 <c:set var="pageTitle" value="Sản phẩm — SmartShop" scope="request"/>
 <c:set var="extraCss" value="/assets/css/pages/product-list.css" scope="request"/>
 <jsp:include page="/WEB-INF/views/common/header.jsp"/>
+
+<%-- Biến tiện ích --%>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<c:set var="noImg" value="${ctx}/assets/images/no-image.svg"/>
 
 <main class="page-wrapper">
 <div class="container">
@@ -11,7 +16,7 @@
     <!-- Breadcrumb -->
     <nav class="breadcrumb-wrap" aria-label="breadcrumb">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="${pageContext.request.contextPath}/"><i class="bi bi-house-door me-1"></i>Trang chủ</a></li>
+            <li class="breadcrumb-item"><a href="${ctx}/"><i class="bi bi-house-door me-1"></i>Trang chủ</a></li>
             <li class="breadcrumb-item active">Sản phẩm</li>
         </ol>
     </nav>
@@ -23,28 +28,32 @@
             <div class="filter-card">
                 <div class="filter-card-title">
                     <span><i class="bi bi-funnel-fill me-2 text-primary"></i>Bộ lọc</span>
-                    <a href="${pageContext.request.contextPath}/products" style="font-size:12px;color:var(--primary);text-decoration:none;font-weight:500;">Reset</a>
+                    <a href="${ctx}/products" style="font-size:12px;color:var(--primary);text-decoration:none;font-weight:500;">Reset</a>
                 </div>
 
                 <!-- Danh mục -->
                 <div class="filter-section">
                     <div class="filter-section-title">Danh mục</div>
-                    <label class="filter-check"><input type="checkbox" checked> Tất cả sản phẩm</label>
-                    <label class="filter-check"><input type="checkbox"> <i class="bi bi-phone me-1 text-secondary"></i>Điện thoại <span class="ms-auto text-muted" style="font-size:12px;">(48)</span></label>
-                    <label class="filter-check"><input type="checkbox"> <i class="bi bi-laptop me-1 text-secondary"></i>Laptop <span class="ms-auto text-muted" style="font-size:12px;">(32)</span></label>
-                    <label class="filter-check"><input type="checkbox"> <i class="bi bi-headphones me-1 text-secondary"></i>Âm thanh <span class="ms-auto text-muted" style="font-size:12px;">(25)</span></label>
-                    <label class="filter-check"><input type="checkbox"> <i class="bi bi-handbag me-1 text-secondary"></i>Thời trang <span class="ms-auto text-muted" style="font-size:12px;">(61)</span></label>
-                    <label class="filter-check"><input type="checkbox"> <i class="bi bi-house me-1 text-secondary"></i>Nhà cửa <span class="ms-auto text-muted" style="font-size:12px;">(40)</span></label>
-                    <label class="filter-check"><input type="checkbox"> <i class="bi bi-book me-1 text-secondary"></i>Sách <span class="ms-auto text-muted" style="font-size:12px;">(57)</span></label>
+                    <label class="filter-check">
+                        <input type="checkbox" class="cat-filter" value=""
+                               ${empty selectedCategoryId ? 'checked' : ''}> Tất cả sản phẩm
+                    </label>
+                    <c:forEach var="cat" items="${categories}">
+                        <label class="filter-check">
+                            <input type="checkbox" class="cat-filter" value="${cat.id}"
+                                   ${cat.id == selectedCategoryId ? 'checked' : ''}>
+                            <i class="bi ${cat.icon} me-1" style="font-size: 14px; opacity: 0.7;"></i> ${cat.name}
+                        </label>
+                    </c:forEach>
                 </div>
 
                 <!-- Giá -->
                 <div class="filter-section">
                     <div class="filter-section-title">Khoảng giá</div>
                     <div class="price-inputs">
-                        <input type="number" placeholder="Từ" min="0">
+                        <input type="number" id="minPrice" placeholder="Từ" min="0" value="${minPrice}">
                         <span class="price-sep">—</span>
-                        <input type="number" placeholder="Đến" min="0">
+                        <input type="number" id="maxPrice" placeholder="Đến" min="0" value="${maxPrice}">
                     </div>
                     <button class="btn btn-outline-secondary btn-sm w-100" style="border-radius:8px;font-size:13px;">Áp dụng</button>
                 </div>
@@ -53,22 +62,23 @@
                 <div class="filter-section">
                     <div class="filter-section-title">Đánh giá</div>
                     <div class="star-filter">
-                        <div class="star-option active">
+                        <div class="star-option ${empty minRating or minRating == 5 ? 'active' : ''}" data-rating="5">
                             <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
                             <span>5 sao</span>
                         </div>
-                        <div class="star-option">
+                        <div class="star-option ${minRating == 4 ? 'active' : ''}" data-rating="4">
                             <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star"></i>
                             <span>4 sao trở lên</span>
                         </div>
-                        <div class="star-option">
+                        <div class="star-option ${minRating == 3 ? 'active' : ''}" data-rating="3">
                             <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star"></i><i class="bi bi-star"></i>
                             <span>3 sao trở lên</span>
                         </div>
                     </div>
                 </div>
 
-                <button class="btn w-100 fw-600" style="background:var(--primary);color:#fff;border-radius:10px;padding:10px;font-size:14px;font-weight:600;border:none;">
+                <button class="btn w-100 fw-600" id="applyFilterBtn"
+                        style="background:var(--primary);color:#fff;border-radius:10px;padding:10px;font-size:14px;font-weight:600;border:none;">
                     <i class="bi bi-funnel me-1"></i> Áp dụng bộ lọc
                 </button>
             </div>
@@ -86,67 +96,125 @@
 
             <!-- Sort bar -->
             <div class="sort-bar">
-                <div class="sort-bar-left">Hiển thị <strong>12</strong> / 263 sản phẩm</div>
+                <div class="sort-bar-left">
+                    Hiển thị <strong>${fn:length(products)}</strong>
+                    <c:if test="${totalElements > 0}"> / ${totalElements}</c:if>
+                    sản phẩm
+                </div>
                 <div class="d-flex align-items-center gap-2">
                     <label for="sortSelect" style="font-size:13px;color:var(--text-muted);white-space:nowrap;">Sắp xếp:</label>
                     <select class="sort-select" id="sortSelect">
-                        <option>Phổ biến nhất</option>
-                        <option>Mới nhất</option>
-                        <option>Giá tăng dần</option>
-                        <option>Giá giảm dần</option>
-                        <option>Đánh giá cao nhất</option>
-                        <option>Bán chạy nhất</option>
+                        <option value="popular"   ${sortBy == 'popular'   ? 'selected' : ''}>Phổ biến nhất</option>
+                        <option value="newest"    ${sortBy == 'newest'    ? 'selected' : ''}>Mới nhất</option>
+                        <option value="price_asc" ${sortBy == 'price_asc' ? 'selected' : ''}>Giá tăng dần</option>
+                        <option value="price_desc"${sortBy == 'price_desc'? 'selected' : ''}>Giá giảm dần</option>
+                        <option value="rating"    ${sortBy == 'rating'    ? 'selected' : ''}>Đánh giá cao nhất</option>
+                        <option value="sold"      ${sortBy == 'sold'      ? 'selected' : ''}>Bán chạy nhất</option>
                     </select>
                 </div>
             </div>
 
-            <!-- Product Grid (12 cards tĩnh) -->
+            <!-- Product Grid -->
             <div class="products-grid-wrap">
                 <div class="row g-3">
 
-                    <c:forEach begin="1" end="12" var="i">
-                    <div class="col-6 col-md-4">
-                        <div class="product-card" onclick="location.href='${pageContext.request.contextPath}/product?id=${i}'">
-                            <div class="product-img-wrap">
-                                <img src="https://placehold.co/300x300/F5F7FA/BDBDBD?text=SP+${i}" alt="Sản phẩm ${i}" loading="lazy">
-                                <c:if test="${i <= 4}"><span class="badge-new">Mới</span></c:if>
-                                <button class="btn-wishlist" onclick="event.stopPropagation()" aria-label="Yêu thích"><i class="bi bi-heart"></i></button>
-                                <button class="btn-add-cart" data-id="${i}" data-name="Sản phẩm ${i}" onclick="event.stopPropagation()">
-                                    <i class="bi bi-cart-plus me-1"></i> Thêm vào giỏ
-                                </button>
-                            </div>
-                            <div class="product-info">
-                                <span class="product-category">Điện thoại</span>
-                                <div class="product-name">Sản phẩm mẫu số ${i} — Chất lượng cao cấp</div>
-                                <div class="product-rating">
-                                    <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-half"></i>
-                                    <span>(${i * 12 + 8})</span>
+                    <c:choose>
+                        <%-- Có sản phẩm từ servlet --%>
+                        <c:when test="${not empty products}">
+                            <c:forEach var="product" items="${products}">
+                                <div class="col-6 col-md-4">
+                                    <div class="product-card"
+                                         onclick="location.href='${ctx}/product?id=${product.id}'">
+                                        <div class="product-img-wrap">
+                                            <c:choose>
+                                                <c:when test="${not empty product.images}">
+                                                    <img src="${ctx}${product.images[0].imageUrl}"
+                                                         alt="${product.name}" loading="lazy"
+                                                         onerror="this.onerror=null;this.src='${noImg}'">
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <img src="${noImg}" alt="${product.name}" loading="lazy">
+                                                </c:otherwise>
+                                            </c:choose>
+                                            <span class="badge-new">Mới</span>
+                                            <button class="btn-wishlist" onclick="event.stopPropagation()" aria-label="Yêu thích">
+                                                <i class="bi bi-heart"></i>
+                                            </button>
+                                            <button class="btn-add-cart" data-id="${product.id}"
+                                                    data-name="${product.name}"
+                                                    onclick="event.stopPropagation()">
+                                                <i class="bi bi-cart-plus me-1"></i> Thêm vào giỏ
+                                            </button>
+                                        </div>
+                                        <div class="product-info">
+                                            <span class="product-category">
+                                                ${not empty product.category ? product.category.name : 'Sản phẩm'}
+                                            </span>
+                                            <div class="product-name">${product.name}</div>
+                                            <div class="product-rating">
+                                                <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                                                <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                                                <i class="bi bi-star-half"></i>
+                                                <span>(0)</span>
+                                            </div>
+                                            <div class="product-price-wrap">
+                                                <span class="price-sale">
+                                                    <fmt:formatNumber value="${product.price}" type="number" groupingUsed="true"/>₫
+                                                </span>
+                                                <c:if test="${product.active}">
+                                                    <span class="tag-freeship">Freeship</span>
+                                                </c:if>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div class="product-price-wrap">
-                                    <span class="price-sale">${i * 199000}₫</span>
-                                    <span class="price-original">${i * 299000}₫</span>
-                                    <c:if test="${i % 3 == 0}"><span class="tag-freeship">Freeship</span></c:if>
-                                </div>
+                            </c:forEach>
+                        </c:when>
+                        <%-- Không có sản phẩm --%>
+                        <c:otherwise>
+                            <div class="col-12 text-center py-5">
+                                <i class="bi bi-search" style="font-size:48px;color:var(--text-muted);"></i>
+                                <p class="mt-3" style="color:var(--text-muted);font-size:15px;">Không tìm thấy sản phẩm phù hợp.</p>
+                                <a href="${ctx}/products" class="btn btn-outline-primary btn-sm" style="border-radius:20px;">
+                                    Xem tất cả sản phẩm
+                                </a>
                             </div>
-                        </div>
-                    </div>
-                    </c:forEach>
+                        </c:otherwise>
+                    </c:choose>
 
                 </div>
             </div>
 
             <!-- Pagination -->
+            <c:if test="${totalPages > 1}">
             <div class="paging">
-                <button class="page-btn disabled">|&lt;</button>
-                <button class="page-btn disabled">&lt;</button>
-                <button class="page-btn active">1</button>
-                <button class="page-btn">2</button>
-                <button class="page-btn">3</button>
-                <span class="page-btn" style="pointer-events:none;border:none;">…</span>
-                <button class="page-btn">22</button>
-                <button class="page-btn">&gt;</button>
-                <button class="page-btn">&gt;|</button>
+                <button class="page-btn ${currentPage <= 1 ? 'disabled' : ''}"
+                        onclick="goPage(1)">|&lt;</button>
+                <button class="page-btn ${currentPage <= 1 ? 'disabled' : ''}"
+                        onclick="goPage(${currentPage - 1})">&lt;</button>
+
+                <c:forEach begin="1" end="${totalPages}" var="p">
+                    <c:choose>
+                        <c:when test="${p == currentPage}">
+                            <button class="page-btn active">${p}</button>
+                        </c:when>
+                        <c:when test="${p == 1 or p == totalPages
+                                        or (p >= currentPage - 2 and p <= currentPage + 2)}">
+                            <button class="page-btn" onclick="goPage(${p})">${p}</button>
+                        </c:when>
+                        <c:when test="${(p == currentPage - 3 and currentPage > 4)
+                                        or (p == currentPage + 3 and currentPage < totalPages - 3)}">
+                            <span class="page-btn" style="pointer-events:none;border:none;">…</span>
+                        </c:when>
+                    </c:choose>
+                </c:forEach>
+
+                <button class="page-btn ${currentPage >= totalPages ? 'disabled' : ''}"
+                        onclick="goPage(${currentPage + 1})">&gt;</button>
+                <button class="page-btn ${currentPage >= totalPages ? 'disabled' : ''}"
+                        onclick="goPage(${totalPages})">&gt;|</button>
             </div>
+            </c:if>
 
         </div><!-- /col-lg-9 -->
     </div><!-- /row -->
@@ -163,40 +231,58 @@
         <div class="filter-card">
             <div class="filter-section">
                 <div class="filter-section-title">Danh mục</div>
-                <label class="filter-check"><input type="checkbox" checked> Tất cả sản phẩm</label>
-                <label class="filter-check"><input type="checkbox"> <i class="bi bi-phone me-1"></i>Điện thoại</label>
-                <label class="filter-check"><input type="checkbox"> <i class="bi bi-laptop me-1"></i>Laptop</label>
-                <label class="filter-check"><input type="checkbox"> <i class="bi bi-headphones me-1"></i>Âm thanh</label>
-                <label class="filter-check"><input type="checkbox"> <i class="bi bi-handbag me-1"></i>Thời trang</label>
+                <label class="filter-check">
+                    <input type="checkbox" class="cat-filter-m" value=""
+                           ${empty selectedCategoryId ? 'checked' : ''}> Tất cả sản phẩm
+                </label>
+                <c:forEach var="cat" items="${categories}">
+                    <label class="filter-check">
+                        <input type="checkbox" class="cat-filter-m" value="${cat.id}"
+                               ${cat.id == selectedCategoryId ? 'checked' : ''}>
+                        <i class="bi ${cat.icon} me-1" style="font-size: 14px; opacity: 0.7;"></i> ${cat.name}
+                    </label>
+                </c:forEach>
             </div>
             <div class="filter-section">
                 <div class="filter-section-title">Khoảng giá</div>
                 <div class="price-inputs">
-                    <input type="number" placeholder="Từ" min="0">
+                    <input type="number" id="minPriceMobile" placeholder="Từ" min="0" value="${minPrice}">
                     <span class="price-sep">—</span>
-                    <input type="number" placeholder="Đến" min="0">
+                    <input type="number" id="maxPriceMobile" placeholder="Đến" min="0" value="${maxPrice}">
                 </div>
                 <button class="btn btn-outline-secondary btn-sm w-100" style="border-radius:8px;font-size:13px;">Áp dụng</button>
             </div>
             <div class="filter-section">
                 <div class="filter-section-title">Đánh giá</div>
                 <div class="star-filter">
-                    <div class="star-option active">
+                    <div class="star-option ${empty minRating or minRating == 5 ? 'active' : ''}" data-rating="5">
                         <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
                         <span>5 sao</span>
                     </div>
-                    <div class="star-option">
+                    <div class="star-option ${minRating == 4 ? 'active' : ''}" data-rating="4">
                         <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star"></i>
                         <span>4 sao trở lên</span>
                     </div>
                 </div>
             </div>
-            <button class="btn w-100" style="background:var(--primary);color:#fff;border-radius:10px;padding:10px;font-size:14px;font-weight:600;border:none;">
+            <button class="btn w-100" id="applyFilterBtnMobile"
+                    style="background:var(--primary);color:#fff;border-radius:10px;padding:10px;font-size:14px;font-weight:600;border:none;">
                 <i class="bi bi-funnel me-1"></i> Áp dụng bộ lọc
             </button>
         </div>
     </div>
 </div>
+
+<%-- goPage: chuyển trang, giữ nguyên các query param hiện tại --%>
+<script>
+if (typeof goPage === 'undefined') {
+    function goPage(p) {
+        var url = new URL(window.location.href);
+        url.searchParams.set('page', p);
+        window.location.href = url.toString();
+    }
+}
+</script>
 
 <c:set var="extraJs" value="/assets/js/pages/product-list.js" scope="request"/>
 <jsp:include page="/WEB-INF/views/common/footer.jsp"/>

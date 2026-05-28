@@ -12,7 +12,7 @@ import java.util.List;
  */
 @Entity
 @Table(
-    name = "review",
+    name = "reviews",
     uniqueConstraints = @UniqueConstraint(
         name = "unique_review",
         columnNames = {"user_id", "product_id"}

@@ -8,6 +8,11 @@
     <title>${not empty pageTitle ? pageTitle : 'SmartShop — Mua sắm thông minh'}</title>
     <meta name="description" content="SmartShop — Thương mại điện tử mini. Hàng ngàn sản phẩm, giao hàng tận nơi.">
 
+    <!-- Google Fonts — Inter (hỗ trợ tiếng Việt) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&subset=vietnamese&display=swap" rel="stylesheet">
+
     <!-- Bootstrap 5 CSS -->
     <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/bootstrap.min.css">
 
@@ -73,7 +78,7 @@
                                         <li>
                                             <a class="dropdown-item py-2 px-3"
                                                href="${pageContext.request.contextPath}/category?id=${cat.id}">
-                                                ${not empty cat.icon ? cat.icon : '📦'} ${cat.name}
+                                                <i class="bi ${cat.icon} me-2 text-primary-custom"></i> ${cat.name}
                                             </a>
                                         </li>
                                     </c:forEach>
@@ -108,7 +113,7 @@
                                     <c:if test="${s.index < 3}">
                                         <div class="d-flex gap-2 mb-2 align-items-center">
                                             <div style="width:44px;height:44px;border-radius:6px;overflow:hidden;background:#f0f0f0;flex-shrink:0;">
-                                                <img src="${not empty item.product.images ? item.product.images[0].imageUrl : pageContext.request.contextPath.concat('/assets/images/no-image.png')}"
+                                                <img src="${not empty item.product.images ? pageContext.request.contextPath.concat(item.product.images[0].imageUrl) : pageContext.request.contextPath.concat('/assets/images/no-image.png')}"
                                                      alt="${item.product.name}" style="width:100%;height:100%;object-fit:cover;">
                                             </div>
                                             <div class="flex-grow-1 overflow-hidden">

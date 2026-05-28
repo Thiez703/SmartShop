@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
  * Entity ánh xạ bảng `notification` — thông báo gửi đến người dùng.
  */
 @Entity
-@Table(name = "notification")
+@Table(name = "notifications")
 @Getter
 @Setter
 @NoArgsConstructor

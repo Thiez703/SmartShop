@@ -9,7 +9,7 @@ import javax.persistence.*;
  * Một sản phẩm có thể có nhiều ảnh, chỉ một ảnh là ảnh chính (is_main = 1).
  */
 @Entity
-@Table(name = "product_image")
+@Table(name = "product_images")
 @Getter
 @Setter
 @NoArgsConstructor

@@ -16,7 +16,12 @@
       "Bash(curl:*)",
       "Bash(ls:*)",
       "Bash(powershell -Command \"\nInvoke-WebRequest -Uri 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css' -OutFile 'D:/--Fpoly--/Semester03/JAVA3/SmartShop/src/main/webapp/assets/css/bootstrap.min.css';\nInvoke-WebRequest -Uri 'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css' -OutFile 'D:/--Fpoly--/Semester03/JAVA3/SmartShop/src/main/webapp/assets/css/bootstrap-icons.min.css';\nInvoke-WebRequest -Uri 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js' -OutFile 'D:/--Fpoly--/Semester03/JAVA3/SmartShop/src/main/webapp/assets/js/bootstrap.bundle.min.js';\nWrite-Host 'Done'\n\" 2>&1)",
-      "Bash(powershell -Command \"\nNew-Item -ItemType Directory -Force -Path 'D:/--Fpoly--/Semester03/JAVA3/SmartShop/src/main/webapp/assets/css/fonts' | Out-Null;\nInvoke-WebRequest -Uri 'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/fonts/bootstrap-icons.woff2' -OutFile 'D:/--Fpoly--/Semester03/JAVA3/SmartShop/src/main/webapp/assets/css/fonts/bootstrap-icons.woff2';\nInvoke-WebRequest -Uri 'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/fonts/bootstrap-icons.woff' -OutFile 'D:/--Fpoly--/Semester03/JAVA3/SmartShop/src/main/webapp/assets/css/fonts/bootstrap-icons.woff';\nWrite-Host 'Done'\n\" 2>&1)"
+      "Bash(powershell -Command \"\nNew-Item -ItemType Directory -Force -Path 'D:/--Fpoly--/Semester03/JAVA3/SmartShop/src/main/webapp/assets/css/fonts' | Out-Null;\nInvoke-WebRequest -Uri 'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/fonts/bootstrap-icons.woff2' -OutFile 'D:/--Fpoly--/Semester03/JAVA3/SmartShop/src/main/webapp/assets/css/fonts/bootstrap-icons.woff2';\nInvoke-WebRequest -Uri 'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/fonts/bootstrap-icons.woff' -OutFile 'D:/--Fpoly--/Semester03/JAVA3/SmartShop/src/main/webapp/assets/css/fonts/bootstrap-icons.woff';\nWrite-Host 'Done'\n\" 2>&1)",
+      "Bash(JAVA_HOME=\"C:/Program Files/Java/jdk-21\" ./mvnw clean package -DskipTests)",
+      "Read(//d/Program Files/**)",
+      "Bash(where java:*)",
+      "Bash(JAVA_HOME=\"/c/Program Files/Java/jdk-21.0.10\" ./mvnw clean package -DskipTests)",
+      "Bash(JAVA_HOME=\"/c/Program Files/Java/jdk-21.0.10\" ./mvnw clean compile -DskipTests)"
     ]
   }
 }

@@ -10,7 +10,7 @@ import java.math.BigDecimal;
  * Giá (price) được lưu lại tại thời điểm đặt hàng, tránh thay đổi khi giá sản phẩm cập nhật.
  */
 @Entity
-@Table(name = "order_detail")
+@Table(name = "order_details")
 @Getter
 @Setter
 @NoArgsConstructor

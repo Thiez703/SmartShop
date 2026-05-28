@@ -11,7 +11,7 @@ import java.util.List;
  * Quan hệ 1-1 với User: mỗi user chỉ có một giỏ hàng duy nhất.
  */
 @Entity
-@Table(name = "cart")
+@Table(name = "carts")
 @Getter
 @Setter
 @NoArgsConstructor

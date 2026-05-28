@@ -1,18 +1,113 @@
 package com.smartshop.controller.customer;
 
+import com.smartshop.dao.impl.CartDAOImpl;
+import com.smartshop.dao.interfaces.CartDAO;
+import com.smartshop.entity.CartItem;
+import com.smartshop.entity.User;
+
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.math.BigDecimal;
+import java.util.List;
 
 @WebServlet("/cart")
 public class CartServlet extends HttpServlet {
 
+    private final CartDAO cartDAO = new CartDAOImpl();
+
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
+
+        User sessionUser = (User) req.getSession(false).getAttribute("sessionUser");
+
+        List<CartItem> cartItems = cartDAO.findCartItemsByUserId(sessionUser.getId());
+
+        BigDecimal cartTotal = cartItems.stream()
+                .map(ci -> ci.getProduct().getPrice()
+                        .multiply(BigDecimal.valueOf(ci.getQuantity())))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        req.setAttribute("cartItems", cartItems);
+        req.setAttribute("cartTotal", cartTotal);
+
         req.getRequestDispatcher("/WEB-INF/views/customer/cart.jsp").forward(req, resp);
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp)
+            throws ServletException, IOException {
+
+        req.setCharacterEncoding("UTF-8");
+        User sessionUser = (User) req.getSession(false).getAttribute("sessionUser");
+        String action = req.getParameter("action");
+        if (action == null) action = "";
+
+        switch (action) {
+            case "add":
+                handleAdd(req, resp, sessionUser);
+                break;
+            case "update":
+                handleUpdate(req, resp, sessionUser);
+                break;
+            case "remove":
+                handleRemove(req, resp, sessionUser);
+                break;
+            default:
+                resp.sendRedirect(req.getContextPath() + "/cart");
+        }
+    }
+
+    // Thêm vào giỏ → redirect về trang trước hoặc /cart
+    private void handleAdd(HttpServletRequest req, HttpServletResponse resp, User user)
+            throws IOException {
+
+        Long productId = parseLong(req.getParameter("productId"));
+        int quantity   = parseIntOrDefault(req.getParameter("quantity"), 1);
+
+        if (productId != null && quantity > 0) {
+            cartDAO.addItem(user.getId(), productId, quantity);
+        }
+
+        String referer = req.getHeader("Referer");
+        resp.sendRedirect(referer != null ? referer : req.getContextPath() + "/cart");
+    }
+
+    // Cập nhật số lượng → trả về 200 OK (AJAX)
+    private void handleUpdate(HttpServletRequest req, HttpServletResponse resp, User user)
+            throws IOException {
+
+        Long cartItemId = parseLong(req.getParameter("cartItemId"));
+        int quantity    = parseIntOrDefault(req.getParameter("quantity"), 1);
+
+        if (cartItemId != null && quantity > 0) {
+            cartDAO.updateQuantity(cartItemId, user.getId(), quantity);
+        }
+        resp.setStatus(HttpServletResponse.SC_OK);
+    }
+
+    // Xóa item → trả về 200 OK (AJAX)
+    private void handleRemove(HttpServletRequest req, HttpServletResponse resp, User user)
+            throws IOException {
+
+        Long cartItemId = parseLong(req.getParameter("cartItemId"));
+        if (cartItemId != null) {
+            cartDAO.removeItem(cartItemId, user.getId());
+        }
+        resp.setStatus(HttpServletResponse.SC_OK);
+    }
+
+    private Long parseLong(String s) {
+        try { return (s != null && !s.isEmpty()) ? Long.parseLong(s.trim()) : null; }
+        catch (NumberFormatException e) { return null; }
+    }
+
+    private int parseIntOrDefault(String s, int def) {
+        try { return (s != null && !s.isEmpty()) ? Integer.parseInt(s.trim()) : def; }
+        catch (NumberFormatException e) { return def; }
     }
 }

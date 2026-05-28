@@ -11,7 +11,7 @@ import java.util.List;
  * Entity ánh xạ bảng `product` — sản phẩm trong cửa hàng.
  */
 @Entity
-@Table(name = "product")
+@Table(name = "products")
 @Getter
 @Setter
 @NoArgsConstructor

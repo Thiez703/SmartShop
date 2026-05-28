@@ -5,6 +5,9 @@
 <c:set var="extraCss" value="/assets/css/pages/review.css" scope="request"/>
 <jsp:include page="/WEB-INF/views/common/header.jsp"/>
 
+<c:set var="ctx"   value="${pageContext.request.contextPath}"/>
+<c:set var="noImg" value="${ctx}/assets/images/no-image.svg"/>
+
 <main class="page-wrapper">
 <div class="container">
     <div class="review-card">
@@ -13,18 +16,33 @@
             Đánh giá sản phẩm
         </div>
 
-        <!-- Product -->
+        <!-- Thông tin sản phẩm được đánh giá -->
         <div class="review-product">
             <div class="review-product-img">
-                <img src="https://placehold.co/70x70/FFF3E0/F37021?text=SP" alt="Sản phẩm">
+                <c:choose>
+                    <c:when test="${not empty product.images}">
+                        <img src="${pageContext.request.contextPath}${product.images[0].imageUrl}" alt="${product.name}"
+                             onerror="this.onerror=null;this.src='${noImg}'">
+                    </c:when>
+                    <c:otherwise>
+                        <img src="${noImg}" alt="${not empty product ? product.name : 'Sản phẩm'}">
+                    </c:otherwise>
+                </c:choose>
             </div>
             <div>
-                <div class="review-product-name">Laptop ABC UltraBook i7 16GB 512GB SSD</div>
-                <div class="review-product-cat"><i class="bi bi-tag me-1"></i>Laptop</div>
+                <div class="review-product-name">${product.name}</div>
+                <div class="review-product-cat">
+                    <i class="bi bi-tag me-1"></i>
+                    ${not empty product.category ? product.category.name : 'Sản phẩm'}
+                </div>
             </div>
         </div>
 
-        <form id="reviewForm" onsubmit="submitReview(event)">
+        <form id="reviewForm" method="post" action="${ctx}/review" onsubmit="submitReview(event)">
+            <!-- Hidden fields -->
+            <input type="hidden" name="productId" value="${product.id}">
+            <input type="hidden" name="orderId"   value="${orderId}">
+
             <!-- Stars -->
             <div class="star-selector">
                 <div class="star-selector-label">Chất lượng sản phẩm <span class="text-danger">*</span></div>
@@ -52,8 +70,12 @@
             <!-- Comment -->
             <div class="mb-4">
                 <div class="review-label">Nhận xét của bạn <span class="text-danger">*</span></div>
-                <textarea class="review-textarea" name="comment" placeholder="Chia sẻ cảm nhận về sản phẩm, chất lượng, mẫu mã... (ít nhất 20 ký tự)" id="reviewComment"></textarea>
-                <div style="font-size:11px;color:var(--text-muted);text-align:right;margin-top:4px;"><span id="charCount">0</span>/500</div>
+                <textarea class="review-textarea" name="comment"
+                          placeholder="Chia sẻ cảm nhận về sản phẩm, chất lượng, mẫu mã... (ít nhất 20 ký tự)"
+                          id="reviewComment"></textarea>
+                <div style="font-size:11px;color:var(--text-muted);text-align:right;margin-top:4px;">
+                    <span id="charCount">0</span>/500
+                </div>
             </div>
 
             <!-- Image upload -->
@@ -61,7 +83,7 @@
                 <div class="review-label">Thêm ảnh</div>
                 <label class="upload-btn">
                     <i class="bi bi-camera me-1"></i>Thêm ảnh (tối đa 5 ảnh)
-                    <input type="file" id="imageUpload" accept="image/*" multiple onchange="previewImages(this)">
+                    <input type="file" id="imageUpload" name="images" accept="image/*" multiple onchange="previewImages(this)">
                 </label>
                 <div class="preview-grid" id="previewGrid"></div>
             </div>

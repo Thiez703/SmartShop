@@ -152,25 +152,22 @@
 
             <div class="category-scroll" role="list">
                 <c:choose>
-                    <%-- Nếu servlet truyền ${categories} → render thật --%>
+                    <%-- Servlet truyền ${categories} → render thật --%>
                     <c:when test="${not empty categories}">
                         <c:forEach var="cat" items="${categories}">
-                            <a href="${pageContext.request.contextPath}/category?id=${cat.id}"
+                            <a href="${pageContext.request.contextPath}/products?categoryId=${cat.id}"
                                class="category-card" role="listitem">
-                                <span class="cat-icon">${not empty cat.icon ? cat.icon : '📦'}</span>
+                                <i class="bi ${cat.icon} cat-icon"></i>
                                 <span class="cat-name">${cat.name}</span>
                             </a>
                         </c:forEach>
                     </c:when>
-                    <%-- Fallback tĩnh khi chưa có servlet --%>
+                    <%-- Fallback: chưa có dữ liệu từ servlet --%>
                     <c:otherwise>
-                        <a href="#" class="category-card" role="listitem"><i class="bi bi-phone cat-icon"></i><span class="cat-name">Điện thoại</span></a>
-                        <a href="#" class="category-card" role="listitem"><i class="bi bi-laptop cat-icon"></i><span class="cat-name">Laptop</span></a>
-                        <a href="#" class="category-card" role="listitem"><i class="bi bi-headphones cat-icon"></i><span class="cat-name">Âm thanh</span></a>
-                        <a href="#" class="category-card" role="listitem"><i class="bi bi-handbag cat-icon"></i><span class="cat-name">Thời trang</span></a>
-                        <a href="#" class="category-card" role="listitem"><i class="bi bi-house cat-icon"></i><span class="cat-name">Nhà cửa</span></a>
-                        <a href="#" class="category-card" role="listitem"><i class="bi bi-book cat-icon"></i><span class="cat-name">Sách</span></a>
-                        <a href="#" class="category-card" role="listitem"><i class="bi bi-dribbble cat-icon"></i><span class="cat-name">Thể thao</span></a>
+                        <a href="${pageContext.request.contextPath}/products" class="category-card" role="listitem">
+                            <i class="bi bi-grid-fill cat-icon"></i>
+                            <span class="cat-name">Tất cả sản phẩm</span>
+                        </a>
                     </c:otherwise>
                 </c:choose>
             </div>
@@ -197,7 +194,7 @@
                 </div>
             </div>
 
-            <!-- 4 sản phẩm sale (tĩnh / placeholder cho Sprint 1) -->
+            <%-- 4 sản phẩm sale từ servlet --%>
             <div class="row g-2">
 
                 <c:choose>
@@ -205,11 +202,21 @@
                         <c:forEach var="product" items="${saleProducts}" varStatus="s">
                             <c:if test="${s.index < 4}">
                                 <div class="col-6 col-md-3">
-                                    <div class="flash-product-card">
+                                    <div class="flash-product-card"
+                                         onclick="location.href='${pageContext.request.contextPath}/product?id=${product.id}'">
                                         <div class="product-img-wrap">
-                                            <img src="${not empty product.mainImageUrl ? product.mainImageUrl : 'https://placehold.co/300x300/F37021/white?text=SALE'}"
-                                                 alt="${product.name}" loading="lazy">
-                                            <span class="flash-discount-badge">-50%</span>
+                                            <c:choose>
+                                                <c:when test="${not empty product.images}">
+                                                    <img src="${pageContext.request.contextPath}${product.images[0].imageUrl}"
+                                                         alt="${product.name}" loading="lazy"
+                                                         onerror="this.onerror=null;this.src='${pageContext.request.contextPath}/assets/images/no-image.svg'">
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <img src="${pageContext.request.contextPath}/assets/images/no-image.svg"
+                                                         alt="${product.name}" loading="lazy">
+                                                </c:otherwise>
+                                            </c:choose>
+                                            <span class="flash-discount-badge">SALE</span>
                                         </div>
                                         <div class="card-body">
                                             <p class="product-name mb-1">${product.name}</p>
@@ -224,26 +231,17 @@
                             </c:if>
                         </c:forEach>
                     </c:when>
+                    <%-- Skeleton khi chưa có dữ liệu flash sale --%>
                     <c:otherwise>
-                        <%-- Placeholder cards --%>
-                        <c:forEach begin="1" end="4" var="i">
+                        <c:forEach begin="1" end="4" var="sk">
                             <div class="col-6 col-md-3">
                                 <div class="flash-product-card">
                                     <div class="product-img-wrap">
-                                        <img src="https://placehold.co/300x300/ffffff/F37021?text=SALE+${i}"
-                                             alt="Sản phẩm sale ${i}" loading="lazy">
-                                        <span class="flash-discount-badge">-${i * 10}%</span>
+                                        <div class="skeleton skeleton-img" style="height:160px;border-radius:10px;"></div>
                                     </div>
                                     <div class="card-body">
-                                        <p class="product-name mb-1"
-                                           style="font-size:13px;font-weight:500;min-height:36px;
-                                                  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">
-                                            Sản phẩm Flash Sale ${i}
-                                        </p>
-                                        <div class="product-price-wrap">
-                                            <span class="price-sale">${i * 199000}₫</span>
-                                            <span class="price-original">${i * 399000}₫</span>
-                                        </div>
+                                        <div class="skeleton skeleton-text w-80" style="height:14px;margin-bottom:8px;"></div>
+                                        <div class="skeleton skeleton-text w-50" style="height:16px;"></div>
                                     </div>
                                 </div>
                             </div>
@@ -308,11 +306,12 @@
                                     <div class="product-img-wrap">
                                         <c:choose>
                                             <c:when test="${not empty product.images}">
-                                                <img src="${product.images[0].imageUrl}"
-                                                     alt="${product.name}" loading="lazy">
+                                                <img src="${pageContext.request.contextPath}${product.images[0].imageUrl}"
+                                                     alt="${product.name}" loading="lazy"
+                                                     onerror="this.onerror=null;this.src='${pageContext.request.contextPath}/assets/images/no-image.svg'">
                                             </c:when>
                                             <c:otherwise>
-                                                <img src="https://placehold.co/300x300/F5F7FA/BDBDBD?text=${product.name}"
+                                                <img src="${pageContext.request.contextPath}/assets/images/no-image.svg"
                                                      alt="${product.name}" loading="lazy">
                                             </c:otherwise>
                                         </c:choose>
@@ -337,22 +336,13 @@
                                         <h3 class="product-name">${product.name}</h3>
                                         <div class="product-rating">
                                             <span class="stars">★★★★★</span>
-                                            <span>(${not empty product.reviewCount ? product.reviewCount : 0})</span>
+                                            <span>(0)</span>
                                         </div>
-                                        <span class="product-sold">
-                                            Đã bán: ${not empty product.soldCount ? product.soldCount : 0}
-                                        </span>
                                         <div class="product-price-wrap">
                                             <span class="price-sale">
                                                 <fmt:formatNumber value="${product.price}"
                                                                   type="number" groupingUsed="true"/>₫
                                             </span>
-                                            <c:if test="${not empty product.originalPrice}">
-                                                <span class="price-original">
-                                                    <fmt:formatNumber value="${product.originalPrice}"
-                                                                      type="number" groupingUsed="true"/>₫
-                                                </span>
-                                            </c:if>
                                             <span class="tag-freeship">Freeship</span>
                                         </div>
                                     </div>
@@ -361,6 +351,16 @@
                             </div>
                         </c:forEach>
                     </div><%-- /row --%>
+
+                    <%-- Nút xem tất cả sản phẩm --%>
+                    <div class="text-center mt-4 mb-2">
+                        <a href="${pageContext.request.contextPath}/products"
+                           class="btn btn-outline-primary px-4 py-2"
+                           style="border-radius:24px;font-weight:600;font-size:14px;">
+                            Xem tất cả sản phẩm <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+
                 </div><%-- /real-product-grid --%>
             </c:if>
 

@@ -15,7 +15,8 @@
             <div class="auth-title">Quên mật khẩu</div>
             <p class="auth-desc">Nhập tên đăng nhập và email đã đăng ký. Chúng tôi sẽ gửi mật khẩu mới về email của bạn.</p>
 
-            <form id="forgotForm" onsubmit="handleForgot(event)">
+            <form id="forgotForm" onsubmit="handleForgot(event)"
+                  data-url="${pageContext.request.contextPath}/forgot-password">
                 <label class="auth-label" for="username">Tên đăng nhập</label>
                 <div class="auth-input-wrap">
                     <i class="bi bi-person input-icon"></i>
@@ -27,6 +28,8 @@
                     <i class="bi bi-envelope input-icon"></i>
                     <input type="email" id="email" class="auth-input" placeholder="Nhập email của bạn" required>
                 </div>
+
+                <p id="formError" style="color:#c62828;font-size:14px;min-height:20px;margin-bottom:8px;"></p>
 
                 <button type="submit" class="btn-auth">
                     <i class="bi bi-send me-1"></i>Lấy lại mật khẩu

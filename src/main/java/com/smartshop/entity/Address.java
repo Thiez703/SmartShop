@@ -10,7 +10,7 @@ import java.util.List;
  * Một user có thể có nhiều địa chỉ, chỉ một địa chỉ là mặc định (is_default = 1).
  */
 @Entity
-@Table(name = "address")
+@Table(name = "addresses")
 @Getter
 @Setter
 @NoArgsConstructor

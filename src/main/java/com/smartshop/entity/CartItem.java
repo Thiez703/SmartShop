@@ -8,7 +8,7 @@ import javax.persistence.*;
  * Entity ánh xạ bảng `cart_item` — chi tiết sản phẩm trong giỏ hàng.
  */
 @Entity
-@Table(name = "cart_item")
+@Table(name = "cart_items")
 @Getter
 @Setter
 @NoArgsConstructor
