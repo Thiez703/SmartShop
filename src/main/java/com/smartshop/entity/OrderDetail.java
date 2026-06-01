@@ -3,11 +3,10 @@ package com.smartshop.entity;
 import lombok.*;
 
 import javax.persistence.*;
-import java.math.BigDecimal;
 
 /**
- * Entity ánh xạ bảng `order_detail` — chi tiết sản phẩm trong đơn hàng.
- * Giá (price) được lưu lại tại thời điểm đặt hàng, tránh thay đổi khi giá sản phẩm cập nhật.
+ * Entity ánh xạ bảng `order_details` — chi tiết sản phẩm trong đơn hàng.
+ * Giá (price) và tên sản phẩm (productName) được lưu snapshot tại thời điểm đặt hàng.
  */
 @Entity
 @Table(name = "order_details")
@@ -31,10 +30,14 @@ public class OrderDetail {
     @JoinColumn(name = "product_id", nullable = false)
     private Product product;
 
+    /** Snapshot tên sản phẩm tại thời điểm đặt hàng */
+    @Column(name = "product_name", nullable = false, length = 255)
+    private String productName;
+
     @Column(name = "quantity", nullable = false)
     private int quantity;
 
-    /** Giá tại thời điểm đặt hàng — snapshot, không thay đổi theo giá sản phẩm */
-    @Column(name = "price", nullable = false, precision = 15, scale = 2)
-    private BigDecimal price;
+    /** Giá tại thời điểm đặt hàng (INT UNSIGNED, VND) — snapshot */
+    @Column(name = "price", nullable = false)
+    private long price;
 }

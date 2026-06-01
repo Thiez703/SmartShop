@@ -134,7 +134,12 @@ public class OrderDAOImpl implements OrderDAO {
                 order.setAddress(em.getReference(Address.class, order.getAddress().getId()));
             }
             for (OrderDetail d : order.getOrderDetails()) {
-                d.setProduct(em.getReference(Product.class, d.getProduct().getId()));
+                Product managed = em.find(Product.class, d.getProduct().getId());
+                d.setProduct(managed);
+                // Đảm bảo productName luôn là snapshot tại thời điểm đặt hàng
+                if (d.getProductName() == null || d.getProductName().isEmpty()) {
+                    d.setProductName(managed.getName());
+                }
             }
             em.persist(order); // cascade ALL → tự persist OrderDetail
             em.getTransaction().commit();

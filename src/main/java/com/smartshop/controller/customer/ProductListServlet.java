@@ -12,7 +12,6 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.math.BigDecimal;
 import java.util.List;
 
 @WebServlet("/products")
@@ -29,8 +28,8 @@ public class ProductListServlet extends HttpServlet {
 
         // ── Đọc tham số lọc từ URL ──────────────────────────────────
         Long       categoryId = parseLong(req.getParameter("categoryId"));
-        BigDecimal minPrice   = parseBigDecimal(req.getParameter("minPrice"));
-        BigDecimal maxPrice   = parseBigDecimal(req.getParameter("maxPrice"));
+        Long       minPrice   = parseLong(req.getParameter("minPrice"));
+        Long       maxPrice   = parseLong(req.getParameter("maxPrice"));
         Integer    minRating  = parseInteger(req.getParameter("minRating"));
         String     sortBy     = req.getParameter("sortBy");
         int        page       = parsePageNumber(req.getParameter("page"));
@@ -59,11 +58,6 @@ public class ProductListServlet extends HttpServlet {
 
     private Long parseLong(String s) {
         try { return (s != null && !s.isEmpty()) ? Long.parseLong(s) : null; }
-        catch (NumberFormatException e) { return null; }
-    }
-
-    private BigDecimal parseBigDecimal(String s) {
-        try { return (s != null && !s.isEmpty()) ? new BigDecimal(s) : null; }
         catch (NumberFormatException e) { return null; }
     }
 

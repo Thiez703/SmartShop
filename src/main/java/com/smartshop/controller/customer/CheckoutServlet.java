@@ -14,7 +14,6 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -38,7 +37,7 @@ public class CheckoutServlet extends HttpServlet {
             return;
         }
 
-        BigDecimal cartTotal = calcTotal(cartItems);
+        long cartTotal = calcTotal(cartItems);
         List<Address> addresses = addressDAO.findByUserId(sessionUser.getId());
 
         req.setAttribute("cartItems",  cartItems);
@@ -65,7 +64,6 @@ public class CheckoutServlet extends HttpServlet {
         // Bước 2: Xác định địa chỉ giao hàng
         Address address = resolveAddress(req, sessionUser);
         if (address == null) {
-            // Không có địa chỉ → quay lại checkout với thông báo lỗi
             List<Address> addresses = addressDAO.findByUserId(sessionUser.getId());
             req.setAttribute("cartItems",  cartItems);
             req.setAttribute("cartTotal",  calcTotal(cartItems));
@@ -76,7 +74,7 @@ public class CheckoutServlet extends HttpServlet {
         }
 
         // Bước 3: Tạo Order + OrderDetails
-        BigDecimal totalPrice = calcTotal(cartItems);
+        long totalPrice = calcTotal(cartItems);
 
         Order order = new Order();
         order.setUser(sessionUser);
@@ -89,8 +87,9 @@ public class CheckoutServlet extends HttpServlet {
             OrderDetail d = new OrderDetail();
             d.setOrder(order);
             d.setProduct(ci.getProduct());
+            d.setProductName(ci.getProduct().getName()); // snapshot tên SP
             d.setQuantity(ci.getQuantity());
-            d.setPrice(ci.getProduct().getPrice()); // snapshot giá tại thời điểm đặt
+            d.setPrice(ci.getProduct().getPrice());      // snapshot giá tại thời điểm đặt
             details.add(d);
         }
         order.setOrderDetails(details);
@@ -107,10 +106,10 @@ public class CheckoutServlet extends HttpServlet {
 
     // ── Helpers ──────────────────────────────────────────────────────
 
-    private BigDecimal calcTotal(List<CartItem> items) {
+    private long calcTotal(List<CartItem> items) {
         return items.stream()
-                .map(ci -> ci.getProduct().getPrice().multiply(BigDecimal.valueOf(ci.getQuantity())))
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+                .mapToLong(ci -> ci.getProduct().getPrice() * ci.getQuantity())
+                .sum();
     }
 
     /**
@@ -124,11 +123,10 @@ public class CheckoutServlet extends HttpServlet {
                 Address stub = new Address();
                 stub.setId(Long.parseLong(addressIdParam));
                 stub.setUser(user);
-                return stub; // OrderDAO.save() sẽ dùng em.getReference() → chỉ cần ID
+                return stub;
             } catch (NumberFormatException ignored) { }
         }
 
-        // Tạo địa chỉ mới từ form
         String fullname  = req.getParameter("newFullname");
         String phone     = req.getParameter("newPhone");
         String province  = req.getParameter("newProvince");

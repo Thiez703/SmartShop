@@ -11,7 +11,6 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.math.BigDecimal;
 import java.util.List;
 
 @WebServlet("/cart")
@@ -27,10 +26,9 @@ public class CartServlet extends HttpServlet {
 
         List<CartItem> cartItems = cartDAO.findCartItemsByUserId(sessionUser.getId());
 
-        BigDecimal cartTotal = cartItems.stream()
-                .map(ci -> ci.getProduct().getPrice()
-                        .multiply(BigDecimal.valueOf(ci.getQuantity())))
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        long cartTotal = cartItems.stream()
+                .mapToLong(ci -> ci.getProduct().getPrice() * ci.getQuantity())
+                .sum();
 
         req.setAttribute("cartItems", cartItems);
         req.setAttribute("cartTotal", cartTotal);

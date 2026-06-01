@@ -7,15 +7,15 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * Entity ánh xạ bảng `review` — đánh giá sản phẩm của người dùng.
- * Ràng buộc UNIQUE(user_id, product_id): mỗi user chỉ đánh giá 1 lần / sản phẩm.
+ * Entity ánh xạ bảng `reviews` — đánh giá sản phẩm của người dùng.
+ * UNIQUE(order_id, product_id): mỗi đơn hàng chỉ được đánh giá 1 lần / sản phẩm.
  */
 @Entity
 @Table(
     name = "reviews",
     uniqueConstraints = @UniqueConstraint(
-        name = "unique_review",
-        columnNames = {"user_id", "product_id"}
+        name = "uq_review_order_product",
+        columnNames = {"order_id", "product_id"}
     )
 )
 @Getter
@@ -23,12 +23,17 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@ToString(exclude = {"user", "product", "images"})
+@ToString(exclude = {"order", "user", "product", "images"})
 public class Review {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    /** Đơn hàng tương ứng (phải DELIVERED) */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "order_id", nullable = false)
+    private Order order;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
@@ -48,6 +53,10 @@ public class Review {
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    /** Thời điểm sửa đánh giá gần nhất */
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+
     // ==================== Quan hệ ====================
 
     @OneToMany(mappedBy = "review", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
@@ -58,5 +67,10 @@ public class Review {
         if (createdAt == null) {
             createdAt = LocalDateTime.now();
         }
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
     }
 }

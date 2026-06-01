@@ -7,14 +7,13 @@ import com.smartshop.util.JPAUtil;
 import javax.persistence.EntityManager;
 import javax.persistence.Query;
 import javax.persistence.TypedQuery;
-import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Collectors;
 
 public class ProductDAOImpl implements ProductDAO {
 
     @Override
-    public List<Product> findFiltered(Long categoryId, BigDecimal minPrice, BigDecimal maxPrice,
+    public List<Product> findFiltered(Long categoryId, Long minPrice, Long maxPrice,
                                       Integer minRating, String sortBy, int page, int pageSize) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -52,7 +51,7 @@ public class ProductDAOImpl implements ProductDAO {
     }
 
     @Override
-    public long countFiltered(Long categoryId, BigDecimal minPrice, BigDecimal maxPrice, Integer minRating) {
+    public long countFiltered(Long categoryId, Long minPrice, Long maxPrice, Integer minRating) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
             String where = buildWhere(categoryId, minPrice, maxPrice, minRating);
@@ -115,7 +114,7 @@ public class ProductDAOImpl implements ProductDAO {
 
     // ── Helpers ──────────────────────────────────────────────────────
 
-    private String buildWhere(Long categoryId, BigDecimal minPrice, BigDecimal maxPrice, Integer minRating) {
+    private String buildWhere(Long categoryId, Long minPrice, Long maxPrice, Integer minRating) {
         StringBuilder sb = new StringBuilder("WHERE p.active = true");
         if (categoryId != null) sb.append(" AND p.category.id = :catId");
         if (minPrice   != null) sb.append(" AND p.price >= :minPrice");
@@ -125,8 +124,8 @@ public class ProductDAOImpl implements ProductDAO {
         return sb.toString();
     }
 
-    private void setFilterParams(Query query, Long categoryId, BigDecimal minPrice,
-                                 BigDecimal maxPrice, Integer minRating) {
+    private void setFilterParams(Query query, Long categoryId, Long minPrice,
+                                 Long maxPrice, Integer minRating) {
         if (categoryId != null) query.setParameter("catId", categoryId);
         if (minPrice   != null) query.setParameter("minPrice", minPrice);
         if (maxPrice   != null) query.setParameter("maxPrice", maxPrice);

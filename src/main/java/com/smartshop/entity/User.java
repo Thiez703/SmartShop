@@ -16,7 +16,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@ToString(exclude = {"addresses", "cart", "orders", "reviews", "notifications"})
+@ToString(exclude = {"addresses", "cartItems", "orders", "reviews", "notifications"})
 public class User {
 
     @Id
@@ -51,8 +51,8 @@ public class User {
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Address> addresses;
 
-    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private Cart cart;
+    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
+    private List<CartItem> cartItems;
 
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     private List<Order> orders;

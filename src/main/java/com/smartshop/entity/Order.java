@@ -3,7 +3,6 @@ package com.smartshop.entity;
 import lombok.*;
 
 import javax.persistence.*;
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -34,8 +33,9 @@ public class Order {
     @JoinColumn(name = "address_id")
     private Address address;
 
-    @Column(name = "total_price", precision = 15, scale = 2)
-    private BigDecimal totalPrice;
+    /** Tổng tiền VND (nguyên, INT UNSIGNED) */
+    @Column(name = "total_price")
+    private long totalPrice;
 
     /**
      * Trạng thái đơn hàng — dùng EnumType.STRING để lưu đúng tên enum vào cột ENUM của MySQL.

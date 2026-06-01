@@ -20,7 +20,6 @@
         <class>com.smartshop.entity.Category</class>
         <class>com.smartshop.entity.Product</class>
         <class>com.smartshop.entity.ProductImage</class>
-        <class>com.smartshop.entity.Cart</class>
         <class>com.smartshop.entity.CartItem</class>
         <class>com.smartshop.entity.Order</class>
         <class>com.smartshop.entity.OrderDetail</class>

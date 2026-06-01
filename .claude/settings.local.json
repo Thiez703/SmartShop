@@ -21,7 +21,27 @@
       "Read(//d/Program Files/**)",
       "Bash(where java:*)",
       "Bash(JAVA_HOME=\"/c/Program Files/Java/jdk-21.0.10\" ./mvnw clean package -DskipTests)",
-      "Bash(JAVA_HOME=\"/c/Program Files/Java/jdk-21.0.10\" ./mvnw clean compile -DskipTests)"
+      "Bash(JAVA_HOME=\"/c/Program Files/Java/jdk-21.0.10\" ./mvnw clean compile -DskipTests)",
+      "Bash(JAVA_HOME=\"C:\\\\Program Files\\\\Java\\\\jdk-21\" ./mvnw clean package -DskipTests)",
+      "Bash(find /c /d /e 2)",
+      "Bash(/dev/null -maxdepth 4 -name catalina.sh -o -name catalina.bat)",
+      "Bash(powershell.exe -Command \"Get-ChildItem -Path C:\\\\,D:\\\\,E:\\\\ -Recurse -Depth 4 -Filter 'catalina.bat' -ErrorAction SilentlyContinue | Select-Object -First 5 FullName\" 2>/dev/null)",
+      "Bash(powershell.exe -Command \"Get-Process -Name 'java' -ErrorAction SilentlyContinue | Select-Object Id, CPU, ProcessName\" 2>/dev/null)",
+      "Bash(CATALINA_HOME=\"/d/Tools/apache-tomcat-9.0.117-windows-x64/apache-tomcat-9.0.117\")",
+      "Bash(JAVA_HOME=\"/c/Program Files/Java/jdk-21.0.10\")",
+      "Bash(\"$CATALINA_HOME/bin/catalina.bat\" stop:*)",
+      "Bash(powershell.exe -Command \"Set-Location 'D:\\\\Tools\\\\apache-tomcat-9.0.117-windows-x64\\\\apache-tomcat-9.0.117'; \\\\$env:JAVA_HOME='C:\\\\Program Files\\\\Java\\\\jdk-21.0.10'; \\\\$env:CATALINA_HOME='D:\\\\Tools\\\\apache-tomcat-9.0.117-windows-x64\\\\apache-tomcat-9.0.117'; .\\\\bin\\\\catalina.bat stop\" 2>&1)",
+      "Bash(powershell.exe -Command \"\n\\\\$env:JAVA_HOME = 'C:\\\\Program Files\\\\Java\\\\jdk-21.0.10'\n\\\\$env:CATALINA_HOME = 'D:\\\\Tools\\\\apache-tomcat-9.0.117-windows-x64\\\\apache-tomcat-9.0.117'\nSet-Location \\\\$env:CATALINA_HOME\n& '.\\\\bin\\\\catalina.bat' stop\n\" 2>&1)",
+      "Bash(powershell.exe -Command \"Get-Process -Name ''java'' -ErrorAction SilentlyContinue | Select-Object Id\")",
+      "Bash(WEBAPPS=\"/d/Tools/apache-tomcat-9.0.117-windows-x64/apache-tomcat-9.0.117/webapps\")",
+      "Bash(rm -rf \"$WEBAPPS/SmartShop\" \"$WEBAPPS/SmartShop.war\")",
+      "Bash(cp \"D:\\\\--Fpoly--\\\\Semester03\\\\JAVA3\\\\SmartShop\\\\target\\\\SmartShop-1.0-SNAPSHOT.war\" \"$WEBAPPS/SmartShop.war\")",
+      "Read(//d/--Fpoly--/Semester03/JAVA3/SmartShop/**)",
+      "Bash(powershell.exe -Command \"\n\\\\$env:JAVA_HOME = 'C:\\\\Program Files\\\\Java\\\\jdk-21.0.10'\n\\\\$env:CATALINA_HOME = 'D:\\\\Tools\\\\apache-tomcat-9.0.117-windows-x64\\\\apache-tomcat-9.0.117'\nSet-Location \\\\$env:CATALINA_HOME\n& '.\\\\bin\\\\catalina.bat' start\n\" 2>&1)",
+      "Bash(powershell.exe -Command \"Get-Content 'D:\\\\Tools\\\\apache-tomcat-9.0.117-windows-x64\\\\apache-tomcat-9.0.117\\\\logs\\\\catalina.2026-06-01.log' -Tail 60\" 2>/dev/null)",
+      "Bash(JAVA_HOME=\"C:\\\\Program Files\\\\Common Files\\\\Oracle\\\\Java\\\\javapath\" mvn clean package -DskipTests)",
+      "Bash(JAVA_HOME=\"C:/Program Files/Java/jdk-21\" \"/c/Users/Thiez_Pc/.m2/wrapper/dists/apache-maven-3.9.12/59fe215c0ad6947fea90184bf7add084544567b927287592651fda3782e0e798/bin/mvn\" clean package -DskipTests)",
+      "Bash(JAVA_HOME=\"/c/Program Files/Java/jdk-21.0.10\" \"/c/Users/Thiez_Pc/.m2/wrapper/dists/apache-maven-3.9.12/59fe215c0ad6947fea90184bf7add084544567b927287592651fda3782e0e798/bin/mvn\" clean package -DskipTests)"
     ]
   }
 }

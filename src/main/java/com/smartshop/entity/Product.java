@@ -3,12 +3,11 @@ package com.smartshop.entity;
 import lombok.*;
 
 import javax.persistence.*;
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * Entity ánh xạ bảng `product` — sản phẩm trong cửa hàng.
+ * Entity ánh xạ bảng `products` — sản phẩm trong cửa hàng.
  */
 @Entity
 @Table(name = "products")
@@ -34,8 +33,9 @@ public class Product {
     @Column(name = "description", columnDefinition = "TEXT")
     private String description;
 
-    @Column(name = "price", nullable = false, precision = 15, scale = 2)
-    private BigDecimal price;
+    /** Giá tiền VND (nguyên, INT UNSIGNED) */
+    @Column(name = "price", nullable = false)
+    private long price;
 
     @Column(name = "stock_quantity", nullable = false)
     private int stockQuantity;
@@ -43,6 +43,9 @@ public class Product {
     /** 0: ngừng bán, 1: đang bán */
     @Column(name = "active", nullable = false, columnDefinition = "TINYINT")
     private boolean active;
+
+    @Column(name = "view_count", nullable = false)
+    private int viewCount;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
