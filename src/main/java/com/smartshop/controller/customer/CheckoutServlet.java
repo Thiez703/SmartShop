@@ -3,10 +3,14 @@ package com.smartshop.controller.customer;
 import com.smartshop.dao.impl.AddressDAOImpl;
 import com.smartshop.dao.impl.CartDAOImpl;
 import com.smartshop.dao.impl.OrderDAOImpl;
+import com.smartshop.dao.impl.UserDAOImpl;
 import com.smartshop.dao.interfaces.AddressDAO;
 import com.smartshop.dao.interfaces.CartDAO;
 import com.smartshop.dao.interfaces.OrderDAO;
+import com.smartshop.dao.interfaces.UserDAO;
 import com.smartshop.entity.*;
+import com.smartshop.util.EmailUtil;
+import com.smartshop.util.NotificationUtil;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -23,6 +27,7 @@ public class CheckoutServlet extends HttpServlet {
     private final CartDAO    cartDAO    = new CartDAOImpl();
     private final AddressDAO addressDAO = new AddressDAOImpl();
     private final OrderDAO   orderDAO   = new OrderDAOImpl();
+    private final UserDAO    userDAO    = new UserDAOImpl();
 
     // ── GET: hiển thị trang checkout ────────────────────────────────
     @Override
@@ -94,13 +99,33 @@ public class CheckoutServlet extends HttpServlet {
         }
         order.setOrderDetails(details);
 
-        // Bước 4: Lưu đơn hàng
+        // Bước 4: Lưu đơn hàng (trừ stock + xóa cart trong cùng transaction)
         Order saved = orderDAO.save(order);
 
-        // Bước 5: Xóa giỏ hàng
-        cartDAO.clearByUserId(sessionUser.getId());
+        // Bước 5: Gửi email xác nhận đặt hàng (async)
+        EmailUtil.sendOrderPlaced(
+                sessionUser.getEmail(),
+                sessionUser.getFullname(),
+                saved.getId(),
+                saved.getTotalPrice());
 
-        // Bước 6: Redirect sang trang thành công
+        // Bước 6: Gửi thông báo in-app
+        NotificationUtil.send(sessionUser,
+                "ORDER_PLACED",
+                "Đặt hàng thành công",
+                "Đơn hàng #" + saved.getId() + " đã được đặt thành công. Cảm ơn bạn!",
+                "/orders/detail?id=" + saved.getId());
+
+        List<User> admins = userDAO.findAdmins();
+        for (User admin : admins) {
+            NotificationUtil.send(admin,
+                    "NEW_ORDER_ADMIN",
+                    "Đơn hàng mới",
+                    "Khách hàng " + sessionUser.getFullname() + " vừa đặt đơn hàng #" + saved.getId(),
+                    "/admin/orders");
+        }
+
+        // Bước 7: Redirect sang trang thành công
         resp.sendRedirect(req.getContextPath() + "/order-success?id=" + saved.getId());
     }
 

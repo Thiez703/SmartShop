@@ -32,6 +32,7 @@ public class CartServlet extends HttpServlet {
 
         req.setAttribute("cartItems", cartItems);
         req.setAttribute("cartTotal", cartTotal);
+        updateCartBadge(req, sessionUser.getId());
 
         req.getRequestDispatcher("/WEB-INF/views/customer/cart.jsp").forward(req, resp);
     }
@@ -69,6 +70,7 @@ public class CartServlet extends HttpServlet {
 
         if (productId != null && quantity > 0) {
             cartDAO.addItem(user.getId(), productId, quantity);
+            updateCartBadge(req, user.getId());
         }
 
         String referer = req.getHeader("Referer");
@@ -84,6 +86,7 @@ public class CartServlet extends HttpServlet {
 
         if (cartItemId != null && quantity > 0) {
             cartDAO.updateQuantity(cartItemId, user.getId(), quantity);
+            updateCartBadge(req, user.getId());
         }
         resp.setStatus(HttpServletResponse.SC_OK);
     }
@@ -95,8 +98,16 @@ public class CartServlet extends HttpServlet {
         Long cartItemId = parseLong(req.getParameter("cartItemId"));
         if (cartItemId != null) {
             cartDAO.removeItem(cartItemId, user.getId());
+            updateCartBadge(req, user.getId());
         }
         resp.setStatus(HttpServletResponse.SC_OK);
+    }
+
+    private void updateCartBadge(HttpServletRequest req, Long userId) {
+        try {
+            int count = cartDAO.countItems(userId);
+            req.getSession(false).setAttribute("cartItemCount", count);
+        } catch (Exception ignored) {}
     }
 
     private Long parseLong(String s) {

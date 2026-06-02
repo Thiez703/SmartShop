@@ -62,4 +62,44 @@ public class EmailUtil {
 
         Transport.send(msg);
     }
+
+    public static void sendOrderPlaced(String toEmail, String customerName,
+                                       long orderId, long totalPrice) {
+        String subject = "SmartShop — Đặt hàng thành công #" + orderId;
+        String body = "<h2>Xin chào " + customerName + "!</h2>"
+                + "<p>Đơn hàng <strong>#" + orderId + "</strong> của bạn đã được đặt thành công.</p>"
+                + "<p>Tổng tiền: <strong>" + String.format("%,d", totalPrice) + " ₫</strong></p>"
+                + "<p>Chúng tôi sẽ xác nhận đơn hàng trong thời gian sớm nhất.</p>"
+                + "<p><a href='http://localhost:8080/SmartShop/orders/detail?id=" + orderId
+                + "'>Xem chi tiết đơn hàng</a></p>";
+        sendEmailAsync(toEmail, subject, body);
+    }
+
+    public static void sendOrderStatusChanged(String toEmail, String customerName,
+                                              long orderId, String newStatus) {
+        String statusVi;
+        switch (newStatus) {
+            case "CONFIRMED": statusVi = "đã được xác nhận"; break;
+            case "SHIPPING":  statusVi = "đang được giao đến bạn"; break;
+            case "DELIVERED": statusVi = "đã giao thành công"; break;
+            case "CANCELLED": statusVi = "đã bị hủy"; break;
+            default:          statusVi = "đã được cập nhật"; break;
+        }
+        String subject = "SmartShop — Cập nhật đơn hàng #" + orderId;
+        String body = "<h2>Xin chào " + customerName + "!</h2>"
+                + "<p>Đơn hàng <strong>#" + orderId + "</strong> của bạn " + statusVi + ".</p>"
+                + "<p><a href='http://localhost:8080/SmartShop/orders/detail?id=" + orderId
+                + "'>Xem chi tiết đơn hàng</a></p>";
+        sendEmailAsync(toEmail, subject, body);
+    }
+
+    private static void sendEmailAsync(String toEmail, String subject, String body) {
+        new Thread(() -> {
+            try {
+                sendEmail(toEmail, subject, body);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }).start();
+    }
 }

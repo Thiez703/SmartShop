@@ -140,6 +140,17 @@
                     </div>
                 </div>
 
+                <!-- Thông báo (chỉ khi đã đăng nhập) -->
+                <c:if test="${not empty sessionUser}">
+                <a href="${pageContext.request.contextPath}/orders" class="nav-icon-btn" title="Thông báo"
+                   style="position:relative;">
+                    <i class="bi bi-bell"></i>
+                    <c:if test="${unreadNotifCount > 0}">
+                        <span class="nav-badge">${unreadNotifCount}</span>
+                    </c:if>
+                </a>
+                </c:if>
+
                 <!-- Login / User -->
                 <c:choose>
                     <c:when test="${not empty sessionUser}">

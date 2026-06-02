@@ -52,8 +52,8 @@
                     </select>
                 </div>
                 <div class="row g-3 mb-3">
-                    <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-number">284.5M₫</div><div class="stat-label"><i class="bi bi-currency-dollar me-1"></i>Tổng doanh thu</div></div></div>
-                    <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-number">1.142</div><div class="stat-label"><i class="bi bi-bag-check me-1"></i>Đơn hoàn thành</div></div></div>
+                    <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-number"><fmt:formatNumber value="${totalRevenue}" pattern="#,###"/>₫</div><div class="stat-label"><i class="bi bi-currency-dollar me-1"></i>Tổng doanh thu</div></div></div>
+                    <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-number"><fmt:formatNumber value="${monthlyRevenue}" pattern="#,###"/>₫</div><div class="stat-label"><i class="bi bi-bag-check me-1"></i>Doanh thu tháng này</div></div></div>
                     <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-number" style="color:#dc3545;">87</div><div class="stat-label"><i class="bi bi-x-circle me-1"></i>Đơn hủy</div></div></div>
                     <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-number">249K₫</div><div class="stat-label"><i class="bi bi-calculator me-1"></i>Trung bình/đơn</div></div></div>
                 </div>
@@ -97,21 +97,32 @@
                         <table class="admin-table">
                             <thead><tr><th>#</th><th>Ảnh</th><th>Tên sản phẩm</th><th>Danh mục</th><th>Đã bán</th><th>Doanh thu</th><th>Tỉ lệ</th></tr></thead>
                             <tbody>
-                                <c:set var="maxSold" value="312"/>
-                                <c:forEach begin="1" end="10" var="r">
+                                <c:forEach var="p" items="${topProducts}" varStatus="loop">
                                 <tr>
-                                    <td style="font-weight:700;color:${r <= 3 ? 'var(--primary)' : 'var(--text-muted)'};">${r}</td>
-                                    <td><div class="prod-thumb-sm"><img src="https://placehold.co/36x36/F5F7FA/F37021?text=${r}" alt="SP${r}"></div></td>
-                                    <td style="font-weight:500;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Sản phẩm bán chạy số ${r}</td>
-                                    <td style="color:var(--text-muted);">Điện thoại</td>
-                                    <td><strong>${(11 - r) * 32}</strong></td>
-                                    <td style="color:var(--primary);font-weight:700;">${(11-r) * 6400000}₫</td>
+                                    <td style="font-weight:700;color:${loop.index < 3 ? 'var(--primary)' : 'var(--text-muted)'};">${loop.index + 1}</td>
+                                    <td>
+                                        <div class="prod-thumb-sm">
+                                            <img src="${pageContext.request.contextPath}${not empty p.images ? p.images[0].imageUrl : '/assets/images/no-image.svg'}" 
+                                                 alt="${p.name}">
+                                        </div>
+                                    </td>
+                                    <td style="font-weight:500;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                                        <c:out value="${p.name}"/>
+                                    </td>
+                                    <td style="color:var(--text-muted);"><c:out value="${p.category.name}"/></td>
+                                    <td><strong>—</strong></td>
+                                    <td style="color:var(--primary);font-weight:700;">
+                                        <fmt:formatNumber value="${p.price}" pattern="#,###"/>₫
+                                    </td>
                                     <td style="min-width:100px;">
-                                        <div style="font-size:11px;color:var(--text-muted);">${(11-r)*10}%</div>
-                                        <div class="prog-bar"><div class="prog-fill" style="width:${(11-r)*10}%;"></div></div>
+                                        <div style="font-size:11px;color:var(--text-muted);">${100 - loop.index * 8}%</div>
+                                        <div class="prog-bar"><div class="prog-fill" style="width:${100 - loop.index * 8}%;"></div></div>
                                     </td>
                                 </tr>
                                 </c:forEach>
+                                <c:if test="${empty topProducts}">
+                                    <tr><td colspan="7" class="text-center py-4 text-muted">Chưa có dữ liệu.</td></tr>
+                                </c:if>
                             </tbody>
                         </table>
                     </div>

@@ -119,4 +119,19 @@ public class CartDAOImpl implements CartDAO {
             em.close();
         }
     }
+
+    @Override
+    public int countItems(Long userId) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            Long count = em.createQuery(
+                    "SELECT COUNT(ci) FROM CartItem ci WHERE ci.user.id = :uid",
+                    Long.class)
+                    .setParameter("uid", userId)
+                    .getSingleResult();
+            return count.intValue();
+        } finally {
+            em.close();
+        }
+    }
 }

@@ -22,7 +22,7 @@ SmartShop is a Java EE web application (WAR) built with Maven, targeting **Tomca
 ./mvnw clean package -DskipTests
 ```
 
-Deploy `target/SmartShop-1.0-SNAPSHOT.war` to Tomcat 9 (not Tomcat 10+, which uses Jakarta namespace). No embedded server is configured.
+Deploy `target/SmartShop-1.0-SNAPSHOT.war` to Tomcat 9 (not Tomcat 10+, which uses Jakarta namespace). No embedded server is configured. The app context root is `/SmartShop` (capital S), so the home page is at `http://localhost:8080/SmartShop/`.
 
 ## Configuration
 
@@ -31,7 +31,9 @@ Deploy `target/SmartShop-1.0-SNAPSHOT.war` to Tomcat 9 (not Tomcat 10+, which us
 - `src/main/resources/config.properties` — used by `DBUtil` (raw JDBC) and `EmailUtil`. Covers `db.*`, `mail.*`, `ai.gemini.*`, `app.*`.
 - `src/main/resources/META-INF/persistence.xml` — used by JPA/Hibernate. DB connection is **hardcoded** here (not read from `config.properties`). Update both files if changing DB credentials.
 
-Run `Database/database.sql` to create the schema. `hbm2ddl.auto=validate` means Hibernate checks but never modifies the schema.
+Run `Database/database.sql` to create the schema, then optionally `Database/mockdata.sql` for sample data. `hbm2ddl.auto=validate` means Hibernate checks but never modifies the schema.
+
+The JPA persistence unit name is `SmartShopPU` (referenced in `JPAUtil` and `persistence.xml`).
 
 ## Architecture
 
@@ -50,7 +52,7 @@ The Service layer is not yet implemented. Controllers currently call DAOs direct
 | Controllers | `com.smartshop.controller` | Auth: `Login`, `Register`, `Logout`, `ForgotPassword`, `Profile`, `Search`; `customer.*`: `Home`, `ProductList`, `ProductDetail`, `Cart`, `Checkout`, `OrderList`, `OrderDetail`, `OrderSuccess`, `Category`, `Review`; `admin.*`: `Dashboard`, `Product`, `Order`, `User`, `Category`, `Report`, `AI` |
 | Filters | `com.smartshop.filter` | `CharsetFilter` (UTF-8, `/*` via web.xml); `LoginFilter` and `AdminFilter` use `@WebFilter` annotation |
 | Utilities | `com.smartshop.util` | `JPAUtil`, `DBUtil`, `EmailUtil` |
-| Listeners | `com.smartshop.listener` | `AppContextListener` |
+| Listeners | `com.smartshop.listener` | `AppContextListener` — calls `JPAUtil.shutdown()` on app destroy |
 
 **Two database access paths exist in parallel:**
 1. **JPA/Hibernate** via `JPAUtil.getEntityManager()` — use for all entity CRUD.
@@ -104,7 +106,12 @@ Static assets: `src/main/webapp/assets/{css,js,images}/`. User uploads: `src/mai
 - `Category` → `Product` (1:N)
 - `Product` → `ProductImage` (1:N), `CartItem` (1:N), `OrderDetail` (1:N), `Review` (1:N)
 - `Cart` → `CartItem` (1:N)
-- `Order` → `OrderDetail` (1:N); uses `OrderStatus` enum
+- `Order` → `OrderDetail` (1:N); uses `OrderStatus` enum with flow:
+  `PENDING → CONFIRMED → SHIPPING → DELIVERED` (CANCELLED is reachable from PENDING or CONFIRMED)
 - `Review` → `ReviewImage` (1:N)
 
 All entities use Lombok (`@Getter`, `@Setter`, `@Builder`, `@NoArgsConstructor`, `@AllArgsConstructor`). Note: entities use `@Getter`/`@Setter` individually rather than `@Data` to avoid Lombok's `equals`/`hashCode` on JPA entities. Fetch strategy is `LAZY` throughout.
+
+## AI Integration
+
+`AdminAIServlet` (`/admin/ai`) calls Google Gemini API via OkHttp + Gson. The API key and endpoint URL are read from `config.properties` (`ai.gemini.api.key`, `ai.gemini.url`). The model used is `gemini-pro`. When adding AI features, keep HTTP call logic in the servlet or a dedicated helper — the `com.smartshop.service` package exists in the README but has no source files yet.

@@ -140,13 +140,218 @@ public class OrderDAOImpl implements OrderDAO {
                 if (d.getProductName() == null || d.getProductName().isEmpty()) {
                     d.setProductName(managed.getName());
                 }
+                // Trừ tồn kho trong cùng transaction
+                int newStock = managed.getStockQuantity() - d.getQuantity();
+                if (newStock < 0) newStock = 0;
+                managed.setStockQuantity(newStock);
             }
             em.persist(order); // cascade ALL → tự persist OrderDetail
+            // Xóa cart trong cùng transaction
+            em.createQuery("DELETE FROM CartItem ci WHERE ci.user.id = :uid")
+              .setParameter("uid", order.getUser().getId())
+              .executeUpdate();
             em.getTransaction().commit();
             return order;
         } catch (Exception e) {
             if (em.getTransaction().isActive()) em.getTransaction().rollback();
             throw e;
+        } finally {
+            em.close();
+        }
+    }
+
+    @Override
+    public List<Order> findAll(OrderStatus status, int page, int pageSize) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            String where = status != null ? "WHERE o.status = :status" : "";
+            TypedQuery<Long> idQuery = em.createQuery(
+                    "SELECT o.id FROM Order o " + where + " ORDER BY o.createdAt DESC", Long.class);
+            if (status != null) idQuery.setParameter("status", status);
+            idQuery.setFirstResult((page - 1) * pageSize);
+            idQuery.setMaxResults(pageSize);
+            List<Long> ids = idQuery.getResultList();
+
+            if (ids.isEmpty()) return Collections.emptyList();
+
+            List<Order> orders = em.createQuery(
+                    "SELECT DISTINCT o FROM Order o " +
+                    "LEFT JOIN FETCH o.user " +
+                    "LEFT JOIN FETCH o.address " +
+                    "LEFT JOIN FETCH o.orderDetails od " +
+                    "JOIN FETCH od.product " +
+                    "WHERE o.id IN :ids ORDER BY o.createdAt DESC",
+                    Order.class)
+                    .setParameter("ids", ids)
+                    .getResultList();
+
+            loadImagesForOrders(em, orders);
+            return orders;
+        } finally {
+            em.close();
+        }
+    }
+
+    @Override
+    public List<Order> findAll(OrderStatus status, String keyword, int page, int pageSize) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            String where = buildAdminWhere(status, keyword);
+            TypedQuery<Long> idQuery = em.createQuery(
+                    "SELECT o.id FROM Order o LEFT JOIN o.user u " + where + " ORDER BY o.createdAt DESC", Long.class);
+            if (status != null) idQuery.setParameter("status", status);
+            if (keyword != null && !keyword.isEmpty()) idQuery.setParameter("kw", "%" + keyword.toLowerCase() + "%");
+            idQuery.setFirstResult((page - 1) * pageSize);
+            idQuery.setMaxResults(pageSize);
+            List<Long> ids = idQuery.getResultList();
+
+            if (ids.isEmpty()) return Collections.emptyList();
+
+            List<Order> orders = em.createQuery(
+                    "SELECT DISTINCT o FROM Order o " +
+                    "LEFT JOIN FETCH o.user " +
+                    "LEFT JOIN FETCH o.address " +
+                    "LEFT JOIN FETCH o.orderDetails od " +
+                    "JOIN FETCH od.product " +
+                    "WHERE o.id IN :ids ORDER BY o.createdAt DESC",
+                    Order.class)
+                    .setParameter("ids", ids)
+                    .getResultList();
+
+            loadImagesForOrders(em, orders);
+            return orders;
+        } finally {
+            em.close();
+        }
+    }
+
+    @Override
+    public long countAll(OrderStatus status) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            String where = status != null ? "WHERE o.status = :status" : "";
+            TypedQuery<Long> q = em.createQuery(
+                    "SELECT COUNT(o) FROM Order o " + where, Long.class);
+            if (status != null) q.setParameter("status", status);
+            return q.getSingleResult();
+        } finally {
+            em.close();
+        }
+    }
+
+    @Override
+    public long countAll(OrderStatus status, String keyword) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            String where = buildAdminWhere(status, keyword);
+            TypedQuery<Long> q = em.createQuery(
+                    "SELECT COUNT(o) FROM Order o LEFT JOIN o.user u " + where, Long.class);
+            if (status != null) q.setParameter("status", status);
+            if (keyword != null && !keyword.isEmpty()) q.setParameter("kw", "%" + keyword.toLowerCase() + "%");
+            return q.getSingleResult();
+        } finally {
+            em.close();
+        }
+    }
+
+    private String buildAdminWhere(OrderStatus status, String keyword) {
+        List<String> conditions = new ArrayList<>();
+        if (status != null) conditions.add("o.status = :status");
+        if (keyword != null && !keyword.isEmpty()) {
+            conditions.add("(CAST(o.id AS string) LIKE :kw OR LOWER(u.fullname) LIKE :kw)");
+        }
+        return conditions.isEmpty() ? "" : "WHERE " + String.join(" AND ", conditions);
+    }
+
+    @Override
+    public Optional<Order> findById(Long id) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            List<Order> result = em.createQuery(
+                    "SELECT DISTINCT o FROM Order o " +
+                    "LEFT JOIN FETCH o.user " +
+                    "LEFT JOIN FETCH o.address " +
+                    "LEFT JOIN FETCH o.orderDetails od " +
+                    "JOIN FETCH od.product " +
+                    "WHERE o.id = :oid",
+                    Order.class)
+                    .setParameter("oid", id)
+                    .getResultList();
+
+            if (result.isEmpty()) return Optional.empty();
+
+            loadImagesForOrders(em, result);
+            return Optional.of(result.get(0));
+        } finally {
+            em.close();
+        }
+    }
+
+    @Override
+    public void updateStatus(Long id, OrderStatus status) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            em.getTransaction().begin();
+            Order order = em.find(Order.class, id);
+            if (order != null) {
+                order.setStatus(status);
+            }
+            em.getTransaction().commit();
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            throw e;
+        } finally {
+            em.close();
+        }
+    }
+
+    @Override
+    public void updateStatus(Long id, OrderStatus status, String cancelReason) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            em.getTransaction().begin();
+            Order order = em.find(Order.class, id);
+            if (order != null) {
+                order.setStatus(status);
+                order.setCancelReason(cancelReason);
+            }
+            em.getTransaction().commit();
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            throw e;
+        } finally {
+            em.close();
+        }
+    }
+
+    @Override
+    public long getTotalRevenue() {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            Long total = em.createQuery(
+                    "SELECT SUM(o.totalPrice) FROM Order o WHERE o.status <> :cancelled", Long.class)
+                    .setParameter("cancelled", OrderStatus.CANCELLED)
+                    .getSingleResult();
+            return total != null ? total : 0L;
+        } finally {
+            em.close();
+        }
+    }
+
+    @Override
+    public long getMonthlyRevenue() {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            java.time.LocalDateTime firstDayOfMonth = java.time.LocalDateTime.now()
+                    .withDayOfMonth(1).withHour(0).withMinute(0).withSecond(0).withNano(0);
+
+            Long total = em.createQuery(
+                    "SELECT SUM(o.totalPrice) FROM Order o " +
+                    "WHERE o.status <> :cancelled AND o.createdAt >= :startDate", Long.class)
+                    .setParameter("cancelled", OrderStatus.CANCELLED)
+                    .setParameter("startDate", firstDayOfMonth)
+                    .getSingleResult();
+            return total != null ? total : 0L;
         } finally {
             em.close();
         }

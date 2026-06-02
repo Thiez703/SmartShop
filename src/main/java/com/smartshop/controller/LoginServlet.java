@@ -1,6 +1,8 @@
 package com.smartshop.controller;
 
+import com.smartshop.dao.impl.CartDAOImpl;
 import com.smartshop.dao.impl.UserDAOImpl;
+import com.smartshop.dao.interfaces.CartDAO;
 import com.smartshop.dao.interfaces.UserDAO;
 import com.smartshop.entity.User;
 import org.mindrot.jbcrypt.BCrypt;
@@ -18,6 +20,7 @@ import java.util.Optional;
 public class LoginServlet extends HttpServlet {
 
     private final UserDAO userDAO = new UserDAOImpl();
+    private final CartDAO cartDAO = new CartDAOImpl();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
@@ -73,6 +76,11 @@ public class LoginServlet extends HttpServlet {
         // Tạo session
         HttpSession session = req.getSession(true);
         session.setAttribute("sessionUser", user);
+
+        // Khởi tạo badge giỏ hàng
+        try {
+            session.setAttribute("cartItemCount", cartDAO.countItems(user.getId()));
+        } catch (Exception ignored) {}
 
         // Ghi nhớ đăng nhập — kéo dài session 7 ngày
         if ("1".equals(remember)) {

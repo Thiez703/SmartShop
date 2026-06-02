@@ -24,22 +24,25 @@
         </div>
         <div class="admin-content">
             <!-- Filter -->
-            <div class="filter-bar">
+            <form method="GET" action="${pageContext.request.contextPath}/admin/orders" class="filter-bar">
                 <div class="search-wrap">
                     <i class="bi bi-search"></i>
-                    <input type="text" class="filter-input" placeholder="Tìm mã đơn, tên khách...">
+                    <input type="text" name="keyword" class="filter-input"
+                           placeholder="Tìm mã đơn, tên khách..."
+                           value="${not empty keyword ? keyword : ''}">
                 </div>
-                <select class="filter-select">
-                    <option>Tất cả trạng thái</option>
-                    <option>Chờ xác nhận</option>
-                    <option>Đã xác nhận</option>
-                    <option>Đang giao</option>
-                    <option>Đã giao</option>
-                    <option>Đã hủy</option>
+                <select name="status" class="filter-select" onchange="this.form.submit()">
+                    <option value="">Tất cả trạng thái</option>
+                    <option value="PENDING"   ${status == 'PENDING'   ? 'selected' : ''}>Chờ xác nhận</option>
+                    <option value="CONFIRMED" ${status == 'CONFIRMED' ? 'selected' : ''}>Đã xác nhận</option>
+                    <option value="SHIPPING"  ${status == 'SHIPPING'  ? 'selected' : ''}>Đang giao</option>
+                    <option value="DELIVERED" ${status == 'DELIVERED' ? 'selected' : ''}>Đã giao</option>
+                    <option value="CANCELLED" ${status == 'CANCELLED' ? 'selected' : ''}>Đã hủy</option>
                 </select>
-                <input type="date" class="filter-input" title="Từ ngày">
-                <input type="date" class="filter-input" title="Đến ngày">
-            </div>
+                <button type="submit" class="btn btn-primary btn-sm">
+                    <i class="bi bi-search me-1"></i>Tìm
+                </button>
+            </form>
 
             <!-- Table -->
             <div class="card-box">
@@ -47,64 +50,67 @@
                     <table class="admin-table">
                         <thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Ngày đặt</th><th>Tổng tiền</th><th>Trạng thái</th><th>Hành động</th></tr></thead>
                         <tbody>
+                            <c:forEach var="o" items="${orders}">
                             <tr>
-                                <td><strong>#SS-2025052501</strong></td><td>Nguyễn Văn An</td><td>25/05/2025</td>
-                                <td style="font-weight:700;color:var(--primary);">29.070.000₫</td>
-                                <td><span class="status-badge badge-pending"><i class="bi bi-clock"></i>Chờ xác nhận</span></td>
-                                <td>
-                                    <button class="btn-icon view" title="Xem"><i class="bi bi-eye"></i></button>
-                                    <button class="btn-icon confirm" title="Xác nhận"><i class="bi bi-check-circle"></i></button>
-                                    <button class="btn-icon cancel" title="Hủy"><i class="bi bi-x-circle"></i></button>
+                                <td><strong>#SS-${o.id}</strong></td>
+                                <td><c:out value="${o.user.fullname}"/></td>
+                                <td><c:out value="${o.formattedCreatedAt}"/></td>
+
+                                <td style="font-weight:700;color:var(--primary);">
+                                    <fmt:formatNumber value="${o.totalPrice}" pattern="#,###"/>₫
                                 </td>
-                            </tr>
-                            <tr>
-                                <td><strong>#SS-2025051802</strong></td><td>Trần Thị Bích</td><td>18/05/2025</td>
-                                <td style="font-weight:700;color:var(--primary);">2.580.000₫</td>
-                                <td><span class="status-badge badge-confirmed"><i class="bi bi-check-circle"></i>Đã xác nhận</span></td>
                                 <td>
-                                    <button class="btn-icon view" title="Xem"><i class="bi bi-eye"></i></button>
-                                    <button class="btn-icon cancel" title="Hủy"><i class="bi bi-x-circle"></i></button>
+                                    <c:choose>
+                                        <c:when test="${o.status == 'PENDING'}"><span class="status-badge badge-pending"><i class="bi bi-clock"></i>Chờ xác nhận</span></c:when>
+                                        <c:when test="${o.status == 'CONFIRMED'}"><span class="status-badge badge-confirmed"><i class="bi bi-check-circle"></i>Đã xác nhận</span></c:when>
+                                        <c:when test="${o.status == 'SHIPPING'}"><span class="status-badge badge-shipping"><i class="bi bi-truck"></i>Đang giao</span></c:when>
+                                        <c:when test="${o.status == 'DELIVERED'}"><span class="status-badge badge-delivered"><i class="bi bi-bag-check"></i>Đã giao</span></c:when>
+                                        <c:when test="${o.status == 'CANCELLED'}"><span class="status-badge badge-cancelled"><i class="bi bi-x-circle"></i>Đã hủy</span></c:when>
+                                    </c:choose>
                                 </td>
-                            </tr>
-                            <tr>
-                                <td><strong>#SS-2025051003</strong></td><td>Lê Minh Khoa</td><td>10/05/2025</td>
-                                <td style="font-weight:700;color:var(--primary);">18.500.000₫</td>
-                                <td><span class="status-badge badge-shipping"><i class="bi bi-truck"></i>Đang giao</span></td>
-                                <td><button class="btn-icon view" title="Xem"><i class="bi bi-eye"></i></button></td>
-                            </tr>
-                            <tr>
-                                <td><strong>#SS-2025042804</strong></td><td>Phạm Thị Lan</td><td>28/04/2025</td>
-                                <td style="font-weight:700;color:var(--primary);">3.750.000₫</td>
-                                <td><span class="status-badge badge-delivered"><i class="bi bi-bag-check"></i>Đã giao</span></td>
-                                <td><button class="btn-icon view" title="Xem"><i class="bi bi-eye"></i></button></td>
-                            </tr>
-                            <tr>
-                                <td><strong>#SS-2025041505</strong></td><td>Hoàng Văn Bình</td><td>15/04/2025</td>
-                                <td style="font-weight:700;color:var(--text-muted);">690.000₫</td>
-                                <td><span class="status-badge badge-cancelled"><i class="bi bi-x-circle"></i>Đã hủy</span></td>
-                                <td><button class="btn-icon view" title="Xem"><i class="bi bi-eye"></i></button></td>
-                            </tr>
-                            <c:forEach begin="6" end="10" var="i">
-                            <tr>
-                                <td><strong>#SS-20250${i}0${i}06</strong></td><td>Khách hàng ${i}</td><td>0${i}/05/2025</td>
-                                <td style="font-weight:700;color:var(--primary);">${i * 1500000}₫</td>
-                                <td><span class="status-badge badge-delivered"><i class="bi bi-bag-check"></i>Đã giao</span></td>
-                                <td><button class="btn-icon view" title="Xem"><i class="bi bi-eye"></i></button></td>
+                                <td>
+                                    <form action="${pageContext.request.contextPath}/admin/orders" method="POST" style="display:inline;">
+                                        <input type="hidden" name="action" value="updateStatus">
+                                        <input type="hidden" name="id" value="${o.id}">
+                                        <select name="status" class="filter-input py-1" onchange="this.form.submit()" style="font-size:13px;min-width:140px;">
+                                            <option value="PENDING" ${o.status == 'PENDING' ? 'selected' : ''}>Chờ xác nhận</option>
+                                            <option value="CONFIRMED" ${o.status == 'CONFIRMED' ? 'selected' : ''}>Đã xác nhận</option>
+                                            <option value="SHIPPING" ${o.status == 'SHIPPING' ? 'selected' : ''}>Đang giao</option>
+                                            <option value="DELIVERED" ${o.status == 'DELIVERED' ? 'selected' : ''}>Đã giao</option>
+                                            <option value="CANCELLED" ${o.status == 'CANCELLED' ? 'selected' : ''}>Hủy đơn</option>
+                                        </select>
+                                    </form>
+                                    <a href="${pageContext.request.contextPath}/admin/orders?id=${o.id}"
+                                       class="btn-icon view ms-1" title="Xem chi tiết">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </td>
                             </tr>
                             </c:forEach>
+                            <c:if test="${empty orders}">
+                                <tr><td colspan="6" class="text-center py-4 text-muted">Không có đơn hàng nào.</td></tr>
+                            </c:if>
                         </tbody>
                     </table>
                 </div>
+                <c:if test="${totalPages > 1}">
                 <div class="admin-paging">
-                    <button class="page-btn-sm">|&lt;</button>
-                    <button class="page-btn-sm">&lt;</button>
-                    <button class="page-btn-sm active">1</button>
-                    <button class="page-btn-sm">2</button>
-                    <button class="page-btn-sm">3</button>
-                    <button class="page-btn-sm">&gt;</button>
-                    <button class="page-btn-sm">&gt;|</button>
-                    <span style="font-size:12px;color:var(--text-muted);margin-left:8px;">Tổng 1.284 đơn hàng</span>
+                    <c:url var="pageUrl" value="/admin/orders">
+                        <c:if test="${not empty status}"><c:param name="status" value="${status}"/></c:if>
+                        <c:if test="${not empty keyword}"><c:param name="keyword" value="${keyword}"/></c:if>
+                    </c:url>
+                    <a href="${pageUrl}&page=1" class="page-btn-sm ${currentPage == 1 ? 'disabled' : ''}">|&lt;</a>
+                    <a href="${pageUrl}&page=${currentPage - 1}" class="page-btn-sm ${currentPage == 1 ? 'disabled' : ''}">&lt;</a>
+                    <c:forEach begin="1" end="${totalPages}" var="p">
+                        <c:if test="${p >= currentPage - 2 && p <= currentPage + 2}">
+                            <a href="${pageUrl}&page=${p}" class="page-btn-sm ${p == currentPage ? 'active' : ''}">${p}</a>
+                        </c:if>
+                    </c:forEach>
+                    <a href="${pageUrl}&page=${currentPage + 1}" class="page-btn-sm ${currentPage == totalPages ? 'disabled' : ''}">&gt;</a>
+                    <a href="${pageUrl}&page=${totalPages}" class="page-btn-sm ${currentPage == totalPages ? 'disabled' : ''}">&gt;|</a>
+                    <span style="font-size:12px;color:var(--text-muted);margin-left:8px;">Trang ${currentPage}/${totalPages}</span>
                 </div>
+                </c:if>
             </div>
         </div>
     </div>

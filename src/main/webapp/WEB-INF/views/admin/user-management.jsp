@@ -44,58 +44,64 @@
                     <table class="admin-table">
                         <thead><tr><th>#</th><th>Avatar</th><th>Username</th><th>Email</th><th>Vai trò</th><th>Trạng thái</th><th>Ngày tạo</th><th>Hành động</th></tr></thead>
                         <tbody>
+                            <c:forEach var="u" items="${users}">
                             <tr>
-                                <td>1</td>
-                                <td><div class="user-avatar" style="background:var(--primary);">N</div></td>
-                                <td><strong>nguyenvan</strong></td><td>nguyenvan@email.com</td>
-                                <td><span class="badge-role-admin"><i class="bi bi-shield-fill me-1"></i>Admin</span></td>
-                                <td><span class="badge-active"><i class="bi bi-check-circle me-1"></i>Hoạt động</span></td>
-                                <td>01/01/2025</td>
+                                <td>${u.id}</td>
                                 <td>
-                                    <button class="btn-icon edit" title="Sửa"><i class="bi bi-pencil-square"></i></button>
-                                    <button class="btn-icon lock" title="Khóa"><i class="bi bi-lock"></i></button>
+                                    <div class="user-avatar" style="background:var(--primary);">
+                                        <c:out value="${u.fullname.substring(0, 1).toUpperCase()}"/>
+                                    </div>
                                 </td>
-                            </tr>
-                            <c:forEach begin="2" end="10" var="i">
-                            <tr>
-                                <td>${i}</td>
-                                <td><div class="user-avatar" style="background:var(--secondary);">U</div></td>
-                                <td><strong>user${i}name</strong></td>
-                                <td>user${i}@email.com</td>
-                                <td><span class="badge-role-user"><i class="bi bi-person me-1"></i>Khách hàng</span></td>
+                                <td><strong><c:out value="${u.username}"/></strong></td>
+                                <td><c:out value="${u.email}"/></td>
                                 <td>
                                     <c:choose>
-                                        <c:when test="${i % 5 == 0}"><span class="badge-locked"><i class="bi bi-lock me-1"></i>Đã khóa</span></c:when>
-                                        <c:otherwise><span class="badge-active"><i class="bi bi-check-circle me-1"></i>Hoạt động</span></c:otherwise>
+                                        <c:when test="${u.admin}"><span class="badge-role-admin"><i class="bi bi-shield-fill me-1"></i>Admin</span></c:when>
+                                        <c:otherwise><span class="badge-role-user"><i class="bi bi-person me-1"></i>Khách hàng</span></c:otherwise>
                                     </c:choose>
                                 </td>
-                                <td>0${i}/04/2025</td>
+                                <td>
+                                    <c:choose>
+                                        <c:when test="${u.active}"><span class="badge-active"><i class="bi bi-check-circle me-1"></i>Hoạt động</span></c:when>
+                                        <c:otherwise><span class="badge-locked"><i class="bi bi-lock me-1"></i>Đã khóa</span></c:otherwise>
+                                    </c:choose>
+                                </td>
+                                <td><c:out value="${u.formattedCreatedAt}"/></td>
+
                                 <td>
                                     <button class="btn-icon edit" title="Sửa"><i class="bi bi-pencil-square"></i></button>
-                                    <c:choose>
-                                        <c:when test="${i % 5 == 0}">
-                                            <button class="btn-icon unlock" title="Mở khóa"><i class="bi bi-unlock"></i></button>
-                                        </c:when>
-                                        <c:otherwise>
-                                            <button class="btn-icon lock" title="Khóa"><i class="bi bi-lock"></i></button>
-                                        </c:otherwise>
-                                    </c:choose>
+                                    <form action="${pageContext.request.contextPath}/admin/users" method="POST" style="display:inline;">
+                                        <input type="hidden" name="action" value="toggleStatus">
+                                        <input type="hidden" name="id" value="${u.id}">
+                                        <input type="hidden" name="active" value="${!u.active}">
+                                        <button type="submit" class="btn-icon ${u.active ? 'lock' : 'unlock'}" 
+                                                title="${u.active ? 'Khóa' : 'Mở khóa'}">
+                                            <i class="bi ${u.active ? 'bi-lock' : 'bi-unlock'}"></i>
+                                        </button>
+                                    </form>
                                 </td>
                             </tr>
                             </c:forEach>
+                            <c:if test="${empty users}">
+                                <tr><td colspan="8" class="text-center py-4 text-muted">Không có người dùng nào.</td></tr>
+                            </c:if>
                         </tbody>
                     </table>
                 </div>
+                <c:if test="${totalPages > 1}">
                 <div class="admin-paging">
-                    <button class="page-btn-sm">|&lt;</button>
-                    <button class="page-btn-sm">&lt;</button>
-                    <button class="page-btn-sm active">1</button>
-                    <button class="page-btn-sm">2</button>
-                    <button class="page-btn-sm">3</button>
-                    <button class="page-btn-sm">&gt;</button>
-                    <button class="page-btn-sm">&gt;|</button>
-                    <span style="font-size:12px;color:var(--text-muted);margin-left:8px;">Tổng 3.127 người dùng</span>
+                    <a href="?page=1" class="page-btn-sm ${currentPage == 1 ? 'disabled' : ''}">|&lt;</a>
+                    <a href="?page=${currentPage - 1}" class="page-btn-sm ${currentPage == 1 ? 'disabled' : ''}">&lt;</a>
+                    <c:forEach begin="1" end="${totalPages}" var="p">
+                        <c:if test="${p >= currentPage - 2 && p <= currentPage + 2}">
+                            <a href="?page=${p}" class="page-btn-sm ${p == currentPage ? 'active' : ''}">${p}</a>
+                        </c:if>
+                    </c:forEach>
+                    <a href="?page=${currentPage + 1}" class="page-btn-sm ${currentPage == totalPages ? 'disabled' : ''}">&gt;</a>
+                    <a href="?page=${totalPages}" class="page-btn-sm ${currentPage == totalPages ? 'disabled' : ''}">&gt;|</a>
+                    <span style="font-size:12px;color:var(--text-muted);margin-left:8px;">Trang ${currentPage}/${totalPages}</span>
                 </div>
+                </c:if>
             </div>
         </div>
     </div>

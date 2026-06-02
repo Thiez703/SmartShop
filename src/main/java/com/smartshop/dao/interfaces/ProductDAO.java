@@ -40,6 +40,7 @@ public interface ProductDAO {
     void update(Product product);
     void deactivate(long id);
     boolean hasOrders(long productId);
+    void restoreStock(long productId, int quantity);
 
     // ── ProductImage ────────────────────────────────────────────────
 
@@ -47,4 +48,10 @@ public interface ProductDAO {
     void deleteImage(long imageId);
     ProductImage findImageById(long imageId);
     List<ProductImage> findImagesByProductId(long productId);
+
+    // ── Dashboard Methods ───────────────────────────────────────────
+
+    long countAll();
+
+    List<Product> findTopSelling(int limit);
 }

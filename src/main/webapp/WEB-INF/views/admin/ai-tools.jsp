@@ -42,11 +42,10 @@
                         <div class="col-md-6">
                             <label class="form-label-md">Danh mục</label>
                             <select class="form-ctrl" id="productCat">
-                                <option>Chọn danh mục</option>
-                                <option>Điện thoại</option>
-                                <option>Laptop</option>
-                                <option>Âm thanh</option>
-                                <option>Thời trang</option>
+                                <option value="">Chọn danh mục</option>
+                                <c:forEach var="cat" items="${categories}">
+                                    <option value="${cat.id}"><c:out value="${cat.name}"/></option>
+                                </c:forEach>
                             </select>
                         </div>
                         <div class="col-12">

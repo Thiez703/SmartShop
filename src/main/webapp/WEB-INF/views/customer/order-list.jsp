@@ -186,6 +186,51 @@ function goPage(p) {
     url.searchParams.set('page', p);
     window.location.href = url.toString();
 }
+
+var ctx = '${pageContext.request.contextPath}';
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    document.querySelectorAll('.btn-cancel').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var orderId = this.dataset.orderId;
+            var reason = prompt('Nhập lý do hủy đơn hàng #' + orderId + ':');
+            if (reason === null) return;
+            if (!reason.trim()) {
+                alert('Vui lòng nhập lý do hủy đơn.');
+                return;
+            }
+            submitOrderAction(orderId, 'cancel', reason.trim());
+        });
+    });
+
+    document.querySelectorAll('.btn-received').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var orderId = this.dataset.orderId;
+            if (!confirm('Xác nhận bạn đã nhận được đơn hàng #' + orderId + '?')) return;
+            submitOrderAction(orderId, 'confirm_received', null);
+        });
+    });
+
+    function submitOrderAction(orderId, action, cancelReason) {
+        var form = document.createElement('form');
+        form.method = 'POST';
+        form.action = ctx + '/orders/detail';
+
+        var params = { orderId: orderId, action: action };
+        if (cancelReason) params.cancelReason = cancelReason;
+
+        Object.keys(params).forEach(function (name) {
+            var input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = name;
+            input.value = params[name];
+            form.appendChild(input);
+        });
+        document.body.appendChild(form);
+        form.submit();
+    }
+});
 </script>
 
 <c:set var="extraJs" value="/assets/js/pages/order-list.js" scope="request"/>

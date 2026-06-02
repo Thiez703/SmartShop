@@ -64,4 +64,11 @@ public class Order {
             status = OrderStatus.PENDING;
         }
     }
+
+    public String getFormattedCreatedAt() {
+        if (createdAt != null) {
+            return createdAt.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+        }
+        return "";
+    }
 }

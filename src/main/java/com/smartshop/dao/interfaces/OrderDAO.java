@@ -19,4 +19,24 @@ public interface OrderDAO {
 
     /** Lưu đơn hàng mới (cascade → OrderDetail) */
     Order save(Order order);
+
+    // ── Admin Methods ───────────────────────────────────────────────
+
+    List<Order> findAll(OrderStatus status, int page, int pageSize);
+
+    List<Order> findAll(OrderStatus status, String keyword, int page, int pageSize);
+
+    long countAll(OrderStatus status);
+
+    long countAll(OrderStatus status, String keyword);
+
+    Optional<Order> findById(Long id);
+
+    void updateStatus(Long id, OrderStatus status);
+
+    void updateStatus(Long id, OrderStatus status, String cancelReason);
+
+    long getTotalRevenue();
+
+    long getMonthlyRevenue();
 }

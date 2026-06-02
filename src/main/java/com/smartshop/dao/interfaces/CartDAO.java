@@ -19,4 +19,7 @@ public interface CartDAO {
 
     /** Xóa toàn bộ sản phẩm trong giỏ sau khi đặt hàng thành công */
     void clearByUserId(Long userId);
+
+    /** Đếm số loại sản phẩm trong giỏ (dùng cho badge navbar) */
+    int countItems(Long userId);
 }

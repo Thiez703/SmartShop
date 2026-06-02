@@ -41,7 +41,15 @@
       "Bash(powershell.exe -Command \"Get-Content 'D:\\\\Tools\\\\apache-tomcat-9.0.117-windows-x64\\\\apache-tomcat-9.0.117\\\\logs\\\\catalina.2026-06-01.log' -Tail 60\" 2>/dev/null)",
       "Bash(JAVA_HOME=\"C:\\\\Program Files\\\\Common Files\\\\Oracle\\\\Java\\\\javapath\" mvn clean package -DskipTests)",
       "Bash(JAVA_HOME=\"C:/Program Files/Java/jdk-21\" \"/c/Users/Thiez_Pc/.m2/wrapper/dists/apache-maven-3.9.12/59fe215c0ad6947fea90184bf7add084544567b927287592651fda3782e0e798/bin/mvn\" clean package -DskipTests)",
-      "Bash(JAVA_HOME=\"/c/Program Files/Java/jdk-21.0.10\" \"/c/Users/Thiez_Pc/.m2/wrapper/dists/apache-maven-3.9.12/59fe215c0ad6947fea90184bf7add084544567b927287592651fda3782e0e798/bin/mvn\" clean package -DskipTests)"
+      "Bash(JAVA_HOME=\"/c/Program Files/Java/jdk-21.0.10\" \"/c/Users/Thiez_Pc/.m2/wrapper/dists/apache-maven-3.9.12/59fe215c0ad6947fea90184bf7add084544567b927287592651fda3782e0e798/bin/mvn\" clean package -DskipTests)",
+      "Bash(mysql:*)",
+      "Bash(\"/c/Program Files/MySQL/MySQL Server 9.7/bin/mysql.exe\" -u root -p123456 smartshop -e \"ALTER TABLE products MODIFY COLUMN price BIGINT UNSIGNED NOT NULL DEFAULT 0; ALTER TABLE orders MODIFY COLUMN total_price BIGINT UNSIGNED; ALTER TABLE order_details MODIFY COLUMN price BIGINT UNSIGNED NOT NULL;\" 2>&1)",
+      "Bash(\"/c/Program Files/MySQL/MySQL Server 9.7/bin/mysql.exe\" -u root -p123456 smartshop -e \"SHOW COLUMNS FROM products WHERE Field='price'; SHOW COLUMNS FROM orders WHERE Field='total_price'; SHOW COLUMNS FROM order_details WHERE Field='price';\" 2>&1)",
+      "Bash(\"/c/Program Files/Java/jdk-21.0.10/bin/jar.exe\" tf target/SmartShop-1.0-SNAPSHOT.war)",
+      "Bash(wc -l /d/--Fpoly--/Semester03/JAVA3/SmartShop/src/main/webapp/WEB-INF/views/customer/*.jsp)",
+      "Bash(grep:*)",
+      "Bash(wc -l /d/--Fpoly--/Semester03/JAVA3/SmartShop/src/main/java/com/smartshop/dao/impl/*.java)",
+      "Bash(JAVA_HOME=\"/c/Program Files/Java/jdk-21\" ./mvnw clean package -DskipTests)"
     ]
   }
 }

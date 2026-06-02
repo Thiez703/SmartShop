@@ -154,6 +154,25 @@ public class ProductDAOImpl implements ProductDAO {
     }
 
     @Override
+    public void restoreStock(long productId, int quantity) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            em.getTransaction().begin();
+            em.createQuery(
+                "UPDATE Product p SET p.stockQuantity = p.stockQuantity + :qty WHERE p.id = :id")
+              .setParameter("qty", quantity)
+              .setParameter("id", productId)
+              .executeUpdate();
+            em.getTransaction().commit();
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            throw e;
+        } finally {
+            em.close();
+        }
+    }
+
+    @Override
     public void deactivate(long id) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -227,14 +246,50 @@ public class ProductDAOImpl implements ProductDAO {
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public List<ProductImage> findImagesByProductId(long productId) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
             return em.createQuery(
-                "SELECT pi FROM ProductImage pi WHERE pi.product.id = :id ORDER BY pi.isMain DESC")
+                "SELECT pi FROM ProductImage pi WHERE pi.product.id = :id ORDER BY pi.isMain DESC",
+                ProductImage.class)
                 .setParameter("id", productId)
                 .getResultList();
+        } finally {
+            em.close();
+        }
+    }
+
+    @Override
+    public long countAll() {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            return em.createQuery("SELECT COUNT(p) FROM Product p", Long.class).getSingleResult();
+        } finally {
+            em.close();
+        }
+    }
+
+    @Override
+    public List<Product> findTopSelling(int limit) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            // JPQL join OrderDetail, group by product, order by sum of quantity
+            List<Long> ids = em.createQuery(
+                    "SELECT od.product.id FROM OrderDetail od " +
+                    "GROUP BY od.product.id " +
+                    "ORDER BY SUM(od.quantity) DESC", Long.class)
+                    .setMaxResults(limit)
+                    .getResultList();
+
+            if (ids.isEmpty()) return Collections.emptyList();
+
+            return em.createQuery(
+                    "SELECT DISTINCT p FROM Product p " +
+                    "LEFT JOIN FETCH p.images " +
+                    "LEFT JOIN FETCH p.category " +
+                    "WHERE p.id IN :ids", Product.class)
+                    .setParameter("ids", ids)
+                    .getResultList();
         } finally {
             em.close();
         }

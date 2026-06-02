@@ -62,14 +62,19 @@ public class User {
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Notification> notifications;
-
     @PrePersist
     protected void onCreate() {
         if (createdAt == null) {
             createdAt = LocalDateTime.now();
         }
-        if (!active) {
-            active = true;
+        // Ensure defaults for boolean fields if needed.
+    }
+
+    public String getFormattedCreatedAt() {
+        if (createdAt != null) {
+            return createdAt.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"));
         }
+        return "";
     }
 }
+
