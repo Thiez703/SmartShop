@@ -323,10 +323,25 @@ public class ProductDAOImpl implements ProductDAO {
     private String buildOrderBy(String sortBy) {
         if (sortBy == null) return "ORDER BY p.createdAt DESC";
         switch (sortBy) {
-            case "price-asc":  return "ORDER BY p.price ASC";
-            case "price-desc": return "ORDER BY p.price DESC";
-            case "name":       return "ORDER BY p.name ASC";
-            default:           return "ORDER BY p.createdAt DESC";
+            case "newest":
+                return "ORDER BY p.createdAt DESC";
+            case "price_asc":
+            case "price-asc":
+                return "ORDER BY p.price ASC";
+            case "price_desc":
+            case "price-desc":
+                return "ORDER BY p.price DESC";
+            case "rating":
+                return "ORDER BY (SELECT COALESCE(AVG(CAST(r.rating AS double)), 0.0) " +
+                       "FROM Review r WHERE r.product.id = p.id) DESC";
+            case "sold":
+            case "popular":
+                return "ORDER BY (SELECT COUNT(od) FROM OrderDetail od " +
+                       "WHERE od.product.id = p.id) DESC";
+            case "name":
+                return "ORDER BY p.name ASC";
+            default:
+                return "ORDER BY p.createdAt DESC";
         }
     }
 }

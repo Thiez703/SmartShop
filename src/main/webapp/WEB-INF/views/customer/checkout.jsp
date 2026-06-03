@@ -36,6 +36,10 @@
     </c:if>
 
     <form id="checkoutForm" method="post" action="${ctx}/checkout">
+    <%-- Truyền lại selectedItems để doPost biết item nào tạo OrderDetail --%>
+    <c:forEach var="sid" items="${selectedIds}">
+        <input type="hidden" name="selectedItems" value="${sid}">
+    </c:forEach>
     <div class="row g-4">
         <!-- Left col (7) -->
         <div class="col-lg-7">
@@ -75,7 +79,7 @@
                     </c:otherwise>
                 </c:choose>
 
-                <button class="add-addr-toggle" onclick="toggleAddAddr()">
+                <button type="button" class="add-addr-toggle" onclick="toggleAddAddr()">
                     <i class="bi bi-plus-circle me-1"></i> Thêm địa chỉ mới
                 </button>
                 <div class="add-addr-form" id="addAddrForm">
@@ -140,15 +144,9 @@
                 <c:forEach var="item" items="${cartItems}">
                 <div class="order-item">
                     <div class="order-item-img">
-                        <c:choose>
-                            <c:when test="${not empty item.product.images}">
-                                <img src="${pageContext.request.contextPath}${item.product.images[0].imageUrl}" alt="${item.product.name}"
-                                     onerror="this.onerror=null;this.src='${noImg}'">
-                            </c:when>
-                            <c:otherwise>
-                                <img src="${noImg}" alt="${item.product.name}">
-                            </c:otherwise>
-                        </c:choose>
+                        <img src="${pageContext.request.contextPath}${item.product.mainImageUrl}"
+                             alt="${item.product.name}"
+                             onerror="this.onerror=null;this.src='${noImg}'">
                     </div>
                     <div class="flex-grow-1">
                         <div class="order-item-name">${item.product.name}</div>

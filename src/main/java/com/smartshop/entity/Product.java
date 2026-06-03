@@ -64,6 +64,17 @@ public class Product {
     @OneToMany(mappedBy = "product", fetch = FetchType.LAZY)
     private List<Review> reviews;
 
+    /** Trả về URL ảnh chính (isMain=true), fallback về ảnh đầu tiên, fallback về default. */
+    public String getMainImageUrl() {
+        if (images == null || images.isEmpty())
+            return "/uploads/products/default.jpg";
+        return images.stream()
+                .filter(ProductImage::isMain)
+                .findFirst()
+                .map(ProductImage::getImageUrl)
+                .orElse(images.get(0).getImageUrl());
+    }
+
     @PrePersist
     protected void onCreate() {
         if (createdAt == null) {

@@ -19,7 +19,10 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @WebServlet("/checkout")
 public class CheckoutServlet extends HttpServlet {
@@ -36,7 +39,10 @@ public class CheckoutServlet extends HttpServlet {
 
         User sessionUser = (User) req.getSession(false).getAttribute("sessionUser");
 
-        List<CartItem> cartItems = cartDAO.findCartItemsByUserId(sessionUser.getId());
+        String[] selectedIds    = req.getParameterValues("selectedItems");
+        List<CartItem> allItems = cartDAO.findCartItemsByUserId(sessionUser.getId());
+        List<CartItem> cartItems = filterSelected(allItems, selectedIds);
+
         if (cartItems.isEmpty()) {
             resp.sendRedirect(req.getContextPath() + "/cart");
             return;
@@ -45,9 +51,10 @@ public class CheckoutServlet extends HttpServlet {
         long cartTotal = calcTotal(cartItems);
         List<Address> addresses = addressDAO.findByUserId(sessionUser.getId());
 
-        req.setAttribute("cartItems",  cartItems);
-        req.setAttribute("cartTotal",  cartTotal);
-        req.setAttribute("addresses",  addresses);
+        req.setAttribute("cartItems",   cartItems);
+        req.setAttribute("cartTotal",   cartTotal);
+        req.setAttribute("addresses",   addresses);
+        req.setAttribute("selectedIds", selectedIds);
         req.getRequestDispatcher("/WEB-INF/views/customer/checkout.jsp").forward(req, resp);
     }
 
@@ -59,8 +66,12 @@ public class CheckoutServlet extends HttpServlet {
         req.setCharacterEncoding("UTF-8");
         User sessionUser = (User) req.getSession(false).getAttribute("sessionUser");
 
-        // Bước 1: Lấy giỏ hàng
-        List<CartItem> cartItems = cartDAO.findCartItemsByUserId(sessionUser.getId());
+        // Bước 1: Lấy giỏ hàng — chỉ item được chọn
+        String[] selectedIds     = req.getParameterValues("selectedItems");
+        List<CartItem> allItems  = cartDAO.findCartItemsByUserId(sessionUser.getId());
+        List<CartItem> cartItems = filterSelected(allItems, selectedIds);
+        List<Long> selectedCartItemIds = cartItems.stream()
+                .map(CartItem::getId).collect(Collectors.toList());
         if (cartItems.isEmpty()) {
             resp.sendRedirect(req.getContextPath() + "/cart");
             return;
@@ -70,10 +81,11 @@ public class CheckoutServlet extends HttpServlet {
         Address address = resolveAddress(req, sessionUser);
         if (address == null) {
             List<Address> addresses = addressDAO.findByUserId(sessionUser.getId());
-            req.setAttribute("cartItems",  cartItems);
-            req.setAttribute("cartTotal",  calcTotal(cartItems));
-            req.setAttribute("addresses",  addresses);
-            req.setAttribute("errorMsg",   "Vui lòng chọn hoặc nhập địa chỉ giao hàng.");
+            req.setAttribute("cartItems",   cartItems);
+            req.setAttribute("cartTotal",   calcTotal(cartItems));
+            req.setAttribute("addresses",   addresses);
+            req.setAttribute("selectedIds", selectedIds);
+            req.setAttribute("errorMsg",    "Vui lòng chọn hoặc nhập địa chỉ giao hàng.");
             req.getRequestDispatcher("/WEB-INF/views/customer/checkout.jsp").forward(req, resp);
             return;
         }
@@ -100,7 +112,7 @@ public class CheckoutServlet extends HttpServlet {
         order.setOrderDetails(details);
 
         // Bước 4: Lưu đơn hàng (trừ stock + xóa cart trong cùng transaction)
-        Order saved = orderDAO.save(order);
+        Order saved = orderDAO.save(order, selectedCartItemIds);
 
         // Bước 5: Gửi email xác nhận đặt hàng (async)
         EmailUtil.sendOrderPlaced(
@@ -135,6 +147,17 @@ public class CheckoutServlet extends HttpServlet {
         return items.stream()
                 .mapToLong(ci -> ci.getProduct().getPrice() * ci.getQuantity())
                 .sum();
+    }
+
+    /** Lọc cart items theo selectedIds; nếu không chọn gì thì trả về tất cả (fallback Mua ngay). */
+    private List<CartItem> filterSelected(List<CartItem> all, String[] selectedIds) {
+        if (selectedIds == null || selectedIds.length == 0) return all;
+        Set<Long> selectedSet = Arrays.stream(selectedIds)
+                .map(Long::parseLong)
+                .collect(Collectors.toSet());
+        return all.stream()
+                .filter(ci -> selectedSet.contains(ci.getId()))
+                .collect(Collectors.toList());
     }
 
     /**

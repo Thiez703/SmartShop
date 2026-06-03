@@ -1,7 +1,5 @@
 package com.smartshop.filter;
 
-import com.smartshop.dao.impl.NotificationDAOImpl;
-import com.smartshop.dao.interfaces.NotificationDAO;
 import com.smartshop.entity.User;
 
 import javax.servlet.*;
@@ -73,14 +71,8 @@ public class LoginFilter implements Filter {
             return;
         }
 
-        // Bước 5: Load số thông báo chưa đọc để header badge hiển thị
-        try {
-            NotificationDAO notifDAO = new NotificationDAOImpl();
-            int unreadCount = notifDAO.countUnread(sessionUser.getId());
-            req.setAttribute("unreadNotifCount", unreadCount);
-        } catch (Exception ignored) { }
-
-        // Bước 6: Đã đăng nhập → cho request đi tiếp đến Servlet/Filter tiếp theo
+        // Đã đăng nhập → cho request đi tiếp đến Servlet/Filter tiếp theo
+        // (BadgeFilter đã set cartItemCount và unreadNotifCount trên mọi request)
         chain.doFilter(request, response);
     }
 

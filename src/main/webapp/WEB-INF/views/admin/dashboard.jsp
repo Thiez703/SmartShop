@@ -33,10 +33,9 @@
                     <jsp:useBean id="now" class="java.util.Date" />
                     <fmt:formatDate value="${now}" pattern="dd/MM/yyyy" />
                 </span>
-                <button class="btn-notif" title="Thông báo">
+                <a href="${pageContext.request.contextPath}/admin/orders?status=PENDING" class="btn-notif" title="Đơn chờ xác nhận">
                     <i class="bi bi-bell"></i>
-                    <span class="notif-badge">3</span>
-                </button>
+                </a>
             </div>
         </div>
 

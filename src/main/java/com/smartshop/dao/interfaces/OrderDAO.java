@@ -17,8 +17,11 @@ public interface OrderDAO {
     /** Lấy chi tiết đơn hàng — xác minh thuộc về đúng user */
     Optional<Order> findByIdForUser(Long orderId, Long userId);
 
-    /** Lưu đơn hàng mới (cascade → OrderDetail) */
+    /** Lưu đơn hàng mới (cascade → OrderDetail), xóa toàn bộ cart (fallback) */
     Order save(Order order);
+
+    /** Lưu đơn hàng mới, chỉ xóa các CartItem đã mua theo danh sách id */
+    Order save(Order order, List<Long> selectedCartItemIds);
 
     // ── Admin Methods ───────────────────────────────────────────────
 

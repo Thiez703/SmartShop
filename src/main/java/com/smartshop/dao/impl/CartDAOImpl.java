@@ -18,9 +18,12 @@ public class CartDAOImpl implements CartDAO {
             return em.createQuery(
                     "SELECT DISTINCT ci FROM CartItem ci " +
                     "JOIN FETCH ci.product p " +
+                    "LEFT JOIN FETCH p.category " +
                     "LEFT JOIN FETCH p.images " +
-                    "WHERE ci.user.id = :uid",
+                    "WHERE ci.user.id = :uid " +
+                    "ORDER BY ci.id DESC",
                     CartItem.class)
+                    .setHint("hibernate.query.passDistinctThrough", false)
                     .setParameter("uid", userId)
                     .getResultList();
         } finally {

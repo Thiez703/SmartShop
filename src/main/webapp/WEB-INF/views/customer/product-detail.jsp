@@ -136,9 +136,9 @@
                     <button type="submit" class="btn-add-to-cart" ${product.stockQuantity <= 0 ? 'disabled' : ''}>
                         <i class="bi bi-cart-plus me-2"></i>Thêm vào giỏ
                     </button>
-                    <a href="${ctx}/checkout" class="btn-buy-now">
+                    <button type="button" class="btn-buy-now" onclick="buyNow(${product.id})">
                         <i class="bi bi-bag-check me-2"></i>Mua ngay
-                    </a>
+                    </button>
                 </div>
             </form>
 

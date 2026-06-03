@@ -347,3 +347,20 @@
     background: var(--secondary);
     color: #fff;
 }
+
+@media (max-width: 576px) {
+    .step-circle {
+        width: 32px;
+        height: 32px;
+        font-size: 14px;
+    }
+    .step-label {
+        font-size: 10px;
+    }
+    .step-time {
+        font-size: 10px;
+    }
+    .progress-stepper {
+        padding: 16px 12px;
+    }
+}

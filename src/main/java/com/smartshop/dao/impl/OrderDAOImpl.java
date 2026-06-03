@@ -161,6 +161,40 @@ public class OrderDAOImpl implements OrderDAO {
     }
 
     @Override
+    public Order save(Order order, List<Long> selectedCartItemIds) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            em.getTransaction().begin();
+            order.setUser(em.getReference(User.class, order.getUser().getId()));
+            if (order.getAddress() != null) {
+                order.setAddress(em.getReference(Address.class, order.getAddress().getId()));
+            }
+            for (OrderDetail d : order.getOrderDetails()) {
+                Product managed = em.find(Product.class, d.getProduct().getId());
+                d.setProduct(managed);
+                if (d.getProductName() == null || d.getProductName().isEmpty()) {
+                    d.setProductName(managed.getName());
+                }
+                int newStock = managed.getStockQuantity() - d.getQuantity();
+                if (newStock < 0) newStock = 0;
+                managed.setStockQuantity(newStock);
+            }
+            em.persist(order); // cascade ALL → tự persist OrderDetail
+            // Chỉ xóa CartItem đã mua — giữ lại item chưa chọn
+            em.createQuery("DELETE FROM CartItem ci WHERE ci.id IN :ids")
+              .setParameter("ids", selectedCartItemIds)
+              .executeUpdate();
+            em.getTransaction().commit();
+            return order;
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            throw e;
+        } finally {
+            em.close();
+        }
+    }
+
+    @Override
     public List<Order> findAll(OrderStatus status, int page, int pageSize) {
         EntityManager em = JPAUtil.getEntityManager();
         try {

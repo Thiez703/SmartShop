@@ -24,6 +24,15 @@ public class CartServlet extends HttpServlet {
 
         User sessionUser = (User) req.getSession(false).getAttribute("sessionUser");
 
+        // AJAX endpoint: GET /cart?action=count → trả JSON số lượng item
+        String action = req.getParameter("action");
+        if ("count".equals(action)) {
+            resp.setContentType("application/json;charset=UTF-8");
+            int count = cartDAO.countItems(sessionUser.getId());
+            resp.getWriter().write("{\"count\":" + count + "}");
+            return;
+        }
+
         List<CartItem> cartItems = cartDAO.findCartItemsByUserId(sessionUser.getId());
 
         long cartTotal = cartItems.stream()
@@ -32,7 +41,6 @@ public class CartServlet extends HttpServlet {
 
         req.setAttribute("cartItems", cartItems);
         req.setAttribute("cartTotal", cartTotal);
-        updateCartBadge(req, sessionUser.getId());
 
         req.getRequestDispatcher("/WEB-INF/views/customer/cart.jsp").forward(req, resp);
     }
@@ -70,9 +78,14 @@ public class CartServlet extends HttpServlet {
 
         if (productId != null && quantity > 0) {
             cartDAO.addItem(user.getId(), productId, quantity);
-            updateCartBadge(req, user.getId());
         }
 
+        // Nếu có param "redirect" hợp lệ (phải bắt đầu bằng /) → dùng nó (vd: /checkout)
+        String redirectParam = req.getParameter("redirect");
+        if (redirectParam != null && !redirectParam.isEmpty() && redirectParam.startsWith("/")) {
+            resp.sendRedirect(req.getContextPath() + redirectParam);
+            return;
+        }
         String referer = req.getHeader("Referer");
         resp.sendRedirect(referer != null ? referer : req.getContextPath() + "/cart");
     }
@@ -86,7 +99,6 @@ public class CartServlet extends HttpServlet {
 
         if (cartItemId != null && quantity > 0) {
             cartDAO.updateQuantity(cartItemId, user.getId(), quantity);
-            updateCartBadge(req, user.getId());
         }
         resp.setStatus(HttpServletResponse.SC_OK);
     }
@@ -98,16 +110,8 @@ public class CartServlet extends HttpServlet {
         Long cartItemId = parseLong(req.getParameter("cartItemId"));
         if (cartItemId != null) {
             cartDAO.removeItem(cartItemId, user.getId());
-            updateCartBadge(req, user.getId());
         }
         resp.setStatus(HttpServletResponse.SC_OK);
-    }
-
-    private void updateCartBadge(HttpServletRequest req, Long userId) {
-        try {
-            int count = cartDAO.countItems(userId);
-            req.getSession(false).setAttribute("cartItemCount", count);
-        } catch (Exception ignored) {}
     }
 
     private Long parseLong(String s) {

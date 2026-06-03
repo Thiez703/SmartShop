@@ -20,21 +20,34 @@ public class AdminUserServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        
-        int page = 1;
-        try {
-            page = Integer.parseInt(req.getParameter("page"));
-        } catch (Exception ignored) {}
-        
-        int pageSize = 10;
-        List<User> users = userDAO.findAll(page, pageSize);
-        long totalUsers = userDAO.countAll();
-        int totalPages = (int) Math.ceil((double) totalUsers / pageSize);
 
-        req.setAttribute("users", users);
-        req.setAttribute("currentPage", page);
-        req.setAttribute("totalPages", totalPages);
-        
+        int page = 1;
+        try { page = Integer.parseInt(req.getParameter("page")); } catch (Exception ignored) {}
+
+        String keyword    = req.getParameter("keyword");
+        String roleParam  = req.getParameter("role");   // "admin" | "customer" | null
+        String statusParam = req.getParameter("status"); // "active" | "locked" | null
+
+        Boolean isAdmin = null;
+        if ("admin".equals(roleParam))    isAdmin = true;
+        else if ("customer".equals(roleParam)) isAdmin = false;
+
+        Boolean isActive = null;
+        if ("active".equals(statusParam))  isActive = true;
+        else if ("locked".equals(statusParam)) isActive = false;
+
+        int pageSize = 10;
+        List<User> users   = userDAO.findAll(keyword, isAdmin, isActive, page, pageSize);
+        long totalUsers    = userDAO.countAll(keyword, isAdmin, isActive);
+        int  totalPages    = (int) Math.ceil((double) totalUsers / pageSize);
+
+        req.setAttribute("users",        users);
+        req.setAttribute("currentPage",  page);
+        req.setAttribute("totalPages",   totalPages);
+        req.setAttribute("keyword",      keyword != null ? keyword : "");
+        req.setAttribute("roleFilter",   roleParam   != null ? roleParam   : "");
+        req.setAttribute("statusFilter", statusParam != null ? statusParam : "");
+
         req.getRequestDispatcher("/WEB-INF/views/admin/user-management.jsp").forward(req, resp);
     }
 

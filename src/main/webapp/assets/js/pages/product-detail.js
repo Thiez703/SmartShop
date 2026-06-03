@@ -27,3 +27,52 @@ function changeQty(delta) {
     if (val > max) val = max;
     input.value = val;
 }
+
+// Intercept "Thêm vào giỏ" form submit — dùng fetch thay vì reload trang
+(function () {
+    var cartForm = document.querySelector('form[action$="/cart"]');
+    if (!cartForm) return;
+
+    cartForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var productId = cartForm.querySelector('[name="productId"]').value;
+        var qty = (document.getElementById('qtyInput') || {}).value || '1';
+
+        fetch(cartForm.action, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'action=add&productId=' + productId + '&quantity=' + qty
+        }).then(function () {
+            var btn = cartForm.querySelector('.btn-add-to-cart');
+            if (btn) {
+                var orig = btn.innerHTML;
+                btn.innerHTML = '<i class="bi bi-check-lg me-2"></i>Đã thêm vào giỏ';
+                btn.disabled = true;
+                setTimeout(function () { btn.innerHTML = orig; btn.disabled = false; }, 1500);
+            }
+            if (typeof refreshCartBadge === 'function') refreshCartBadge();
+        });
+    });
+})();
+
+// "Mua ngay": tạo form ẩn POST /cart?redirect=/checkout → server xử lý rồi redirect thẳng
+function buyNow(productId) {
+    var cartForm = document.querySelector('form[action$="/cart"]');
+    if (!cartForm) return;
+    var qty = (document.getElementById('qtyInput') || {}).value || '1';
+
+    var form = document.createElement('form');
+    form.method = 'POST';
+    form.action = cartForm.getAttribute('action'); // relative URL, giữ context path đúng
+
+    var fields = { action: 'add', productId: productId, quantity: qty, redirect: '/checkout' };
+    Object.keys(fields).forEach(function (name) {
+        var inp = document.createElement('input');
+        inp.type = 'hidden';
+        inp.name = name;
+        inp.value = fields[name];
+        form.appendChild(inp);
+    });
+    document.body.appendChild(form);
+    form.submit();
+}

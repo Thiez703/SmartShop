@@ -323,7 +323,7 @@
                                         <button class="btn-add-cart"
                                                 data-id="${product.id}"
                                                 data-name="${product.name}"
-                                                onclick="event.stopPropagation()">
+                                                onclick="addToCart(event, this)">
                                             <i class="bi bi-cart-plus me-1"></i> Thêm vào giỏ
                                         </button>
                                     </div>

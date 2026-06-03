@@ -5,6 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="ctx" content="${pageContext.request.contextPath}">
     <title>${not empty pageTitle ? pageTitle : 'SmartShop — Mua sắm thông minh'}</title>
     <meta name="description" content="SmartShop — Thương mại điện tử mini. Hàng ngàn sản phẩm, giao hàng tận nơi.">
 
@@ -30,7 +31,7 @@
 <body>
 
 <!-- ==================== NAVBAR ==================== -->
-<nav class="smartshop-nav navbar navbar-expand-lg" id="mainNav">
+<nav class="smartshop-nav navbar navbar-expand-lg navbar-light" id="mainNav">
     <div class="container">
 
         <!-- Logo -->

@@ -50,12 +50,17 @@
                 <!-- Giá -->
                 <div class="filter-section">
                     <div class="filter-section-title">Khoảng giá</div>
-                    <div class="price-inputs">
-                        <input type="number" id="minPrice" placeholder="Từ" min="0" value="${minPrice}">
-                        <span class="price-sep">—</span>
-                        <input type="number" id="maxPrice" placeholder="Đến" min="0" value="${maxPrice}">
+                    <div class="price-range-label" style="font-size:12px;color:var(--text);margin-bottom:8px;font-weight:500;">
+                        <span id="priceLabel">Đang tải...</span>
                     </div>
-                    <button class="btn btn-outline-secondary btn-sm w-100" style="border-radius:8px;font-size:13px;">Áp dụng</button>
+                    <input type="range" id="minPrice" class="w-100" style="accent-color:var(--primary);"
+                           min="0" max="50000000" step="100000"
+                           value="${not empty minPrice ? minPrice : 0}"
+                           oninput="updatePriceLabel()">
+                    <input type="range" id="maxPrice" class="w-100" style="accent-color:var(--primary);"
+                           min="0" max="50000000" step="100000"
+                           value="${not empty maxPrice ? maxPrice : 50000000}"
+                           oninput="updatePriceLabel()">
                 </div>
 
                 <!-- Đánh giá -->
@@ -245,12 +250,17 @@
             </div>
             <div class="filter-section">
                 <div class="filter-section-title">Khoảng giá</div>
-                <div class="price-inputs">
-                    <input type="number" id="minPriceMobile" placeholder="Từ" min="0" value="${minPrice}">
-                    <span class="price-sep">—</span>
-                    <input type="number" id="maxPriceMobile" placeholder="Đến" min="0" value="${maxPrice}">
+                <div class="price-range-label" style="font-size:12px;color:var(--text);margin-bottom:8px;font-weight:500;">
+                    <span id="priceLabelMobile">Đang tải...</span>
                 </div>
-                <button class="btn btn-outline-secondary btn-sm w-100" style="border-radius:8px;font-size:13px;">Áp dụng</button>
+                <input type="range" id="minPriceMobile" class="w-100" style="accent-color:var(--primary);"
+                       min="0" max="50000000" step="100000"
+                       value="${not empty minPrice ? minPrice : 0}"
+                       oninput="updatePriceLabelMobile()">
+                <input type="range" id="maxPriceMobile" class="w-100" style="accent-color:var(--primary);"
+                       min="0" max="50000000" step="100000"
+                       value="${not empty maxPrice ? maxPrice : 50000000}"
+                       oninput="updatePriceLabelMobile()">
             </div>
             <div class="filter-section">
                 <div class="filter-section-title">Đánh giá</div>
@@ -282,6 +292,27 @@ if (typeof goPage === 'undefined') {
         window.location.href = url.toString();
     }
 }
+
+function fmtPrice(val) {
+    return parseInt(val).toLocaleString('vi-VN') + ' ₫';
+}
+function updatePriceLabel() {
+    var min = document.getElementById('minPrice');
+    var max = document.getElementById('maxPrice');
+    if (!min || !max) return;
+    document.getElementById('priceLabel').textContent = fmtPrice(min.value) + ' — ' + fmtPrice(max.value);
+}
+function updatePriceLabelMobile() {
+    var min = document.getElementById('minPriceMobile');
+    var max = document.getElementById('maxPriceMobile');
+    if (!min || !max) return;
+    document.getElementById('priceLabelMobile').textContent = fmtPrice(min.value) + ' — ' + fmtPrice(max.value);
+}
+// Khởi tạo labels khi trang load
+document.addEventListener('DOMContentLoaded', function() {
+    updatePriceLabel();
+    updatePriceLabelMobile();
+});
 </script>
 
 <c:set var="extraJs" value="/assets/js/pages/product-list.js" scope="request"/>

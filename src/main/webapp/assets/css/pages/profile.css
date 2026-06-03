@@ -215,6 +215,7 @@
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: 12px;
     transition: var(--transition);
 }
@@ -318,4 +319,17 @@
 
 .addr-form-collapse.show {
     display: block;
+}
+
+@media (max-width: 576px) {
+    .addr-card {
+        flex-direction: column;
+    }
+    .addr-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+    .tab-body {
+        padding: 18px 14px;
+    }
 }

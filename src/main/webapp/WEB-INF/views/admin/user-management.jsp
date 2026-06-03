@@ -23,22 +23,27 @@
             <div class="topbar-title"><i class="bi bi-people me-2 text-primary"></i>Quản lý người dùng</div>
         </div>
         <div class="admin-content">
-            <div class="filter-bar">
+            <form method="GET" action="" class="filter-bar">
                 <div class="search-wrap">
                     <i class="bi bi-search"></i>
-                    <input type="text" class="filter-input" placeholder="Tìm username, email...">
+                    <input type="text" name="keyword" class="filter-input"
+                           placeholder="Tìm username, email..."
+                           value="${keyword}">
                 </div>
-                <select class="filter-input" style="cursor:pointer;min-width:140px;">
-                    <option>Tất cả vai trò</option>
-                    <option>Khách hàng</option>
-                    <option>Quản trị viên</option>
+                <select name="role" class="filter-input" style="cursor:pointer;min-width:140px;">
+                    <option value="">Tất cả vai trò</option>
+                    <option value="customer" ${roleFilter == 'customer' ? 'selected' : ''}>Khách hàng</option>
+                    <option value="admin"    ${roleFilter == 'admin'    ? 'selected' : ''}>Quản trị viên</option>
                 </select>
-                <select class="filter-input" style="cursor:pointer;min-width:140px;">
-                    <option>Tất cả trạng thái</option>
-                    <option>Hoạt động</option>
-                    <option>Đã khóa</option>
+                <select name="status" class="filter-input" style="cursor:pointer;min-width:140px;">
+                    <option value="">Tất cả trạng thái</option>
+                    <option value="active" ${statusFilter == 'active' ? 'selected' : ''}>Hoạt động</option>
+                    <option value="locked" ${statusFilter == 'locked' ? 'selected' : ''}>Đã khóa</option>
                 </select>
-            </div>
+                <button type="submit" class="btn btn-primary btn-sm" style="border-radius:8px;font-size:13px;padding:7px 16px;">
+                    <i class="bi bi-search me-1"></i>Tìm
+                </button>
+            </form>
             <div class="card-box">
                 <div style="overflow-x:auto;">
                     <table class="admin-table">
@@ -69,7 +74,6 @@
                                 <td><c:out value="${u.formattedCreatedAt}"/></td>
 
                                 <td>
-                                    <button class="btn-icon edit" title="Sửa"><i class="bi bi-pencil-square"></i></button>
                                     <form action="${pageContext.request.contextPath}/admin/users" method="POST" style="display:inline;">
                                         <input type="hidden" name="action" value="toggleStatus">
                                         <input type="hidden" name="id" value="${u.id}">
@@ -89,16 +93,17 @@
                     </table>
                 </div>
                 <c:if test="${totalPages > 1}">
+                <c:set var="filterQs" value="&keyword=${keyword}&role=${roleFilter}&status=${statusFilter}"/>
                 <div class="admin-paging">
-                    <a href="?page=1" class="page-btn-sm ${currentPage == 1 ? 'disabled' : ''}">|&lt;</a>
-                    <a href="?page=${currentPage - 1}" class="page-btn-sm ${currentPage == 1 ? 'disabled' : ''}">&lt;</a>
+                    <a href="?page=1${filterQs}" class="page-btn-sm ${currentPage == 1 ? 'disabled' : ''}">|&lt;</a>
+                    <a href="?page=${currentPage - 1}${filterQs}" class="page-btn-sm ${currentPage == 1 ? 'disabled' : ''}">&lt;</a>
                     <c:forEach begin="1" end="${totalPages}" var="p">
                         <c:if test="${p >= currentPage - 2 && p <= currentPage + 2}">
-                            <a href="?page=${p}" class="page-btn-sm ${p == currentPage ? 'active' : ''}">${p}</a>
+                            <a href="?page=${p}${filterQs}" class="page-btn-sm ${p == currentPage ? 'active' : ''}">${p}</a>
                         </c:if>
                     </c:forEach>
-                    <a href="?page=${currentPage + 1}" class="page-btn-sm ${currentPage == totalPages ? 'disabled' : ''}">&gt;</a>
-                    <a href="?page=${totalPages}" class="page-btn-sm ${currentPage == totalPages ? 'disabled' : ''}">&gt;|</a>
+                    <a href="?page=${currentPage + 1}${filterQs}" class="page-btn-sm ${currentPage == totalPages ? 'disabled' : ''}">&gt;</a>
+                    <a href="?page=${totalPages}${filterQs}" class="page-btn-sm ${currentPage == totalPages ? 'disabled' : ''}">&gt;|</a>
                     <span style="font-size:12px;color:var(--text-muted);margin-left:8px;">Trang ${currentPage}/${totalPages}</span>
                 </div>
                 </c:if>

@@ -20,7 +20,11 @@ public interface UserDAO {
 
     List<User> findAll(int page, int pageSize);
 
+    List<User> findAll(String keyword, Boolean isAdmin, Boolean isActive, int page, int pageSize);
+
     long countAll();
+
+    long countAll(String keyword, Boolean isAdmin, Boolean isActive);
 
     void updateStatus(Long id, boolean active);
 
