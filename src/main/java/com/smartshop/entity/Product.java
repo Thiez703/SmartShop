@@ -67,7 +67,7 @@ public class Product {
     /** Trả về URL ảnh chính (isMain=true), fallback về ảnh đầu tiên, fallback về default. */
     public String getMainImageUrl() {
         if (images == null || images.isEmpty())
-            return "/uploads/products/default.jpg";
+            return "/assets/images/no-image.png";
         return images.stream()
                 .filter(ProductImage::isMain)
                 .findFirst()

@@ -3,6 +3,7 @@ function toggleAll(masterCb) {
     document.querySelectorAll('.item-check').forEach(function(cb) {
         cb.checked = masterCb.checked;
     });
+    recalcTotal();
 }
 
 document.querySelectorAll('.item-check').forEach(function(cb) {
@@ -11,6 +12,7 @@ document.querySelectorAll('.item-check').forEach(function(cb) {
         var checked = document.querySelectorAll('.item-check:checked');
         var master  = document.getElementById('checkAll');
         if (master) master.checked = (all.length === checked.length);
+        recalcTotal();
     });
 });
 
@@ -50,6 +52,8 @@ function recalcTotal() {
     var total = 0;
     var count = 0;
     document.querySelectorAll('.cart-item').forEach(function(row) {
+        var cb = row.querySelector('input[name="selectedItems"]');
+        if (cb && !cb.checked) return; // bỏ qua item chưa tick
         var price = parseFloat(row.dataset.price);
         var qty   = parseInt(row.querySelector('.qty-input-sm').value);
         total += price * qty;
@@ -76,7 +80,7 @@ var updateTimers = {};
 function debouncedUpdate(itemId, qty) {
     clearTimeout(updateTimers[itemId]);
     updateTimers[itemId] = setTimeout(function() {
-        sendPost({ action: 'update', cartItemId: itemId, quantity: qty });
+        CartAPI.updateItem(itemId, qty);
     }, 500);
 }
 
@@ -88,7 +92,7 @@ document.querySelectorAll('.btn-delete').forEach(function(btn) {
         var itemId = this.dataset.itemId;
         var row    = this.closest('.cart-item');
 
-        sendPost({ action: 'remove', cartItemId: itemId }).then(function() {
+        CartAPI.removeItem(itemId).then(function() {
             row.style.transition = 'opacity .2s';
             row.style.opacity    = '0';
             setTimeout(function() {
@@ -102,9 +106,25 @@ document.querySelectorAll('.btn-delete').forEach(function(btn) {
     });
 });
 
-// ── AJAX helper ──────────────────────────────────────────────────
-function sendPost(data) {
-    var form = new FormData();
-    Object.keys(data).forEach(function(k) { form.append(k, data[k]); });
-    return fetch(window.location.pathname, { method: 'POST', body: form });
+// ── Checkout: tạo GET form với danh sách selectedItems đã tick ────
+function doCheckout() {
+    var checked = document.querySelectorAll('input[name="selectedItems"]:checked');
+    if (checked.length === 0) {
+        alert('Vui lòng chọn ít nhất 1 sản phẩm để thanh toán.');
+        return;
+    }
+    // Lấy context path từ meta tag
+    var ctx = (document.querySelector('meta[name="ctx"]') || {}).content || '';
+    var form = document.createElement('form');
+    form.method = 'GET';
+    form.action = ctx + '/checkout';
+    checked.forEach(function(cb) {
+        var inp = document.createElement('input');
+        inp.type  = 'hidden';
+        inp.name  = 'selectedItems';
+        inp.value = cb.value;
+        form.appendChild(inp);
+    });
+    document.body.appendChild(form);
+    form.submit();
 }

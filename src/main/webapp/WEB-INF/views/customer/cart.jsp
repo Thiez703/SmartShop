@@ -2,8 +2,9 @@
 <%@ taglib prefix="c"   uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <%@ taglib prefix="fn"  uri="http://java.sun.com/jsp/jstl/functions" %>
-<c:set var="pageTitle" value="  hàng — SmartShop" scope="request"/>
+<c:set var="pageTitle" value="Giỏ hàng — SmartShop" scope="request"/>
 <c:set var="extraCss"  value="/assets/css/pages/cart.css" scope="request"/>
+<c:set var="extraJs"   value="/assets/js/pages/cart.js" scope="request"/>
 <jsp:include page="/WEB-INF/views/common/header.jsp"/>
 
 <c:set var="ctx"       value="${pageContext.request.contextPath}"/>
@@ -176,143 +177,5 @@
     </div>
 </div>
 </main>
-
-<script>
-var _ctx = '${ctx}';
-
-// ── Select-all checkbox ──────────────────────────────────────────
-function toggleAll(masterCb) {
-    document.querySelectorAll('.item-check').forEach(function(cb) {
-        cb.checked = masterCb.checked;
-    });
-    recalcTotal();
-}
-document.querySelectorAll('.item-check').forEach(function(cb) {
-    cb.addEventListener('change', function() {
-        var all     = document.querySelectorAll('.item-check');
-        var checked = document.querySelectorAll('.item-check:checked');
-        var master  = document.getElementById('checkAll');
-        if (master) master.checked = (all.length === checked.length);
-        recalcTotal();
-    });
-});
-
-// ── Qty +/- buttons ──────────────────────────────────────────────
-function changeCartQty(btn, delta) {
-    var input = btn.closest('.qty-control').querySelector('.qty-input-sm');
-    var val   = parseInt(input.value) + delta;
-    if (val < 1)  val = 1;
-    if (val > 99) val = 99;
-    input.value = val;
-    updateItemSubtotal(input);
-    debouncedUpdate(input.dataset.itemId, val);
-}
-
-document.querySelectorAll('.qty-input-sm').forEach(function(input) {
-    input.addEventListener('change', function() {
-        var val = parseInt(this.value) || 1;
-        if (val < 1)  val = 1;
-        if (val > 99) val = 99;
-        this.value = val;
-        updateItemSubtotal(this);
-        debouncedUpdate(this.dataset.itemId, val);
-    });
-});
-
-// ── Subtotal & summary recalc ────────────────────────────────────
-function updateItemSubtotal(input) {
-    var row   = input.closest('.cart-item');
-    var price = parseFloat(row.dataset.price);
-    var qty   = parseInt(input.value);
-    row.querySelector('.cart-subtotal').textContent = formatVND(price * qty);
-    recalcTotal();
-}
-
-function recalcTotal() {
-    var total = 0;
-    var count = 0;
-    document.querySelectorAll('.cart-item').forEach(function(row) {
-        var cb = row.querySelector('input[name="selectedItems"]');
-        if (cb && !cb.checked) return; // bỏ qua item chưa tick
-        var price = parseFloat(row.dataset.price);
-        var qty   = parseInt(row.querySelector('.qty-input-sm').value);
-        total += price * qty;
-        count++;
-    });
-    var subtotalEl   = document.querySelector('.summary-subtotal-val');
-    var totalEl      = document.querySelector('.summary-total-val');
-    var countEl      = document.querySelector('.count');
-    var countLabelEl = document.querySelector('.summary-count-label');
-    if (subtotalEl)   subtotalEl.textContent   = formatVND(total);
-    if (totalEl)      totalEl.textContent       = formatVND(total);
-    if (countEl)      countEl.textContent       = count;
-    if (countLabelEl) countLabelEl.textContent  = 'Tạm tính (' + count + ' sản phẩm)';
-}
-
-function formatVND(val) {
-    return Math.round(val).toLocaleString('vi-VN') + '₫';
-}
-
-// ── Debounced server update ──────────────────────────────────────
-var updateTimers = {};
-function debouncedUpdate(itemId, qty) {
-    clearTimeout(updateTimers[itemId]);
-    updateTimers[itemId] = setTimeout(function() {
-        sendPost({ action: 'update', cartItemId: itemId, quantity: qty })
-            .then(function() { if (typeof refreshCartBadge === 'function') refreshCartBadge(); });
-    }, 500);
-}
-
-// ── Delete item ──────────────────────────────────────────────────
-document.querySelectorAll('.btn-delete').forEach(function(btn) {
-    btn.addEventListener('click', function() {
-        if (!confirm('Xóa sản phẩm khỏi giỏ hàng?')) return;
-        var itemId = this.dataset.itemId;
-        var row    = document.getElementById('cart-row-' + itemId);
-        sendPost({ action: 'remove', cartItemId: itemId }).then(function() {
-            if (typeof refreshCartBadge === 'function') refreshCartBadge();
-            if (row) {
-                row.style.transition = 'opacity .2s';
-                row.style.opacity    = '0';
-                setTimeout(function() {
-                    row.remove();
-                    recalcTotal();
-                    if (document.querySelectorAll('.cart-item').length === 0) {
-                        location.reload();
-                    }
-                }, 200);
-            }
-        });
-    });
-});
-
-// ── AJAX helper ──────────────────────────────────────────────────
-function sendPost(data) {
-    var form = new FormData();
-    Object.keys(data).forEach(function(k) { form.append(k, data[k]); });
-    return fetch(_ctx + '/cart', { method: 'POST', body: form });
-}
-
-// ── Checkout: tạo GET form với danh sách selectedItems đã tick ────
-function doCheckout() {
-    var checked = document.querySelectorAll('input[name="selectedItems"]:checked');
-    if (checked.length === 0) {
-        alert('Vui lòng chọn ít nhất 1 sản phẩm để thanh toán.');
-        return;
-    }
-    var form = document.createElement('form');
-    form.method = 'GET';
-    form.action = _ctx + '/checkout';
-    checked.forEach(function(cb) {
-        var inp = document.createElement('input');
-        inp.type  = 'hidden';
-        inp.name  = 'selectedItems';
-        inp.value = cb.value;
-        form.appendChild(inp);
-    });
-    document.body.appendChild(form);
-    form.submit();
-}
-</script>
 
 <jsp:include page="/WEB-INF/views/common/footer.jsp"/>

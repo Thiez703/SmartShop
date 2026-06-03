@@ -28,8 +28,37 @@ public class CartServlet extends HttpServlet {
         String action = req.getParameter("action");
         if ("count".equals(action)) {
             resp.setContentType("application/json;charset=UTF-8");
-            int count = cartDAO.countItems(sessionUser.getId());
+            int count = (sessionUser != null) ? cartDAO.countItems(sessionUser.getId()) : 0;
             resp.getWriter().write("{\"count\":" + count + "}");
+            return;
+        }
+
+        if ("preview".equals(action)) {
+            resp.setContentType("application/json;charset=UTF-8");
+            if (sessionUser == null) {
+                resp.getWriter().write("{\"items\":[],\"total\":0}");
+                return;
+            }
+            List<CartItem> items = cartDAO.findCartItemsByUserId(sessionUser.getId());
+            long total = items.stream()
+                .mapToLong(ci -> ci.getProduct().getPrice() * ci.getQuantity())
+                .sum();
+            StringBuilder json = new StringBuilder("{\"items\":[");
+            for (int i = 0; i < items.size(); i++) {
+                CartItem ci = items.get(i);
+                if (i > 0) json.append(",");
+                String img = ci.getProduct().getMainImageUrl();
+                if (img == null) img = "/assets/images/no-image.png";
+                json.append("{\"id\":").append(ci.getId())
+                    .append(",\"productName\":\"")
+                    .append(ci.getProduct().getName().replace("\"", "\\\""))
+                    .append("\",\"imageUrl\":\"").append(img)
+                    .append("\",\"price\":").append(ci.getProduct().getPrice())
+                    .append(",\"quantity\":").append(ci.getQuantity())
+                    .append("}");
+            }
+            json.append("],\"total\":").append(total).append("}");
+            resp.getWriter().write(json.toString());
             return;
         }
 

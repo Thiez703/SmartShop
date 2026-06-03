@@ -121,100 +121,26 @@ function showToast(msg) {
     toast.className = 'toast-item';
     toast.innerHTML = '✅ ' + msg;
     container.appendChild(toast);
-    // Kích hoạt animation
     requestAnimationFrame(() => {
         requestAnimationFrame(() => toast.classList.add('show'));
     });
-    // Tự ẩn sau 2 giây
     setTimeout(() => {
         toast.classList.remove('show');
         setTimeout(() => toast.remove(), 350);
     }, 2000);
 }
 
-// Đồng bộ badge giỏ hàng từ server — gọi sau mọi thao tác add/update/remove
-function refreshCartBadge() {
-    var ctxMeta = document.querySelector('meta[name="ctx"]');
-    if (!ctxMeta) return;
-    fetch(ctxMeta.content + '/cart?action=count')
-        .then(function(r) { return r.json(); })
-        .then(function(data) {
-            var badge = document.getElementById('cartCount');
-            if (badge) badge.textContent = data.count || 0;
-        })
-        .catch(function() {});
-}
-
-/**
- * Hàm thêm sản phẩm vào giỏ hàng qua AJAX
- * @param {Event} e - Sự kiện click
- * @param {HTMLElement} btn - Nút được nhấn
- */
+// Dùng cho home.jsp: onclick="addToCart(event, this)"
 function addToCart(e, btn) {
-    if (e) {
-        e.preventDefault();
-        e.stopPropagation();
-    }
+    if (e) e.stopPropagation();
     if (!btn) return;
-
-    const productId = btn.dataset.id;
+    const productId   = btn.dataset.id;
     const productName = btn.dataset.name || 'Sản phẩm';
     if (!productId) return;
-
-    // Lấy context path từ meta tag
-    const ctxMeta = document.querySelector('meta[name="ctx"]');
-    const ctx = ctxMeta ? ctxMeta.content : '';
-    const cartUrl = ctx + '/cart';
-
-    // Hiệu ứng loading trên nút
-    const originalHtml = btn.innerHTML;
-    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Đang thêm...';
-    btn.disabled = true;
-
-    fetch(cartUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: 'action=add&productId=' + productId + '&quantity=1'
-    }).then(function (res) {
-        if (res.ok) {
-            refreshCartBadge();
-            showToast(productName + ' đã được thêm vào giỏ!');
-            
-            // Hiệu ứng thành công
-            btn.innerHTML = '<i class="bi bi-check-lg me-1"></i> Đã thêm';
-            btn.classList.add('btn-success-anim'); // Thêm class nếu có CSS animation
-            
-            setTimeout(function () {
-                btn.innerHTML = originalHtml;
-                btn.disabled = false;
-                btn.classList.remove('btn-success-anim');
-            }, 1500);
-        } else {
-            // Nếu chưa đăng nhập (thường server trả về 302 redirect tới /login)
-            if (res.redirected) {
-                window.location.href = res.url;
-            } else {
-                showToast('Vui lòng đăng nhập để thêm vào giỏ!');
-                btn.innerHTML = originalHtml;
-                btn.disabled = false;
-            }
-        }
-    }).catch(function () {
-        showToast('Có lỗi xảy ra, vui lòng thử lại!');
-        btn.innerHTML = originalHtml;
-        btn.disabled = false;
+    CartAPI.addItem(productId, 1).then(function () {
+        showToast(productName + ' đã được thêm vào giỏ!');
     });
 }
-
-// Giữ lại listener cho các nút không dùng onclick trực tiếp
-document.addEventListener('click', function (e) {
-    const btn = e.target.closest('.btn-add-cart');
-    if (!btn) return;
-    
-    // Nếu nút đã có onclick="addToCart(...)" thì không cần xử lý ở đây 
-    // (nhưng stopPropagation ở inline đã ngăn nó nổi lên đây rồi)
-    addToCart(e, btn);
-});
 
 /* ──────────────────────────────────────────────
    7. BACK TO TOP BUTTON

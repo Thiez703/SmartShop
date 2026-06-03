@@ -42,13 +42,19 @@ public class BadgeFilter implements Filter {
         HttpSession session = req.getSession(false);
         if (session != null) {
             User user = (User) session.getAttribute("sessionUser");
+            if (user == null) user = (User) session.getAttribute("user");
             if (user != null) {
                 try {
-                    request.setAttribute("cartItemCount", cartDAO.countItems(user.getId()));
-                } catch (Exception ignored) {}
+                    int count = cartDAO.countItems(user.getId());
+                    request.setAttribute("cartItemCount", count);
+                } catch (Exception e) {
+                    request.setAttribute("cartItemCount", 0);
+                }
                 try {
                     request.setAttribute("unreadNotifCount", notifDAO.countUnread(user.getId()));
-                } catch (Exception ignored) {}
+                } catch (Exception e) {
+                    request.setAttribute("unreadNotifCount", 0);
+                }
             }
         }
 

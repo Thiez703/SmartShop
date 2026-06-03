@@ -67,33 +67,20 @@ if (applyBtnMobile) {
     });
 }
 
-// Thêm vào giỏ từ product-list — dùng fetch thay redirect (btn-add-cart có stopPropagation inline)
+// Thêm vào giỏ từ product-list — dùng CartAPI
 document.querySelectorAll('.btn-add-cart').forEach(function (btn) {
     btn.addEventListener('click', function (e) {
         e.stopPropagation();
-        var productId = btn.dataset.id;
+        var productId   = btn.dataset.id;
         var productName = btn.dataset.name || 'Sản phẩm';
         if (!productId) return;
 
-        var navCartLink = document.querySelector('a[href$="/cart"]');
-        var cartUrl = navCartLink ? navCartLink.getAttribute('href') : null;
-        if (!cartUrl) return;
-
-        fetch(cartUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: 'action=add&productId=' + productId + '&quantity=1'
-        }).then(function (res) {
-            if (res.ok || res.redirected) {
-                if (typeof refreshCartBadge === 'function') refreshCartBadge();
-                if (typeof showToast === 'function') {
-                    showToast(productName + ' đã được thêm vào giỏ!');
-                }
-                var orig = btn.innerHTML;
-                btn.innerHTML = '<i class="bi bi-check-lg me-1"></i> Đã thêm';
-                btn.disabled = true;
-                setTimeout(function () { btn.innerHTML = orig; btn.disabled = false; }, 1500);
-            }
+        CartAPI.addItem(productId, 1).then(function () {
+            if (typeof showToast === 'function') showToast(productName + ' đã được thêm vào giỏ!');
+            var orig = btn.innerHTML;
+            btn.innerHTML = '<i class="bi bi-check-lg me-1"></i> Đã thêm';
+            btn.disabled = true;
+            setTimeout(function () { btn.innerHTML = orig; btn.disabled = false; }, 1500);
         });
     });
 });
