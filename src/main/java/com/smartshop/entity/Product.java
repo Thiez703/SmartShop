@@ -33,7 +33,6 @@ public class Product {
     @Column(name = "description", columnDefinition = "TEXT")
     private String description;
 
-    /** Giá tiền VND (nguyên, INT UNSIGNED) */
     @Column(name = "price", nullable = false)
     private long price;
 

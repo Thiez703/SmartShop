@@ -1,6 +1,7 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <c:set var="pageTitle" value="403 — Không có quyền truy cập" scope="request"/>
+<c:set var="extraCss" value="/assets/css/pages/error-404.css" scope="request"/>
 <jsp:include page="/WEB-INF/views/common/header.jsp"/>
 
 <div class="error-page">
