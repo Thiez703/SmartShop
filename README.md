@@ -1,17 +1,17 @@
 # 🛒 SmartShop
 
-> Nền tảng thương mại điện tử mini tích hợp AI — Xây dựng bằng Java Servlet, JSP, JDBC/JPA và Gemini API
+> Nền tảng thương mại điện tử mini tích hợp AI — Xây dựng bằng Java Servlet, JSP, JPA/Hibernate và Gemini API
 
 ![Java](https://img.shields.io/badge/Java-JDK%2021-orange?logo=java)
 ![Tomcat](https://img.shields.io/badge/Tomcat-9.x-yellow?logo=apachetomcat)
-![MySQL](https://img.shields.io/badge/MySQL-9.7-blue?logo=mysql)
+![MySQL](https://img.shields.io/badge/MySQL-8%2B-blue?logo=mysql)
 ![Bootstrap](https://img.shields.io/badge/Bootstrap-5.x-purple?logo=bootstrap)
 ![Gemini](https://img.shields.io/badge/Gemini-API-green?logo=google)
-![Lombok](https://img.shields.io/badge/Lombok-1.18.32-red?logo=lombok)
+![Lombok](https://img.shields.io/badge/Lombok-1.18.x-red)
 
 ---
 
-## 📋 Mục lục
+## Mục lục
 
 - [Giới thiệu](#giới-thiệu)
 - [Tính năng](#tính-năng)
@@ -21,228 +21,201 @@
 - [Cơ sở dữ liệu](#cơ-sở-dữ-liệu)
 - [Phân quyền](#phân-quyền)
 - [Tích hợp AI](#tích-hợp-ai)
-- [Screenshots](#screenshots)
+- [Tác giả](#tác-giả)
 
 ---
 
-## 🎯 Giới thiệu
+## Giới thiệu
 
-**SmartShop** là một website thương mại điện tử mini được xây dựng theo mô hình **B2C** (Business to Consumer), phát triển bằng Java thuần (không dùng Spring Framework) theo đúng mô hình **MVC**.
+**SmartShop** là website thương mại điện tử mini theo mô hình **B2C**, xây dựng bằng Java thuần (không dùng Spring) theo kiến trúc **MVC**:
 
-Dự án được thực hiện trong khuôn khổ môn **Phát triển Web cơ bản cùng AI (Java)** tại **FPT Polytechnic**, với điểm nổi bật là tích hợp **Google Gemini API** để sinh mô tả sản phẩm tự động.
+```
+Controller (Servlet) → DAO → Entity (JPA/Hibernate)
+```
 
----
-
-## ✨ Tính năng
-
-### 👤 Khách hàng (User)
-- ✅ Đăng ký, đăng nhập, đăng xuất
-- ✅ Quên mật khẩu — gửi lại qua email
-- ✅ Đổi mật khẩu, cập nhật thông tin tài khoản
-- ✅ Quản lý nhiều địa chỉ giao hàng
-- ✅ Xem sản phẩm, tìm kiếm, lọc theo danh mục & khoảng giá
-- ✅ Giỏ hàng — thêm, cập nhật số lượng (Ajax), xóa sản phẩm
-- ✅ Đặt hàng COD (thanh toán khi nhận hàng)
-- ✅ Theo dõi trạng thái đơn hàng
-- ✅ Hủy đơn hàng kèm lý do (PENDING & CONFIRMED)
-- ✅ Xác nhận đã nhận hàng
-- ✅ Viết, sửa, xóa đánh giá sản phẩm (kèm ảnh)
-- ✅ Thông báo trong hệ thống (chuông 🔔 trên navbar)
-- ✅ Email tự động: chào mừng, xác nhận đơn hàng, thay đổi trạng thái
-
-### 🔧 Quản trị viên (Admin)
-- ✅ Quản lý danh mục sản phẩm (CRUD)
-- ✅ Quản lý sản phẩm (CRUD, upload nhiều ảnh)
-- ✅ **AI sinh mô tả sản phẩm** tự động bằng Gemini API
-- ✅ Quản lý đơn hàng — xác nhận, cập nhật trạng thái
-- ✅ Quản lý người dùng — xem, cập nhật, khóa tài khoản
-- ✅ Báo cáo thống kê: doanh thu, sản phẩm bán chạy, đơn hàng mới
+Dự án thực hiện trong môn **Phát triển Web với Java** tại **FPT Polytechnic**, nổi bật với tích hợp **Google Gemini API** để sinh mô tả sản phẩm tự động.
 
 ---
 
-## 🛠️ Công nghệ sử dụng
+## Tính năng
+
+### Khách hàng (User)
+- Đăng ký, đăng nhập, đăng xuất; quên mật khẩu qua email
+- Cập nhật thông tin tài khoản, đổi mật khẩu, quản lý nhiều địa chỉ giao hàng
+- Xem sản phẩm, tìm kiếm, lọc theo danh mục & khoảng giá
+- Giỏ hàng — thêm, cập nhật số lượng (Ajax), xóa sản phẩm
+- Đặt hàng COD, theo dõi & hủy đơn hàng (kèm lý do)
+- Xác nhận đã nhận hàng
+- Viết, sửa, xóa đánh giá sản phẩm (kèm ảnh)
+- Thông báo trong hệ thống (chuông trên navbar)
+- Email tự động: chào mừng, xác nhận đơn hàng, thay đổi trạng thái
+
+### Quản trị viên (Admin)
+- Quản lý danh mục sản phẩm (CRUD)
+- Quản lý sản phẩm (CRUD, upload nhiều ảnh)
+- **AI sinh mô tả sản phẩm** tự động bằng Gemini API
+- Quản lý đơn hàng — xác nhận, cập nhật trạng thái
+- Quản lý người dùng — xem, cập nhật, khóa tài khoản
+- Báo cáo thống kê: doanh thu, sản phẩm bán chạy, đơn hàng mới
+
+---
+
+## Công nghệ sử dụng
 
 | Layer | Công nghệ | Phiên bản |
 |---|---|---|
 | **Runtime** | JDK | 21 (LTS) |
 | **Server** | Apache Tomcat | 9.x |
-| **Servlet** | Java Servlet API (javax.*) | 4.0 |
-| **ORM** | Hibernate ORM | 5.6.x |
-| **Database** | MySQL | 9.7 |
+| **Servlet API** | javax.servlet (Java EE 8) | 4.0 |
+| **ORM** | Hibernate | 5.6.x |
 | **Connection Pool** | HikariCP | 5.x |
+| **Database** | MySQL | 8+ |
 | **Email** | JavaMail (javax.mail) | 1.6 |
-| **AI** | Google Gemini API | Latest |
+| **AI** | Google Gemini API | gemini-pro |
 | **HTTP Client** | OkHttp | 4.x |
 | **JSON** | Gson | 2.10 |
-| **View** | JSP + JSTL + EL | 1.2 |
-| **CSS** | Bootstrap | 5.x |
-| **JS** | Vanilla JS + Fetch API | ES6+ |
-| **Build** | Maven | 3.x |
-| **Boilerplate** | Lombok | 1.18.32 |
+| **View** | JSP + JSTL + EL | — |
+| **CSS/JS** | Bootstrap 5, Vanilla JS (Fetch API) | — |
+| **Build** | Maven Wrapper (`mvnw`) | 3.x |
+| **Boilerplate** | Lombok | 1.18.x |
 
 ---
 
-## 🚀 Cài đặt và chạy
+## Cài đặt và chạy
 
-### Yêu cầu hệ thống
+### Yêu cầu
 
 - JDK 21+
-- Apache Tomcat 9.x
-- MySQL 9.7
+- Apache Tomcat **9.x** (không dùng Tomcat 10+ — khác namespace `jakarta.*`)
+- MySQL 8+
 - IntelliJ IDEA (khuyến nghị)
-- Maven 3.x
 
 ### Bước 1 — Clone project
 
 ```bash
-git clone https://github.com/your-username/smartshop.git
-cd smartshop
+git clone https://github.com/Thiez703/SmartShop.git
+cd SmartShop
 ```
 
 ### Bước 2 — Tạo database
 
-Mở MySQL Workbench hoặc terminal, chạy script:
-
 ```sql
--- Tạo database
-CREATE DATABASE smartshop CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-
--- Chạy script tạo bảng
 source Database/database.sql
 
--- (Tuỳ chọn) Chạy dữ liệu mẫu
+-- (Tùy chọn) Dữ liệu mẫu
 source Database/mockdata.sql
 ```
 
 ### Bước 3 — Cấu hình database
 
-Mở file `src/main/resources/META-INF/persistence.xml`, cập nhật thông tin kết nối:
+Cần cập nhật **2 file** (cả hai đều hardcode thông tin kết nối riêng biệt):
 
-```xml
-<property name="javax.persistence.jdbc.url"
-          value="jdbc:mysql://localhost:3306/smartshop?useSSL=false&serverTimezone=UTC"/>
-<property name="javax.persistence.jdbc.user" value="root"/>
-<property name="javax.persistence.jdbc.password" value="YOUR_PASSWORD"/>
+**`src/main/resources/config.properties`** — dùng bởi DBUtil (raw JDBC) và EmailUtil:
+
+```properties
+db.url=jdbc:mysql://localhost:3306/smartshop?useSSL=false&serverTimezone=Asia/Ho_Chi_Minh&characterEncoding=UTF-8&allowPublicKeyRetrieval=true
+db.username=root
+db.password=YOUR_PASSWORD
 ```
 
-Mở file `src/main/java/util/DBUtil.java`, cập nhật:
+**`src/main/resources/META-INF/persistence.xml`** — dùng bởi JPA/Hibernate:
 
-```java
-config.setJdbcUrl("jdbc:mysql://localhost:3306/smartshop?useSSL=false&serverTimezone=UTC");
-config.setUsername("root");
-config.setPassword("YOUR_PASSWORD");
+```xml
+<property name="hibernate.hikari.jdbcUrl"
+          value="jdbc:mysql://localhost:3306/smartshop?useSSL=false&amp;serverTimezone=Asia/Ho_Chi_Minh&amp;characterEncoding=UTF-8&amp;allowPublicKeyRetrieval=true"/>
+<property name="hibernate.hikari.username" value="root"/>
+<property name="hibernate.hikari.password" value="YOUR_PASSWORD"/>
 ```
 
 ### Bước 4 — Cấu hình Email (Gmail)
 
-Mở file `src/main/java/util/EmailUtil.java`:
+Trong `src/main/resources/config.properties`:
 
-```java
-private static final String HOST     = "smtp.gmail.com";
-private static final String USERNAME = "your-email@gmail.com";
-private static final String PASSWORD = "your-app-password"; // Gmail App Password
+```properties
+mail.username=your-email@gmail.com
+mail.password=your-app-password
+mail.from=SmartShop <your-email@gmail.com>
 ```
 
-> ⚠️ Dùng **Gmail App Password**, không dùng mật khẩu Gmail thường.
+> Dùng **Gmail App Password**, không dùng mật khẩu thường.
 > Tạo tại: Google Account → Security → 2-Step Verification → App Passwords
 
 ### Bước 5 — Cấu hình Gemini API
 
-Mở file `src/main/java/util/AIConfig.java`:
+Trong `src/main/resources/config.properties`:
 
-```java
-public static final String GEMINI_API_KEY = "YOUR_GEMINI_API_KEY";
+```properties
+ai.gemini.api.key=YOUR_GEMINI_API_KEY
 ```
 
-> 🔑 Lấy API key miễn phí tại: [https://aistudio.google.com/apikey](https://aistudio.google.com/apikey)
+> Lấy API key miễn phí tại: https://aistudio.google.com/apikey
 
-### Bước 6 — Tạo tài khoản Admin
-
-Chạy SQL để tạo tài khoản admin đầu tiên:
-
-```sql
-INSERT INTO user (username, password, fullname, email, is_admin, active)
-VALUES ('admin', SHA2('admin123', 256), 'Administrator', 'admin@smartshop.com', 1, 1);
-```
-
-### Bước 7 — Build và Deploy
+### Bước 6 — Build và Deploy
 
 ```bash
-# Build với Maven
-mvn clean package
+# Build (tạo target/SmartShop-1.0-SNAPSHOT.war)
+./mvnw clean package -DskipTests
 
-# Copy file .war vào Tomcat webapps
-cp target/smartshop.war /path/to/tomcat/webapps/
-
-# Hoặc deploy trực tiếp trong IntelliJ IDEA
-# Run → Edit Configurations → Tomcat Server → Local
+# Deploy: copy file .war vào thư mục webapps của Tomcat 9
+# Hoặc cấu hình Tomcat Server trong IntelliJ IDEA
 ```
 
-### Bước 8 — Truy cập
+### Bước 7 — Truy cập
 
 | URL | Mô tả |
 |---|---|
-| `http://localhost:8080/smartshop/` | Trang chủ khách hàng |
-| `http://localhost:8080/smartshop/admin` | Trang quản trị (cần login Admin) |
-| `http://localhost:8080/smartshop/login` | Trang đăng nhập |
+| `http://localhost:8080/SmartShop/` | Trang chủ |
+| `http://localhost:8080/SmartShop/login` | Đăng nhập |
+| `http://localhost:8080/SmartShop/admin` | Quản trị (cần tài khoản Admin) |
+
+> Context root là `/SmartShop` (chữ S hoa).
 
 ---
 
-## 📁 Cấu trúc project
+## Cấu trúc project
 
 ```
 SmartShop/
-├── src/
-│   └── main/
-│       ├── java/
-│       │   ├── controller/          ← Servlets (xử lý request)
-│       │   │   ├── admin/           ← Servlet cho Admin
-│       │   │   └── customer/        ← Servlet cho Customer
-│       │   ├── dao/                 ← Data Access Object
-│       │   │   ├── impl/            ← Implements DAO
-│       │   │   └── interfaces/      ← DAO interfaces
-│       │   ├── entity/              ← JPA Entity classes
-│       │   ├── service/             ← Business logic
-│       │   │   ├── EmailService.java
-│       │   │   └── AIService.java
-│       │   ├── filter/              ← Security filters
-│       │   │   ├── LoginFilter.java
-│       │   │   └── AdminFilter.java
-│       │   └── util/                ← Tiện ích
-│       │       ├── DBUtil.java      ← JDBC + HikariCP
-│       │       ├── EmailUtil.java   ← JavaMail
-│       │       └── AIConfig.java    ← Gemini API config
-│       ├── resources/
-│       │   └── META-INF/
-│       │       └── persistence.xml  ← JPA config
-│       └── webapp/
-│           ├── WEB-INF/
-│           │   ├── views/
-│           │   │   ├── admin/       ← JSP trang Admin
-│           │   │   ├── customer/    ← JSP trang Customer
-│           │   │   └── common/      ← header, footer, menu
-│           │   └── web.xml
-│           ├── assets/
-│           │   ├── css/             ← Custom CSS
-│           │   ├── js/              ← Custom JS
-│           │   └── images/          ← Ảnh tĩnh
-│           └── uploads/             ← Ảnh upload (SP, review)
-│               ├── products/
-│               └── reviews/
+├── src/main/
+│   ├── java/com/smartshop/
+│   │   ├── controller/          ← Servlets xử lý request
+│   │   │   ├── admin/           ← Dashboard, Product, Order, User, Category, Report, AI
+│   │   │   └── customer/        ← Home, ProductList, ProductDetail, Cart, Checkout,
+│   │   │                           OrderList, OrderDetail, OrderSuccess, Category,
+│   │   │                           Review, Notification
+│   │   ├── dao/                 ← DAO (concrete classes, không có interface/impl)
+│   │   │                           UserDAO, ProductDAO, CategoryDAO, CartDAO,
+│   │   │                           OrderDAO, AddressDAO, ReviewDAO, NotificationDAO
+│   │   ├── entity/              ← 12 JPA Entity + OrderStatus enum
+│   │   ├── filter/              ← LoginFilter, AdminFilter, BadgeFilter, CharsetFilter
+│   │   ├── listener/            ← AppContextListener (shutdown JPAUtil)
+│   │   └── util/                ← JPAUtil, DBUtil, EmailUtil, NotificationUtil
+│   ├── resources/
+│   │   ├── config.properties    ← DB, Email, AI, App config
+│   │   └── META-INF/
+│   │       └── persistence.xml  ← JPA/Hibernate config (DB hardcoded riêng)
+│   └── webapp/
+│       ├── WEB-INF/
+│       │   ├── views/
+│       │   │   ├── admin/       ← JSP trang Admin + layout/
+│       │   │   ├── auth/        ← login, register, forgot-password
+│       │   │   ├── customer/    ← home, product, cart, checkout, orders, review, notifications
+│       │   │   ├── account/     ← profile
+│       │   │   └── common/      ← header, footer, 403, 404, 500
+│       │   └── web.xml
+│       ├── assets/{css,js,images}/
+│       └── uploads/{products,reviews}/
 ├── Database/
-│   ├── database.sql                 ← Script tạo bảng
-│   └── mockdata.sql                 ← Dữ liệu mẫu
-├── BaoCao/
-│   └── BaoCao.docx                 ← Tài liệu báo cáo
-├── pom.xml
-└── README.md
+│   ├── database.sql             ← Script tạo schema
+│   └── mockdata.sql             ← Dữ liệu mẫu
+└── pom.xml
 ```
 
 ---
 
-## 🗄️ Cơ sở dữ liệu
+## Cơ sở dữ liệu
 
-**12 bảng chính:**
+12 bảng chính:
 
 ```
 user          → Tài khoản người dùng
@@ -250,7 +223,7 @@ address       → Địa chỉ giao hàng
 category      → Danh mục sản phẩm
 product       → Sản phẩm
 product_image → Ảnh sản phẩm
-cart          → Giỏ hàng
+cart          → Giỏ hàng (1:1 với user)
 cart_item     → Sản phẩm trong giỏ
 order         → Đơn hàng
 order_detail  → Chi tiết đơn hàng
@@ -259,7 +232,7 @@ review_image  → Ảnh đánh giá
 notification  → Thông báo hệ thống
 ```
 
-**Luồng trạng thái đơn hàng:**
+Luồng trạng thái đơn hàng:
 
 ```
 PENDING → CONFIRMED → SHIPPING → DELIVERED
@@ -267,59 +240,51 @@ PENDING → CONFIRMED → SHIPPING → DELIVERED
      CANCELLED   CANCELLED
 ```
 
+> `hbm2ddl.auto=validate` — Hibernate chỉ kiểm tra schema, không tự tạo/sửa bảng.
+
 ---
 
-## 🔐 Phân quyền
+## Phân quyền
 
 | Chức năng | Guest | User | Admin |
 |---|:---:|:---:|:---:|
-| Xem sản phẩm | ✅ | ✅ | ✅ |
+| Xem sản phẩm, tìm kiếm | ✅ | ✅ | ✅ |
 | Đăng ký / Đăng nhập | ✅ | ❌ | ❌ |
 | Giỏ hàng & Đặt hàng | ❌ | ✅ | ✅ |
 | Đánh giá sản phẩm | ❌ | ✅ | ✅ |
-| Quản lý sản phẩm | ❌ | ❌ | ✅ |
-| Quản lý đơn hàng | ❌ | ❌ | ✅ |
+| Thông báo | ❌ | ✅ | ✅ |
+| Quản lý sản phẩm / danh mục | ❌ | ❌ | ✅ |
+| Quản lý đơn hàng / người dùng | ❌ | ❌ | ✅ |
 | Báo cáo thống kê | ❌ | ❌ | ✅ |
-| AI sinh mô tả | ❌ | ❌ | ✅ |
+| AI sinh mô tả sản phẩm | ❌ | ❌ | ✅ |
 
-Kiểm soát bằng 2 Filter:
-- **LoginFilter** — bảo vệ `/cart/*`, `/order/*`, `/account/*`
-- **AdminFilter** — bảo vệ `/admin/*`
-
----
-
-## 🤖 Tích hợp AI
-
-SmartShop tích hợp **Google Gemini API** cho 2 tính năng:
-
-### 1. Sinh mô tả sản phẩm tự động
-Admin nhập tên sản phẩm và từ khóa → AI tự động tạo mô tả chuẩn marketing → Admin xem và lưu.
-
-```
-Admin nhập: "Áo thun nam, cotton, thoáng mát"
-      ↓
-Gemini API phân tích
-      ↓
-AI trả về mô tả hoàn chỉnh → điền vào form
-```
-
-### 2. Tìm kiếm thông minh *(tính năng mở rộng)*
-User gõ tự nhiên → AI phân tích thành bộ filter → query database.
+Kiểm soát bằng 3 Filter (`@WebFilter`):
+- **LoginFilter** — bảo vệ `/cart/*`, `/orders/*`, `/account/*`, `/review/*`, `/profile`, `/checkout`, `/order-success`, `/logout`
+- **AdminFilter** — bảo vệ `/admin` và `/admin/*`; không phải admin → forward `403.jsp`
+- **BadgeFilter** — inject số thông báo chưa đọc vào request cho navbar
 
 ---
 
-## 👨‍💻 Tác giả
+## Tích hợp AI
 
-**[ Huỳnh Chí Thiện ]**
+`AdminAIServlet` (`/admin/ai`) gọi **Google Gemini API** qua OkHttp + Gson.
+
+Admin nhập tên sản phẩm và từ khóa → AI sinh mô tả marketing hoàn chỉnh → điền vào form tạo/sửa sản phẩm.
+
+Cấu hình tại `config.properties`:
+```properties
+ai.gemini.api.key=...
+ai.gemini.url=https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent
+```
+
+---
+
+## Tác giả
+
+**Huỳnh Chí Thiện**
 - GitHub: [Thiez703](https://github.com/Thiez703/SmartShop.git)
 - Email: huynhchithien151@gmail.com
 
 ---
 
-## 📄 License
-
-Dự án được thực hiện cho mục đích học tập tại **FPT Polytechnic**.
-
----
-
-*Được xây dựng với ❤️ bằng Java*
+*Dự án thực hiện cho mục đích học tập tại **FPT Polytechnic**.*

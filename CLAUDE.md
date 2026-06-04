@@ -46,12 +46,11 @@ The Service layer is not yet implemented. Controllers currently call DAOs direct
 | Layer | Package | Notes |
 |---|---|---|
 | Entities | `com.smartshop.entity` | 12 Lombok+JPA entities |
-| DAO interfaces | `com.smartshop.dao.interfaces` | `UserDAO`, `ProductDAO`, `CategoryDAO`, `CartDAO`, `OrderDAO`, `AddressDAO`, `ReviewDAO` |
-| DAO implementations | `com.smartshop.dao.impl` | All interfaces above implemented |
+| DAOs | `com.smartshop.dao` | Single concrete classes (no interface/impl split): `UserDAO`, `ProductDAO`, `CategoryDAO`, `CartDAO`, `OrderDAO`, `AddressDAO`, `ReviewDAO`, `NotificationDAO` |
 | Services | `com.smartshop.service` | Not yet implemented |
-| Controllers | `com.smartshop.controller` | Auth: `Login`, `Register`, `Logout`, `ForgotPassword`, `Profile`, `Search`; `customer.*`: `Home`, `ProductList`, `ProductDetail`, `Cart`, `Checkout`, `OrderList`, `OrderDetail`, `OrderSuccess`, `Category`, `Review`; `admin.*`: `Dashboard`, `Product`, `Order`, `User`, `Category`, `Report`, `AI` |
-| Filters | `com.smartshop.filter` | `CharsetFilter` (UTF-8, `/*` via web.xml); `LoginFilter` and `AdminFilter` use `@WebFilter` annotation |
-| Utilities | `com.smartshop.util` | `JPAUtil`, `DBUtil`, `EmailUtil` |
+| Controllers | `com.smartshop.controller` | Auth: `Login`, `Register`, `Logout`, `ForgotPassword`, `Profile`, `Search`; `customer.*`: `Home`, `ProductList`, `ProductDetail`, `Cart`, `Checkout`, `OrderList`, `OrderDetail`, `OrderSuccess`, `Category`, `Review`, `Notification`; `admin.*`: `Dashboard`, `Product`, `Order`, `User`, `Category`, `Report`, `AI` |
+| Filters | `com.smartshop.filter` | `CharsetFilter` (UTF-8, `/*` via web.xml); `LoginFilter`, `AdminFilter`, and `BadgeFilter` use `@WebFilter` annotation |
+| Utilities | `com.smartshop.util` | `JPAUtil`, `DBUtil`, `EmailUtil`, `NotificationUtil` |
 | Listeners | `com.smartshop.listener` | `AppContextListener` — calls `JPAUtil.shutdown()` on app destroy |
 
 **Two database access paths exist in parallel:**
@@ -76,7 +75,7 @@ try {
 }
 ```
 
-Read-only queries skip `begin`/`commit`. See `UserDAOImpl` as the reference implementation.
+Read-only queries skip `begin`/`commit`. See `UserDAO` as the reference implementation.
 
 ## Authentication & Filters
 
@@ -94,7 +93,7 @@ Read-only queries skip `begin`/`commit`. See `UserDAOImpl` as the reference impl
 Views are under `src/main/webapp/WEB-INF/views/` split by role:
 - `auth/` — login, register, forgot-password
 - `common/` — header, footer, 403, 404, 500
-- `customer/` — home, product-list, product-detail, cart, checkout, orders, review
+- `customer/` — home, product-list, product-detail, cart, checkout, orders, review, notifications
 - `admin/` — dashboard, product/order/user management, reports, ai-tools; layout in `admin/layout/`
 - `account/` — profile
 
