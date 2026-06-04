@@ -331,6 +331,39 @@ public class OrderDAO {
         }
     }
 
+    public Optional<OrderStatus> findStatusByIdAndUser(Long orderId, Long userId) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            List<OrderStatus> result = em.createQuery(
+                    "SELECT o.status FROM Order o WHERE o.id = :oid AND o.user.id = :uid",
+                    OrderStatus.class)
+                    .setParameter("oid", orderId)
+                    .setParameter("uid", userId)
+                    .getResultList();
+            return result.stream().findFirst();
+        } finally {
+            em.close();
+        }
+    }
+
+    public List<Object[]> getRevenueDataByMonth(int year) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            return em.createQuery(
+                    "SELECT MONTH(o.createdAt), COUNT(o), SUM(o.totalPrice) " +
+                    "FROM Order o " +
+                    "WHERE YEAR(o.createdAt) = :year AND o.status <> :cancelled " +
+                    "GROUP BY MONTH(o.createdAt) " +
+                    "ORDER BY MONTH(o.createdAt)",
+                    Object[].class)
+                    .setParameter("year", year)
+                    .setParameter("cancelled", OrderStatus.CANCELLED)
+                    .getResultList();
+        } finally {
+            em.close();
+        }
+    }
+
     public long getTotalRevenue() {
         EntityManager em = JPAUtil.getEntityManager();
         try {

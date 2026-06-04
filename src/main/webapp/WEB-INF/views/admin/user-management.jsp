@@ -1,6 +1,7 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c"   uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="fn"  uri="http://java.sun.com/jsp/jstl/functions" %>
 <c:set var="activePage" value="users" scope="request"/>
 <!DOCTYPE html>
 <html lang="vi">
@@ -23,6 +24,32 @@
             <div class="topbar-title"><i class="bi bi-people me-2 text-primary"></i>Quản lý người dùng</div>
         </div>
         <div class="admin-content">
+
+            <c:if test="${not empty param.success}">
+            <div class="alert alert-success d-flex align-items-center gap-2 mb-3" style="border-radius:10px;font-size:13px;">
+                <i class="bi bi-check-circle-fill"></i>
+                <c:choose>
+                    <c:when test="${param.success eq 'status_updated'}">Cập nhật trạng thái thành công.</c:when>
+                    <c:when test="${param.success eq 'user_updated'}">Cập nhật thông tin người dùng thành công.</c:when>
+                    <c:otherwise>Thao tác thành công.</c:otherwise>
+                </c:choose>
+            </div>
+            </c:if>
+            <c:if test="${not empty param.error}">
+            <div class="alert alert-danger d-flex align-items-center gap-2 mb-3" style="border-radius:10px;font-size:13px;">
+                <i class="bi bi-exclamation-circle-fill"></i>Có lỗi xảy ra. Vui lòng thử lại.
+            </div>
+            </c:if>
+            <%
+                String userEditError = (String) session.getAttribute("userEditError");
+                if (userEditError != null) {
+                    session.removeAttribute("userEditError");
+            %>
+            <div class="alert alert-danger d-flex align-items-center gap-2 mb-3" style="border-radius:10px;font-size:13px;">
+                <i class="bi bi-exclamation-circle-fill"></i><%= userEditError %>
+            </div>
+            <% } %>
+
             <form method="GET" action="" class="filter-bar">
                 <div class="search-wrap">
                     <i class="bi bi-search"></i>
@@ -73,12 +100,16 @@
                                 </td>
                                 <td><c:out value="${u.formattedCreatedAt}"/></td>
 
-                                <td>
+                                <td style="white-space:nowrap;">
+                                    <button type="button" class="btn-icon edit" title="Chỉnh sửa"
+                                            onclick="openEditModal(${u.id}, '${fn:escapeXml(u.fullname)}', '${fn:escapeXml(u.email)}', ${u.admin})">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
                                     <form action="${pageContext.request.contextPath}/admin/users" method="POST" style="display:inline;">
                                         <input type="hidden" name="action" value="toggleStatus">
                                         <input type="hidden" name="id" value="${u.id}">
                                         <input type="hidden" name="active" value="${!u.active}">
-                                        <button type="submit" class="btn-icon ${u.active ? 'lock' : 'unlock'}" 
+                                        <button type="submit" class="btn-icon ${u.active ? 'lock' : 'unlock'}"
                                                 title="${u.active ? 'Khóa' : 'Mở khóa'}">
                                             <i class="bi ${u.active ? 'bi-lock' : 'bi-unlock'}"></i>
                                         </button>
@@ -111,6 +142,60 @@
         </div>
     </div>
 </div>
+<!-- Modal chỉnh sửa người dùng -->
+<div class="modal fade" id="editUserModal" tabindex="-1" aria-labelledby="editUserModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius:16px;border:none;">
+            <div class="modal-header" style="border-bottom:1px solid var(--border);padding:16px 20px;">
+                <h5 class="modal-title" id="editUserModalLabel" style="font-size:16px;font-weight:700;">
+                    <i class="bi bi-pencil-square me-2 text-primary"></i>Chỉnh sửa người dùng
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="${pageContext.request.contextPath}/admin/users">
+                <div class="modal-body" style="padding:20px;">
+                    <input type="hidden" name="action" value="edit">
+                    <input type="hidden" name="id" id="editUserId">
+                    <div class="mb-3">
+                        <label class="form-label" style="font-size:13px;font-weight:600;">Họ và tên <span class="text-danger">*</span></label>
+                        <input type="text" name="fullname" id="editUserFullname" class="form-control" required
+                               style="border-radius:10px;font-size:14px;">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" style="font-size:13px;font-weight:600;">Email <span class="text-danger">*</span></label>
+                        <input type="email" name="email" id="editUserEmail" class="form-control" required
+                               style="border-radius:10px;font-size:14px;">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" style="font-size:13px;font-weight:600;">Vai trò</label>
+                        <select name="isAdmin" id="editUserRole" class="form-select" style="border-radius:10px;font-size:14px;">
+                            <option value="false">Khách hàng</option>
+                            <option value="true">Quản trị viên</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer" style="padding:12px 20px;border-top:1px solid var(--border);">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal"
+                            style="border-radius:8px;font-size:13px;">Hủy</button>
+                    <button type="submit" class="btn btn-primary btn-sm"
+                            style="border-radius:8px;font-size:13px;">
+                        <i class="bi bi-check-lg me-1"></i>Lưu thay đổi
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function openEditModal(id, fullname, email, isAdmin) {
+    document.getElementById('editUserId').value      = id;
+    document.getElementById('editUserFullname').value = fullname;
+    document.getElementById('editUserEmail').value    = email;
+    document.getElementById('editUserRole').value     = String(isAdmin);
+    new bootstrap.Modal(document.getElementById('editUserModal')).show();
+}
+</script>
 </body>
 </html>

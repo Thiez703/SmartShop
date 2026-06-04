@@ -132,6 +132,21 @@
                                             </c:choose>
                                         </div>
                                         <div class="prod-name">${detail.productName}</div>
+                                        <c:if test="${s == 'DELIVERED'}">
+                                            <c:choose>
+                                                <c:when test="${reviewedProductIds.contains(detail.product.id)}">
+                                                    <span style="font-size:11px;color:#2E7D32;font-weight:600;">
+                                                        <i class="bi bi-check-circle-fill me-1"></i>Đã đánh giá
+                                                    </span>
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <a href="${ctx}/review?orderId=${order.id}&productId=${detail.product.id}"
+                                                       style="font-size:11px;color:var(--primary);font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:3px;margin-top:4px;">
+                                                        <i class="bi bi-star"></i>Đánh giá
+                                                    </a>
+                                                </c:otherwise>
+                                            </c:choose>
+                                        </c:if>
                                     </div>
                                 </td>
                                 <td><fmt:formatNumber value="${detail.price}" type="number" groupingUsed="true"/>₫</td>
@@ -213,13 +228,6 @@
                 <button class="btn-success-outline" data-order-id="${order.id}">
                     <i class="bi bi-bag-check me-1"></i>Đã nhận hàng
                 </button>
-                </c:if>
-
-                <%-- Đánh giá: chỉ khi DELIVERED --%>
-                <c:if test="${s == 'DELIVERED'}">
-                <a href="${ctx}/review?orderId=${order.id}" class="btn-review">
-                    <i class="bi bi-star me-1"></i>Đánh giá sản phẩm
-                </a>
                 </c:if>
 
                 <%-- Hủy đơn: chỉ khi PENDING hoặc CONFIRMED --%>

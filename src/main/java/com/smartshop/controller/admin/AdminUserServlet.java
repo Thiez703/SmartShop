@@ -64,6 +64,30 @@ public class AdminUserServlet extends HttpServlet {
             } catch (Exception e) {
                 resp.sendRedirect(req.getContextPath() + "/admin/users?error=invalid_id");
             }
+        } else if ("edit".equals(action)) {
+            req.setCharacterEncoding("UTF-8");
+            try {
+                Long   id       = Long.parseLong(req.getParameter("id"));
+                String fullname = req.getParameter("fullname");
+                String email    = req.getParameter("email");
+                boolean isAdmin = "true".equals(req.getParameter("isAdmin"));
+
+                if (fullname == null || fullname.trim().isEmpty()) {
+                    req.getSession().setAttribute("userEditError", "Họ tên không được để trống.");
+                    resp.sendRedirect(req.getContextPath() + "/admin/users");
+                    return;
+                }
+                if (email == null || email.trim().isEmpty()) {
+                    req.getSession().setAttribute("userEditError", "Email không được để trống.");
+                    resp.sendRedirect(req.getContextPath() + "/admin/users");
+                    return;
+                }
+
+                userDAO.updateInfo(id, fullname.trim(), email.trim(), isAdmin);
+                resp.sendRedirect(req.getContextPath() + "/admin/users?success=user_updated");
+            } catch (Exception e) {
+                resp.sendRedirect(req.getContextPath() + "/admin/users?error=edit_failed");
+            }
         } else {
             resp.sendRedirect(req.getContextPath() + "/admin/users");
         }

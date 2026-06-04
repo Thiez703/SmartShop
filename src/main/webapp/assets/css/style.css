@@ -1351,3 +1351,78 @@ ul {
         font-size: 14px;
     }
 }
+
+/* ==================== MOBILE NAV ==================== */
+@media (max-width: 991px) {
+    /* Nav-actions inside collapse: stack items neatly */
+    .nav-actions {
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px 0 4px;
+        width: 100%;
+        border-top: 1px solid rgba(255,255,255,.15);
+        margin-top: 8px;
+    }
+
+    /* Mobile search bar */
+    .nav-search-mobile {
+        width: 100%;
+        margin-bottom: 4px;
+    }
+
+    .nav-search-mobile .nav-search {
+        width: 100%;
+    }
+
+    /* Full-width login button on mobile */
+    .btn-login {
+        width: 100%;
+        text-align: center;
+    }
+
+    /* Notification dropdown: prevent viewport overflow */
+    #notifDropdown {
+        width: min(360px, calc(100vw - 16px)) !important;
+        right: auto !important;
+        left: 0 !important;
+    }
+
+    /* Mini-cart: prevent overflow */
+    .mini-cart-dropdown {
+        right: auto;
+        left: 0;
+    }
+}
+
+@media (max-width: 575px) {
+    /* Slide content */
+    .slide-title { font-size: 20px; }
+    .slide-sub   { font-size: 13px; margin-bottom: 16px; }
+    .slide-cta   { padding: 10px 20px; font-size: 13px; }
+
+    /* Toast full-width on small screens */
+    #toast-container {
+        left: 8px;
+        right: 8px;
+        bottom: 16px;
+    }
+    .toast-item {
+        min-width: auto;
+        width: 100%;
+    }
+
+    /* Stats bar: 2 columns */
+    .stats-bar .row > [class*="col"] {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+
+    /* Category cards: smaller */
+    .category-card {
+        padding: 10px 14px;
+        min-width: 76px;
+    }
+
+    .cat-icon { font-size: 22px; }
+    .cat-name  { font-size: 11px; }
+}

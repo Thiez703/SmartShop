@@ -1,5 +1,6 @@
 package com.smartshop.dao;
 
+import com.smartshop.entity.OrderStatus;
 import com.smartshop.entity.Product;
 import com.smartshop.entity.ProductImage;
 import com.smartshop.util.JPAUtil;
@@ -7,6 +8,7 @@ import com.smartshop.util.JPAUtil;
 import javax.persistence.EntityManager;
 import javax.persistence.Query;
 import javax.persistence.TypedQuery;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -250,14 +252,25 @@ public class ProductDAO {
     }
 
     public List<Product> findTopSelling(int limit) {
+        return findTopSelling(limit, null, null);
+    }
+
+    public List<Product> findTopSelling(int limit, LocalDateTime from, LocalDateTime to) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
-            List<Long> ids = em.createQuery(
-                    "SELECT od.product.id FROM OrderDetail od " +
-                    "GROUP BY od.product.id " +
-                    "ORDER BY SUM(od.quantity) DESC", Long.class)
-                    .setMaxResults(limit)
-                    .getResultList();
+            StringBuilder jpql = new StringBuilder(
+                    "SELECT od.product.id FROM OrderDetail od JOIN od.order o " +
+                    "WHERE o.status <> :cancelled");
+            if (from != null) jpql.append(" AND o.createdAt >= :from");
+            if (to   != null) jpql.append(" AND o.createdAt <= :to");
+            jpql.append(" GROUP BY od.product.id ORDER BY SUM(od.quantity) DESC");
+
+            TypedQuery<Long> q = em.createQuery(jpql.toString(), Long.class);
+            q.setParameter("cancelled", OrderStatus.CANCELLED);
+            if (from != null) q.setParameter("from", from);
+            if (to   != null) q.setParameter("to", to);
+            q.setMaxResults(limit);
+            List<Long> ids = q.getResultList();
 
             if (ids.isEmpty()) return Collections.emptyList();
 
@@ -268,6 +281,32 @@ public class ProductDAO {
                     "WHERE p.id IN :ids", Product.class)
                     .setParameter("ids", ids)
                     .getResultList();
+        } finally {
+            em.close();
+        }
+    }
+
+    public Map<Long, Long> findTopSoldCounts(int limit, LocalDateTime from, LocalDateTime to) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            StringBuilder jpql = new StringBuilder(
+                    "SELECT od.product.id, SUM(od.quantity) FROM OrderDetail od JOIN od.order o " +
+                    "WHERE o.status <> :cancelled");
+            if (from != null) jpql.append(" AND o.createdAt >= :from");
+            if (to   != null) jpql.append(" AND o.createdAt <= :to");
+            jpql.append(" GROUP BY od.product.id ORDER BY SUM(od.quantity) DESC");
+
+            TypedQuery<Object[]> q = em.createQuery(jpql.toString(), Object[].class);
+            q.setParameter("cancelled", OrderStatus.CANCELLED);
+            if (from != null) q.setParameter("from", from);
+            if (to   != null) q.setParameter("to", to);
+            q.setMaxResults(limit);
+
+            Map<Long, Long> result = new LinkedHashMap<>();
+            for (Object[] row : q.getResultList()) {
+                result.put((Long) row[0], ((Number) row[1]).longValue());
+            }
+            return result;
         } finally {
             em.close();
         }

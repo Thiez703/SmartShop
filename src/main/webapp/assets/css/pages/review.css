@@ -92,6 +92,10 @@
     line-height: 1;
 }
 
+.star-btn i {
+    pointer-events: none;
+}
+
 .star-btn.active, .star-btn.hovered {
     color: #FFA726;
 }

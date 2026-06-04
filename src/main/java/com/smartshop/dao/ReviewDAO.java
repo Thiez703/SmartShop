@@ -3,6 +3,7 @@ package com.smartshop.dao;
 import com.smartshop.entity.Order;
 import com.smartshop.entity.Product;
 import com.smartshop.entity.Review;
+import com.smartshop.entity.ReviewImage;
 import com.smartshop.entity.User;
 import com.smartshop.util.JPAUtil;
 
@@ -17,7 +18,8 @@ public class ReviewDAO {
         EntityManager em = JPAUtil.getEntityManager();
         try {
             return em.createQuery(
-                    "SELECT r FROM Review r JOIN FETCH r.user WHERE r.product.id = :pid ORDER BY r.createdAt DESC",
+                    "SELECT DISTINCT r FROM Review r JOIN FETCH r.user LEFT JOIN FETCH r.images " +
+                    "WHERE r.product.id = :pid ORDER BY r.createdAt DESC",
                     Review.class)
                     .setParameter("pid", productId)
                     .getResultList();
@@ -106,6 +108,54 @@ public class ReviewDAO {
         } catch (Exception e) {
             if (em.getTransaction().isActive()) em.getTransaction().rollback();
             throw e;
+        } finally {
+            em.close();
+        }
+    }
+
+    public void saveImage(ReviewImage image) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            em.getTransaction().begin();
+            em.persist(image);
+            em.getTransaction().commit();
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            throw e;
+        } finally {
+            em.close();
+        }
+    }
+
+    public void delete(Long reviewId, Long userId) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            em.getTransaction().begin();
+            em.createQuery("DELETE FROM ReviewImage ri WHERE ri.review.id = :rid")
+                    .setParameter("rid", reviewId)
+                    .executeUpdate();
+            em.createQuery("DELETE FROM Review r WHERE r.id = :id AND r.user.id = :uid")
+                    .setParameter("id", reviewId)
+                    .setParameter("uid", userId)
+                    .executeUpdate();
+            em.getTransaction().commit();
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            throw e;
+        } finally {
+            em.close();
+        }
+    }
+
+    public java.util.Set<Long> findReviewedProductIds(Long orderId) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            List<Long> ids = em.createQuery(
+                    "SELECT r.product.id FROM Review r WHERE r.order.id = :oid",
+                    Long.class)
+                    .setParameter("oid", orderId)
+                    .getResultList();
+            return new java.util.HashSet<>(ids);
         } finally {
             em.close();
         }

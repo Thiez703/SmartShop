@@ -2,6 +2,7 @@ package com.smartshop.controller.customer;
 
 import com.smartshop.dao.OrderDAO;
 import com.smartshop.dao.ProductDAO;
+import com.smartshop.dao.ReviewDAO;
 import com.smartshop.entity.Order;
 import com.smartshop.entity.OrderDetail;
 import com.smartshop.entity.OrderStatus;
@@ -22,6 +23,7 @@ public class OrderDetailServlet extends HttpServlet {
 
     private final OrderDAO   orderDAO   = new OrderDAO();
     private final ProductDAO productDAO = new ProductDAO();
+    private final ReviewDAO  reviewDAO  = new ReviewDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
@@ -51,7 +53,13 @@ public class OrderDetailServlet extends HttpServlet {
             return;
         }
 
-        req.setAttribute("order", opt.get());
+        Order order = opt.get();
+        req.setAttribute("order", order);
+
+        if (order.getStatus() == OrderStatus.DELIVERED) {
+            req.setAttribute("reviewedProductIds", reviewDAO.findReviewedProductIds(orderId));
+        }
+
         req.getRequestDispatcher("/WEB-INF/views/customer/order-detail.jsp").forward(req, resp);
     }
 

@@ -321,15 +321,110 @@
     display: block;
 }
 
+@media (max-width: 991px) {
+    /* Sidebar not sticky on tablet/mobile */
+    .profile-sidebar {
+        position: static;
+    }
+}
+
+@media (max-width: 767px) {
+    /* Sidebar: compact horizontal layout */
+    .profile-sidebar {
+        display: flex;
+        align-items: center;
+        border-radius: var(--radius);
+        overflow: visible;
+    }
+
+    .sidebar-user-block {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 16px;
+        border-bottom: none;
+        border-right: 1px solid var(--border);
+        flex-shrink: 0;
+        text-align: left;
+    }
+
+    .avatar-circle {
+        width: 44px;
+        height: 44px;
+        font-size: 18px;
+        margin: 0;
+    }
+
+    .sidebar-user-name  { font-size: 13px; margin-bottom: 0; }
+    .sidebar-user-email { font-size: 11px; }
+
+    .sidebar-menu {
+        display: flex;
+        flex-direction: row;
+        overflow-x: auto;
+        padding: 0;
+        flex: 1;
+        scrollbar-width: none;
+    }
+
+    .sidebar-menu::-webkit-scrollbar { display: none; }
+
+    .sidebar-menu-item {
+        padding: 14px 14px;
+        border-left: none;
+        border-bottom: 3px solid transparent;
+        white-space: nowrap;
+        font-size: 13px;
+        flex-shrink: 0;
+    }
+
+    .sidebar-menu-item.active {
+        border-left: none;
+        border-bottom-color: var(--primary);
+        background: none;
+    }
+
+    .sidebar-menu-item i { display: none; }
+}
+
 @media (max-width: 576px) {
+    .page-wrapper {
+        padding: 16px 0 40px;
+    }
+
+    .profile-sidebar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .sidebar-user-block {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+    }
+
     .addr-card {
         flex-direction: column;
     }
+
     .addr-actions {
         width: 100%;
         justify-content: flex-end;
     }
+
     .tab-body {
         padding: 18px 14px;
+    }
+
+    /* Address/password forms: single column */
+    .addr-form-collapse .row > [class*="col-md-6"],
+    .tab-body .row > [class*="col-md-6"] {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+
+    /* Content tabs */
+    .content-tabs .nav-link {
+        padding: 12px 10px;
+        font-size: 13px;
     }
 }

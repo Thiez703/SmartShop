@@ -50,7 +50,8 @@
       "Bash(grep:*)",
       "Bash(wc -l /d/--Fpoly--/Semester03/JAVA3/SmartShop/src/main/java/com/smartshop/dao/impl/*.java)",
       "Bash(JAVA_HOME=\"/c/Program Files/Java/jdk-21\" ./mvnw clean package -DskipTests)",
-      "Bash(python -c ' *)"
+      "Bash(python -c ' *)",
+      "Bash(find D:--Fpoly--Semester03JAVA3SmartShop -name *.xml -path */WEB-INF/web.xml)"
     ]
   }
 }

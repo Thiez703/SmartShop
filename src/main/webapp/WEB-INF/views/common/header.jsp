@@ -50,8 +50,17 @@
         <!-- Collapse content -->
         <div class="collapse navbar-collapse" id="navbarContent">
 
-            <!-- Search bar (hidden on mobile, shown on tablet+) -->
+            <!-- Search bar (desktop) -->
             <div class="nav-search-wrap d-none d-lg-block">
+                <form class="nav-search" action="${pageContext.request.contextPath}/search" method="get">
+                    <input type="text" name="q" placeholder="Tìm kiếm sản phẩm..."
+                           value="${param.q}" autocomplete="off">
+                    <button type="submit" class="nav-search-btn" aria-label="Tìm kiếm"><i class="bi bi-search"></i></button>
+                </form>
+            </div>
+
+            <!-- Search bar (mobile only — inside collapse) -->
+            <div class="nav-search-mobile d-block d-lg-none">
                 <form class="nav-search" action="${pageContext.request.contextPath}/search" method="get">
                     <input type="text" name="q" placeholder="Tìm kiếm sản phẩm..."
                            value="${param.q}" autocomplete="off">

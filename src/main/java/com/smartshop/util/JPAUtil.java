@@ -14,24 +14,22 @@ public class JPAUtil {
 
     static {
         try {
-            // Khởi tạo factory từ Persistence Unit name trong persistence.xml
             factory = Persistence.createEntityManagerFactory("SmartShopPU");
+
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                if (factory != null && factory.isOpen()) {
+                    factory.close();
+                }
+            }));
         } catch (Exception e) {
             throw new RuntimeException("Lỗi khởi tạo EntityManagerFactory: " + e.getMessage(), e);
         }
     }
 
-    /**
-     * Tạo một EntityManager mới.
-     * Sau khi dùng xong phải gọi entityManager.close().
-     */
     public static EntityManager getEntityManager() {
         return factory.createEntityManager();
     }
 
-    /**
-     * Đóng EntityManagerFactory khi ứng dụng shutdown.
-     */
     public static void shutdown() {
         if (factory != null && factory.isOpen()) {
             factory.close();

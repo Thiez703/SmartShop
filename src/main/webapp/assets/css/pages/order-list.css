@@ -246,3 +246,73 @@
     background: #2E7D32;
     color: #fff;
 }
+
+/* ==================== RESPONSIVE ==================== */
+@media (max-width: 575px) {
+    .page-wrapper {
+        padding: 16px 0 40px;
+    }
+
+    .page-heading {
+        font-size: 18px;
+        margin-bottom: 14px;
+    }
+
+    /* Status tabs: horizontal scroll instead of wrap */
+    .status-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding: 6px 8px;
+        scrollbar-width: none;
+        gap: 4px;
+    }
+
+    .status-tabs::-webkit-scrollbar { display: none; }
+
+    .status-tab {
+        flex-shrink: 0;
+        padding: 7px 10px;
+        font-size: 12px;
+    }
+
+    /* Order card */
+    .order-card-header {
+        padding: 12px 14px;
+    }
+
+    .order-card-body {
+        padding: 12px 14px;
+    }
+
+    /* Stack product images + info + total vertically */
+    .order-card-body {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .order-total {
+        text-align: left;
+        min-width: auto;
+        font-size: 15px;
+    }
+
+    .order-card-footer {
+        padding: 10px 14px;
+    }
+
+    /* Buttons full-width */
+    .btn-detail,
+    .btn-cancel,
+    .btn-received {
+        flex: 1;
+        justify-content: center;
+        padding: 10px 12px;
+        font-size: 13px;
+        min-height: 44px;
+    }
+
+    .order-product-img {
+        width: 48px;
+        height: 48px;
+    }
+}

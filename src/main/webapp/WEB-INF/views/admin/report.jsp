@@ -40,47 +40,74 @@
             <!-- Tab: Doanh thu -->
             <div class="tab-content-custom ${'revenue' eq tab ? 'show' : ''}" id="tab-revenue">
                 <div class="filter-bar mb-3">
-                    <select class="filter-select">
-                        <option>Năm 2025</option>
-                        <option>Năm 2024</option>
-                    </select>
-                    <select class="filter-select">
-                        <option>Tất cả tháng</option>
-                        <c:forEach begin="1" end="12" var="m">
-                            <option>Tháng ${m}</option>
-                        </c:forEach>
-                    </select>
+                    <form method="GET" action="" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                        <input type="hidden" name="tab" value="revenue">
+                        <select name="year" class="filter-select" onchange="this.form.submit()">
+                            <c:forEach begin="2023" end="${year + 1}" var="y">
+                                <option value="${y}" ${y == year ? 'selected' : ''}>${y}</option>
+                            </c:forEach>
+                        </select>
+                    </form>
                 </div>
                 <div class="row g-3 mb-3">
-                    <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-number"><fmt:formatNumber value="${totalRevenue}" pattern="#,###"/>₫</div><div class="stat-label"><i class="bi bi-currency-dollar me-1"></i>Tổng doanh thu</div></div></div>
-                    <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-number"><fmt:formatNumber value="${monthlyRevenue}" pattern="#,###"/>₫</div><div class="stat-label"><i class="bi bi-bag-check me-1"></i>Doanh thu tháng này</div></div></div>
-                    <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-number" style="color:#dc3545;">87</div><div class="stat-label"><i class="bi bi-x-circle me-1"></i>Đơn hủy</div></div></div>
-                    <div class="col-6 col-md-3"><div class="stat-card"><div class="stat-number">249K₫</div><div class="stat-label"><i class="bi bi-calculator me-1"></i>Trung bình/đơn</div></div></div>
+                    <div class="col-6 col-md-3">
+                        <div class="stat-card">
+                            <div class="stat-number"><fmt:formatNumber value="${totalRevenue}" pattern="#,###"/>₫</div>
+                            <div class="stat-label"><i class="bi bi-currency-dollar me-1"></i>Tổng doanh thu</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="stat-card">
+                            <div class="stat-number"><fmt:formatNumber value="${monthlyRevenue}" pattern="#,###"/>₫</div>
+                            <div class="stat-label"><i class="bi bi-bag-check me-1"></i>Doanh thu tháng này</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="stat-card">
+                            <div class="stat-number" style="color:#dc3545;">${cancelledCount}</div>
+                            <div class="stat-label"><i class="bi bi-x-circle me-1"></i>Đơn hủy</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="stat-card">
+                            <div class="stat-number">
+                                <c:choose>
+                                    <c:when test="${totalOrderCount > 0}">
+                                        <fmt:formatNumber value="${totalRevenue / totalOrderCount}" pattern="#,###"/>₫
+                                    </c:when>
+                                    <c:otherwise>—</c:otherwise>
+                                </c:choose>
+                            </div>
+                            <div class="stat-label"><i class="bi bi-calculator me-1"></i>Trung bình/đơn</div>
+                        </div>
+                    </div>
                 </div>
                 <div class="card-box">
-                    <div style="padding:16px 20px;border-bottom:1px solid var(--border);font-size:14px;font-weight:700;">Doanh thu theo tháng — 2025</div>
+                    <div style="padding:16px 20px;border-bottom:1px solid var(--border);font-size:14px;font-weight:700;">
+                        Doanh thu theo tháng — ${year}
+                    </div>
                     <div style="overflow-x:auto;">
                         <table class="admin-table">
-                            <thead><tr><th>Tháng</th><th>Số đơn</th><th>Doanh thu</th><th>So tháng trước</th></tr></thead>
+                            <thead>
+                                <tr><th>Tháng</th><th>Số đơn</th><th>Doanh thu</th></tr>
+                            </thead>
                             <tbody>
-                                <c:set var="revenues" value="45,62,38,71,84,0,0,0,0,0,0,0"/>
-                                <c:forEach begin="1" end="5" var="m">
+                                <c:forEach begin="1" end="12" var="m">
+                                <c:set var="rowData" value="${revenueByMonth[m]}"/>
                                 <tr>
-                                    <td>Tháng ${m}/2025</td>
-                                    <td>${m * 23 + 40}</td>
-                                    <td style="font-weight:700;color:var(--primary);">${m * 48500000}₫</td>
-                                    <td>
-                                        <c:choose>
-                                            <c:when test="${m % 3 == 0}"><span class="growth-down"><i class="bi bi-arrow-down-right me-1"></i>-${m * 2}.1%</span></c:when>
-                                            <c:otherwise><span class="growth-up"><i class="bi bi-arrow-up-right me-1"></i>+${m * 3}.${m}%</span></c:otherwise>
-                                        </c:choose>
-                                    </td>
-                                </tr>
-                                </c:forEach>
-                                <c:forEach begin="6" end="12" var="m">
-                                <tr style="color:var(--text-muted);">
-                                    <td>Tháng ${m}/2025</td>
-                                    <td>—</td><td>—</td><td>—</td>
+                                    <td>Tháng ${m}/${year}</td>
+                                    <c:choose>
+                                        <c:when test="${rowData[0] > 0}">
+                                            <td>${rowData[0]}</td>
+                                            <td style="font-weight:700;color:var(--primary);">
+                                                <fmt:formatNumber value="${rowData[1]}" pattern="#,###"/>₫
+                                            </td>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <td style="color:var(--text-muted);">—</td>
+                                            <td style="color:var(--text-muted);">—</td>
+                                        </c:otherwise>
+                                    </c:choose>
                                 </tr>
                                 </c:forEach>
                             </tbody>
@@ -91,18 +118,41 @@
 
             <!-- Tab: SP bán chạy -->
             <div class="tab-content-custom ${'products' eq tab ? 'show' : ''}" id="tab-products">
+                <form method="GET" action="" class="filter-bar mb-3">
+                    <input type="hidden" name="tab" value="products">
+                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                        <label style="font-size:13px;font-weight:600;color:var(--text);">Từ ngày</label>
+                        <input type="date" name="fromDate" value="${fromDate}" class="filter-select">
+                        <label style="font-size:13px;font-weight:600;color:var(--text);">Đến ngày</label>
+                        <input type="date" name="toDate"   value="${toDate}"   class="filter-select">
+                        <button type="submit" class="btn btn-primary btn-sm" style="border-radius:8px;font-size:13px;">
+                            <i class="bi bi-funnel me-1"></i>Lọc
+                        </button>
+                        <c:if test="${not empty fromDate or not empty toDate}">
+                            <a href="?tab=products" class="btn btn-outline-secondary btn-sm" style="border-radius:8px;font-size:13px;">
+                                Xóa lọc
+                            </a>
+                        </c:if>
+                    </div>
+                </form>
                 <div class="card-box">
-                    <div style="padding:16px 20px;border-bottom:1px solid var(--border);font-size:14px;font-weight:700;">Top 10 sản phẩm bán chạy nhất</div>
+                    <div style="padding:16px 20px;border-bottom:1px solid var(--border);font-size:14px;font-weight:700;">
+                        Top 10 sản phẩm bán chạy nhất
+                    </div>
                     <div style="overflow-x:auto;">
                         <table class="admin-table">
-                            <thead><tr><th>#</th><th>Ảnh</th><th>Tên sản phẩm</th><th>Danh mục</th><th>Đã bán</th><th>Doanh thu</th><th>Tỉ lệ</th></tr></thead>
+                            <thead>
+                                <tr><th>#</th><th>Ảnh</th><th>Tên sản phẩm</th><th>Danh mục</th><th>Đã bán</th><th>Đơn giá</th></tr>
+                            </thead>
                             <tbody>
                                 <c:forEach var="p" items="${topProducts}" varStatus="loop">
                                 <tr>
-                                    <td style="font-weight:700;color:${loop.index < 3 ? 'var(--primary)' : 'var(--text-muted)'};">${loop.index + 1}</td>
+                                    <td style="font-weight:700;color:${loop.index < 3 ? 'var(--primary)' : 'var(--text-muted)'};">
+                                        ${loop.index + 1}
+                                    </td>
                                     <td>
                                         <div class="prod-thumb-sm">
-                                            <img src="${pageContext.request.contextPath}${not empty p.images ? p.images[0].imageUrl : '/assets/images/no-image.svg'}" 
+                                            <img src="${pageContext.request.contextPath}${not empty p.images ? p.images[0].imageUrl : '/assets/images/no-image.svg'}"
                                                  alt="${p.name}">
                                         </div>
                                     </td>
@@ -110,18 +160,14 @@
                                         <c:out value="${p.name}"/>
                                     </td>
                                     <td style="color:var(--text-muted);"><c:out value="${p.category.name}"/></td>
-                                    <td><strong>—</strong></td>
+                                    <td><strong>${soldCounts[p.id]}</strong></td>
                                     <td style="color:var(--primary);font-weight:700;">
                                         <fmt:formatNumber value="${p.price}" pattern="#,###"/>₫
-                                    </td>
-                                    <td style="min-width:100px;">
-                                        <div style="font-size:11px;color:var(--text-muted);">${100 - loop.index * 8}%</div>
-                                        <div class="prog-bar"><div class="prog-fill" style="width:${100 - loop.index * 8}%;"></div></div>
                                     </td>
                                 </tr>
                                 </c:forEach>
                                 <c:if test="${empty topProducts}">
-                                    <tr><td colspan="7" class="text-center py-4 text-muted">Chưa có dữ liệu.</td></tr>
+                                    <tr><td colspan="6" class="text-center py-4 text-muted">Chưa có dữ liệu.</td></tr>
                                 </c:if>
                             </tbody>
                         </table>
@@ -132,26 +178,24 @@
             <!-- Tab: Khách hàng -->
             <div class="tab-content-custom ${'customers' eq tab ? 'show' : ''}" id="tab-customers">
                 <div class="row g-3 mb-3">
-                    <div class="col-md-4"><div class="stat-card"><div class="stat-number">3.127</div><div class="stat-label"><i class="bi bi-people me-1"></i>Tổng khách hàng</div></div></div>
-                    <div class="col-md-4"><div class="stat-card"><div class="stat-number" style="color:#2E7D32;">+148</div><div class="stat-label"><i class="bi bi-person-plus me-1"></i>Mới tháng này</div></div></div>
-                    <div class="col-md-4"><div class="stat-card"><div class="stat-number">1.142</div><div class="stat-label"><i class="bi bi-bag me-1"></i>Khách có đơn hàng</div></div></div>
-                </div>
-                <div class="card-box">
-                    <div style="padding:16px 20px;border-bottom:1px solid var(--border);font-size:14px;font-weight:700;">Top khách hàng chi tiêu nhiều nhất</div>
-                    <table class="admin-table">
-                        <thead><tr><th>#</th><th>Khách hàng</th><th>Email</th><th>Số đơn</th><th>Tổng chi tiêu</th></tr></thead>
-                        <tbody>
-                            <c:forEach begin="1" end="8" var="r">
-                            <tr>
-                                <td style="font-weight:700;color:${r <= 3 ? 'var(--primary)' : 'var(--text-muted)'};">${r}</td>
-                                <td><strong>Khách hàng ${r}</strong></td>
-                                <td style="color:var(--text-muted);">khach${r}@email.com</td>
-                                <td>${(9-r) * 3 + 2}</td>
-                                <td style="color:var(--primary);font-weight:700;">${(10-r) * 15000000}₫</td>
-                            </tr>
-                            </c:forEach>
-                        </tbody>
-                    </table>
+                    <div class="col-md-4">
+                        <div class="stat-card">
+                            <div class="stat-number">3.127</div>
+                            <div class="stat-label"><i class="bi bi-people me-1"></i>Tổng khách hàng</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-card">
+                            <div class="stat-number" style="color:#2E7D32;">+148</div>
+                            <div class="stat-label"><i class="bi bi-person-plus me-1"></i>Mới tháng này</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-card">
+                            <div class="stat-number">1.142</div>
+                            <div class="stat-label"><i class="bi bi-bag me-1"></i>Khách có đơn hàng</div>
+                        </div>
+                    </div>
                 </div>
             </div>
 

@@ -221,3 +221,14 @@
 .auth-footer a:hover {
     text-decoration: underline;
 }
+
+@media (max-width: 480px) {
+    .auth-card {
+        padding: 28px 20px;
+    }
+
+    .btn-auth {
+        padding: 14px;
+        min-height: 48px;
+    }
+}

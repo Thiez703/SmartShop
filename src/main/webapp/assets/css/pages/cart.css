@@ -308,6 +308,61 @@
     gap: 5px;
 }
 
+/* ==================== RESPONSIVE ==================== */
+@media (max-width: 767px) {
+    .summary-box {
+        position: static;
+    }
+}
+
+@media (max-width: 575px) {
+    .page-wrapper {
+        padding: 16px 0 40px;
+    }
+
+    .page-heading {
+        font-size: 18px;
+        margin-bottom: 14px;
+    }
+
+    /* Cart item: 2-row flex-wrap layout
+       Row 1: [check][img][info]
+       Row 2: [qty][subtotal][delete]  */
+    .cart-item {
+        flex-wrap: wrap;
+        padding: 12px;
+        gap: 8px;
+        align-items: flex-start;
+    }
+
+    .cart-img {
+        width: 68px;
+        height: 68px;
+    }
+
+    /* info fills the rest of row 1, forcing row 2 to wrap */
+    .cart-item-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    /* Hide unit price — visible in subtotal */
+    .cart-unit-price { display: none; }
+
+    /* Row 2: qty | subtotal (flex:1) | delete */
+    .qty-control   { flex-shrink: 0; }
+    .cart-subtotal { flex: 1; text-align: right; min-width: auto; font-size: 14px; align-self: center; }
+    .btn-delete    { align-self: center; font-size: 18px; padding: 6px 8px; }
+
+    /* Bigger touch targets (≥44px) */
+    .qty-btn-sm  { width: 36px; height: 36px; }
+    .qty-input-sm { height: 36px; }
+
+    .summary-box { padding: 16px; }
+
+    .btn-checkout { padding: 13px; font-size: 14px; }
+}
+
 /* Empty cart */
 .empty-cart {
     text-align: center;

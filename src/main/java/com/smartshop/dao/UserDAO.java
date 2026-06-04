@@ -132,6 +132,27 @@ public class UserDAO {
         }
     }
 
+    public void updateInfo(Long id, String fullname, String email, boolean isAdmin) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            em.getTransaction().begin();
+            em.createQuery(
+                    "UPDATE User u SET u.fullname = :fullname, u.email = :email, u.isAdmin = :isAdmin " +
+                    "WHERE u.id = :id")
+                    .setParameter("fullname", fullname)
+                    .setParameter("email", email)
+                    .setParameter("isAdmin", isAdmin)
+                    .setParameter("id", id)
+                    .executeUpdate();
+            em.getTransaction().commit();
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            throw e;
+        } finally {
+            em.close();
+        }
+    }
+
     public void updateStatus(Long id, boolean active) {
         EntityManager em = JPAUtil.getEntityManager();
         try {

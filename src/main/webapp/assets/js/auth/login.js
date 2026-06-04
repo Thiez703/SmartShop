@@ -1,3 +1,9 @@
+/**
+ * Function này dùng để hiện icon mắt để hiện hoặc ẩn mat khẩu
+ * @param fieldId
+ * @param btn
+ */
+
 function togglePwd(fieldId, btn) {
     var input = document.getElementById(fieldId);
     var icon = btn.querySelector('i');

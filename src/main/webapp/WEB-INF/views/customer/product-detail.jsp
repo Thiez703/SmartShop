@@ -219,6 +219,15 @@
                                     <span class="review-date ms-auto">${review.createdAt}</span>
                                 </div>
                                 <div class="review-text">${review.comment}</div>
+                                <c:if test="${not empty review.images}">
+                                    <div class="review-img-row">
+                                        <c:forEach var="rImg" items="${review.images}">
+                                            <img src="${ctx}${rImg.imageUrl}" alt="review-img" class="review-img-thumb"
+                                                 style="width: 72px; height: 72px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border);"
+                                                 onerror="this.onerror=null;this.src='${noImg}'">
+                                        </c:forEach>
+                                    </div>
+                                </c:if>
                             </div>
                         </c:forEach>
                     </c:when>
