@@ -32,6 +32,16 @@ public class ReviewServlet extends HttpServlet {
             existing.ifPresent(r -> req.setAttribute("existingReview", r));
         }
 
+        // Flash error từ redirect sau POST validate thất bại
+        javax.servlet.http.HttpSession session = req.getSession(false);
+        if (session != null) {
+            String err = (String) session.getAttribute("reviewError");
+            if (err != null) {
+                req.setAttribute("errorMsg", err);
+                session.removeAttribute("reviewError");
+            }
+        }
+
         req.getRequestDispatcher("/WEB-INF/views/customer/review.jsp").forward(req, resp);
     }
 
@@ -48,9 +58,20 @@ public class ReviewServlet extends HttpServlet {
         Integer rating    = parseInteger(req.getParameter("rating"));
         String  comment   = req.getParameter("comment");
 
-        if (orderId == null || productId == null || rating == null
-                || rating < 1 || rating > 5) {
+        if (orderId == null || productId == null) {
             resp.sendRedirect(req.getContextPath() + "/orders");
+            return;
+        }
+
+        if (rating == null || rating < 1 || rating > 5) {
+            req.getSession(false).setAttribute("reviewError", "Vui lòng chọn số sao đánh giá.");
+            resp.sendRedirect(req.getContextPath() + "/review?orderId=" + orderId + "&productId=" + productId);
+            return;
+        }
+
+        if (comment == null || comment.trim().length() < 20) {
+            req.getSession(false).setAttribute("reviewError", "Nhận xét phải có ít nhất 20 ký tự.");
+            resp.sendRedirect(req.getContextPath() + "/review?orderId=" + orderId + "&productId=" + productId);
             return;
         }
 

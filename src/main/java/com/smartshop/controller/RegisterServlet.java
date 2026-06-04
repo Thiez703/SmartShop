@@ -28,20 +28,24 @@ public class RegisterServlet extends HttpServlet {
             throws ServletException, IOException {
 
         // 1. Lấy data từ form
-        String username = req.getParameter("username");
-        String email    = req.getParameter("email");
-        String password = req.getParameter("password");
-        String fullname = req.getParameter("fullname");
+        String email           = req.getParameter("email");
+        String password        = req.getParameter("password");
+        String confirmPassword = req.getParameter("confirmPassword");
+        String fullname        = req.getParameter("fullname");
 
         // 2. Validate — không được trống
-        if (isBlank(username) || isBlank(email) || isBlank(password) || isBlank(fullname)) {
+        if (isBlank(email) || isBlank(password) || isBlank(fullname)) {
             forwardWithError(req, resp, "Vui lòng điền đầy đủ thông tin.");
             return;
         }
 
-        // Validate — username chưa tồn tại
-        if (userDAO.findByUsername(username.trim()).isPresent()) {
-            forwardWithError(req, resp, "Tên đăng nhập đã tồn tại, vui lòng chọn tên khác.");
+        if (password.length() < 6) {
+            forwardWithError(req, resp, "Mật khẩu phải có ít nhất 6 ký tự.");
+            return;
+        }
+
+        if (!password.equals(confirmPassword)) {
+            forwardWithError(req, resp, "Mật khẩu xác nhận không khớp.");
             return;
         }
 
@@ -56,7 +60,6 @@ public class RegisterServlet extends HttpServlet {
 
         // 4. Tạo User object và lưu DB
         User user = User.builder()
-                .username(username.trim())
                 .email(email.trim())
                 .password(hashedPassword)
                 .fullname(fullname.trim())
@@ -70,7 +73,7 @@ public class RegisterServlet extends HttpServlet {
         try {
             String subject = "Chào mừng bạn đến với SmartShop!";
             String body = "<p>Xin chào <b>" + fullname.trim() + "</b>,</p>"
-                    + "<p>Tài khoản <b>" + username.trim() + "</b> của bạn đã được tạo thành công.</p>"
+                    + "<p>Tài khoản của bạn đã được tạo thành công với email <b>" + email.trim() + "</b>.</p>"
                     + "<p>Hãy đăng nhập và khám phá hàng nghìn sản phẩm tại SmartShop!</p>"
                     + "<br><p>Trân trọng,<br>Đội ngũ SmartShop</p>";
             EmailUtil.sendEmail(email.trim(), subject, body);

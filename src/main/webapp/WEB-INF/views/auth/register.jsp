@@ -20,31 +20,8 @@
         </c:if>
 
         <form action="${pageContext.request.contextPath}/register" method="post" id="registerForm" novalidate>
-            <!-- Row 1: Username + Password -->
+            <!-- Row 1: Fullname + Email -->
             <div class="row g-3 mb-0">
-                <div class="col-md-6">
-                    <label class="auth-label" for="username">Tên đăng nhập <span class="text-danger">*</span></label>
-                    <div class="auth-input-wrap">
-                        <i class="bi bi-person input-icon"></i>
-                        <input type="text" id="username" name="username" class="auth-input" placeholder="vd: nguyenvan" value="${param.username}" required>
-                        <div class="valid-feedback"><i class="bi bi-check-circle-fill me-1"></i>Tên đăng nhập hợp lệ</div>
-                        <div class="invalid-feedback">Tên đăng nhập phải có ít nhất 4 ký tự</div>
-                    </div>
-                </div>
-                <div class="col-md-6">
-                    <label class="auth-label" for="password">Mật khẩu <span class="text-danger">*</span></label>
-                    <div class="auth-input-wrap">
-                        <i class="bi bi-lock input-icon"></i>
-                        <input type="password" id="password" name="password" class="auth-input" placeholder="Mật khẩu mạnh" required>
-                        <button type="button" class="toggle-password" onclick="togglePwd('password', this)" aria-label="Hiện/ẩn mật khẩu"><i class="bi bi-eye"></i></button>
-                    </div>
-                    <div class="strength-bar-wrap"><div class="strength-bar" id="strengthBar"></div></div>
-                    <div class="strength-label" id="strengthLabel">Nhập mật khẩu để kiểm tra độ mạnh</div>
-                </div>
-            </div>
-
-            <!-- Row 2: Fullname + Email -->
-            <div class="row g-3 mt-1">
                 <div class="col-md-6">
                     <label class="auth-label" for="fullname">Họ và tên <span class="text-danger">*</span></label>
                     <div class="auth-input-wrap">
@@ -61,6 +38,30 @@
                         <input type="email" id="email" name="email" class="auth-input" placeholder="example@gmail.com" value="${param.email}" required>
                         <div class="valid-feedback"><i class="bi bi-check-circle-fill me-1"></i>Email hợp lệ</div>
                         <div class="invalid-feedback">Email không hợp lệ</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Row 2: Password + Confirm Password -->
+            <div class="row g-3 mt-1">
+                <div class="col-md-6">
+                    <label class="auth-label" for="password">Mật khẩu <span class="text-danger">*</span></label>
+                    <div class="auth-input-wrap">
+                        <i class="bi bi-lock input-icon"></i>
+                        <input type="password" id="password" name="password" class="auth-input" placeholder="Mật khẩu mạnh" required>
+                        <button type="button" class="toggle-password" onclick="togglePwd('password', this)" aria-label="Hiện/ẩn mật khẩu"><i class="bi bi-eye"></i></button>
+                    </div>
+                    <div class="strength-bar-wrap"><div class="strength-bar" id="strengthBar"></div></div>
+                    <div class="strength-label" id="strengthLabel">Nhập mật khẩu để kiểm tra độ mạnh</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="auth-label" for="confirmPassword">Xác nhận mật khẩu <span class="text-danger">*</span></label>
+                    <div class="auth-input-wrap">
+                        <i class="bi bi-lock-fill input-icon"></i>
+                        <input type="password" id="confirmPassword" name="confirmPassword" class="auth-input" placeholder="Nhập lại mật khẩu" required>
+                        <button type="button" class="toggle-password" onclick="togglePwd('confirmPassword', this)" aria-label="Hiện/ẩn mật khẩu"><i class="bi bi-eye"></i></button>
+                        <div class="valid-feedback"><i class="bi bi-check-circle-fill me-1"></i>Mật khẩu khớp</div>
+                        <div class="invalid-feedback">Mật khẩu không khớp</div>
                     </div>
                 </div>
             </div>

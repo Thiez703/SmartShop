@@ -27,6 +27,22 @@ public class NotificationServlet extends HttpServlet {
         HttpSession session = req.getSession(false);
         User sessionUser = (session != null) ? (User) session.getAttribute("sessionUser") : null;
 
+        // markRead via GET: đánh dấu đã đọc rồi redirect
+        String markReadParam = req.getParameter("markRead");
+        if (markReadParam != null) {
+            try {
+                long id = Long.parseLong(markReadParam);
+                notifDAO.markAsRead(id);
+            } catch (NumberFormatException ignored) {}
+            String to = req.getParameter("to");
+            if (to != null && !to.isBlank()) {
+                resp.sendRedirect(req.getContextPath() + to);
+            } else {
+                resp.sendRedirect(req.getContextPath() + "/notifications");
+            }
+            return;
+        }
+
         // action=list → JSON (dropdown)
         if ("list".equals(req.getParameter("action"))) {
             resp.setContentType("application/json;charset=UTF-8");
@@ -83,9 +99,9 @@ public class NotificationServlet extends HttpServlet {
         }
 
         String action = req.getParameter("action");
-        resp.setContentType("application/json;charset=UTF-8");
 
         if ("markRead".equals(action)) {
+            resp.setContentType("application/json;charset=UTF-8");
             try {
                 long id = Long.parseLong(req.getParameter("id"));
                 notifDAO.markAsRead(id);
@@ -98,7 +114,7 @@ public class NotificationServlet extends HttpServlet {
 
         if ("markAll".equals(action)) {
             notifDAO.markAllAsRead(sessionUser.getId());
-            resp.getWriter().write("{\"ok\":true}");
+            resp.sendRedirect(req.getContextPath() + "/notifications");
             return;
         }
 

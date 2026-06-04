@@ -48,9 +48,9 @@
                 </c:if>
 
                 <ul class="nav nav-tabs" id="profileTabs">
-                    <li class="nav-item"><button class="nav-link ${'info'     eq tab ? 'active' : ''}" data-bs-toggle="tab" data-bs-target="#tabInfo">Thông tin</button></li>
-                    <li class="nav-item"><button class="nav-link ${'password' eq tab ? 'active' : ''}" data-bs-toggle="tab" data-bs-target="#tabPassword">Đổi mật khẩu</button></li>
-                    <li class="nav-item"><button class="nav-link ${'address'  eq tab ? 'active' : ''}" data-bs-toggle="tab" data-bs-target="#tabAddress">Địa chỉ</button></li>
+                    <li class="nav-item"><a class="nav-link ${'info'     eq tab ? 'active' : ''}" href="?tab=info">Thông tin</a></li>
+                    <li class="nav-item"><a class="nav-link ${'password' eq tab ? 'active' : ''}" href="?tab=password">Đổi mật khẩu</a></li>
+                    <li class="nav-item"><a class="nav-link ${'address'  eq tab ? 'active' : ''}" href="?tab=address">Địa chỉ</a></li>
                 </ul>
 
                 <div class="tab-content">
@@ -62,12 +62,7 @@
                             <form method="post" action="${ctx}/profile">
                                 <input type="hidden" name="action" value="updateInfo">
                                 <div class="row g-3 mb-3">
-                                    <div class="col-md-6">
-                                        <label class="form-label-md">Tên đăng nhập</label>
-                                        <input type="text" class="form-ctrl" value="${sessionUser.username}" disabled>
-                                        <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">Tên đăng nhập không thể thay đổi</div>
-                                    </div>
-                                    <div class="col-md-6">
+                                    <div class="col-md-12">
                                         <label class="form-label-md">Email</label>
                                         <input type="email" class="form-ctrl" name="email" value="${sessionUser.email}" required>
                                     </div>
@@ -126,9 +121,9 @@
                         <div class="tab-body">
                             <div class="d-flex align-items-center justify-content-between mb-4">
                                 <h6 class="fw-700 mb-0" style="font-size:16px;">Địa chỉ giao hàng</h6>
-                                <button type="button" class="btn-add-addr" onclick="toggleAddrForm()">
+                                <a href="?tab=address&amp;showForm=true" class="btn-add-addr">
                                     <i class="bi bi-plus-circle me-1"></i>Thêm địa chỉ
-                                </button>
+                                </a>
                             </div>
 
                             <%-- Danh sách địa chỉ --%>
@@ -176,7 +171,7 @@
                             </c:choose>
 
                             <!-- Form thêm địa chỉ mới -->
-                            <div class="addr-form-collapse" id="addrFormCollapse">
+                            <div class="addr-form-collapse ${param.showForm == 'true' ? 'show' : ''}" id="addrFormCollapse">
                                 <h6 style="font-size:14px;font-weight:700;margin-bottom:14px;">Thêm địa chỉ mới</h6>
                                 <form method="post" action="${ctx}/profile">
                                     <input type="hidden" name="action" value="addAddress">
@@ -206,7 +201,7 @@
                                         <button type="submit" class="btn-save" style="font-size:13px;padding:9px 18px;">
                                             <i class="bi bi-check-lg me-1"></i>Lưu địa chỉ
                                         </button>
-                                        <button type="button" class="btn btn-outline-secondary" style="border-radius:9px;font-size:13px;" onclick="toggleAddrForm()">Hủy</button>
+                                        <a href="?tab=address" class="btn btn-outline-secondary" style="border-radius:9px;font-size:13px;">Hủy</a>
                                     </div>
                                 </form>
                             </div>

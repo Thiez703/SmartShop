@@ -27,7 +27,7 @@
                 <div class="search-wrap">
                     <i class="bi bi-search"></i>
                     <input type="text" name="keyword" class="filter-input"
-                           placeholder="Tìm username, email..."
+                           placeholder="Tìm email..."
                            value="${keyword}">
                 </div>
                 <select name="role" class="filter-input" style="cursor:pointer;min-width:140px;">
@@ -47,7 +47,7 @@
             <div class="card-box">
                 <div style="overflow-x:auto;">
                     <table class="admin-table">
-                        <thead><tr><th>#</th><th>Avatar</th><th>Username</th><th>Email</th><th>Vai trò</th><th>Trạng thái</th><th>Ngày tạo</th><th>Hành động</th></tr></thead>
+                        <thead><tr><th>#</th><th>Avatar</th><th>Họ và tên</th><th>Email</th><th>Vai trò</th><th>Trạng thái</th><th>Ngày tạo</th><th>Hành động</th></tr></thead>
                         <tbody>
                             <c:forEach var="u" items="${users}">
                             <tr>
@@ -57,7 +57,7 @@
                                         <c:out value="${u.fullname.substring(0, 1).toUpperCase()}"/>
                                     </div>
                                 </td>
-                                <td><strong><c:out value="${u.username}"/></strong></td>
+                                <td><strong><c:out value="${u.fullname}"/></strong></td>
                                 <td><c:out value="${u.email}"/></td>
                                 <td>
                                     <c:choose>

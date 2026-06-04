@@ -27,31 +27,26 @@ document.getElementById('password').addEventListener('input', function() {
     label.style.color = c.bg;
 });
 
-// Realtime validation
-function validateField(input, validFn, errMsg) {
-    input.addEventListener('blur', function() {
-        if (validFn(this.value)) { this.classList.add('is-valid'); this.classList.remove('is-invalid'); }
-        else { this.classList.add('is-invalid'); this.classList.remove('is-valid'); }
-    });
-}
-validateField(document.getElementById('username'), function(v){ return v.trim().length >= 4; }, '');
-validateField(document.getElementById('fullname'), function(v){ return v.trim().length >= 2; }, '');
-validateField(document.getElementById('email'), function(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }, '');
-
-document.getElementById('registerForm').addEventListener('submit', function(e) {
-    var valid = true;
-    var fields = [
-        { el: document.getElementById('username'), fn: function(v){ return v.trim().length >= 4; } },
-        { el: document.getElementById('fullname'), fn: function(v){ return v.trim().length >= 2; } },
-        { el: document.getElementById('email'), fn: function(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); } },
-        { el: document.getElementById('password'), fn: function(v){ return v.length >= 6; } }
-    ];
-    fields.forEach(function(f) {
-        if (f.fn(f.el.value)) { f.el.classList.add('is-valid'); f.el.classList.remove('is-invalid'); }
-        else { f.el.classList.add('is-invalid'); f.el.classList.remove('is-valid'); valid = false; }
-    });
-    if (!document.getElementById('terms').checked) {
-        alert('Vui lòng đồng ý với điều khoản dịch vụ'); valid = false;
+// Realtime confirm password check
+document.getElementById('confirmPassword').addEventListener('input', function() {
+    var pwd = document.getElementById('password').value;
+    if (this.value === '') {
+        this.classList.remove('is-valid', 'is-invalid');
+    } else if (this.value === pwd) {
+        this.classList.add('is-valid'); this.classList.remove('is-invalid');
+    } else {
+        this.classList.add('is-invalid'); this.classList.remove('is-valid');
     }
-    if (!valid) e.preventDefault();
 });
+
+// Re-validate confirm when password changes
+document.getElementById('password').addEventListener('input', function() {
+    var confirmEl = document.getElementById('confirmPassword');
+    if (confirmEl.value === '') return;
+    if (confirmEl.value === this.value) {
+        confirmEl.classList.add('is-valid'); confirmEl.classList.remove('is-invalid');
+    } else {
+        confirmEl.classList.add('is-invalid'); confirmEl.classList.remove('is-valid');
+    }
+});
+

@@ -21,18 +21,6 @@ public class UserDAO {
         }
     }
 
-    public Optional<User> findByUsername(String username) {
-        EntityManager em = JPAUtil.getEntityManager();
-        try {
-            String jpql = "SELECT u FROM User u WHERE u.username = :username";
-            TypedQuery<User> query = em.createQuery(jpql, User.class);
-            query.setParameter("username", username);
-            return query.getResultList().stream().findFirst();
-        } finally {
-            em.close();
-        }
-    }
-
     public Optional<User> findByEmail(String email) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -116,7 +104,7 @@ public class UserDAO {
     private String buildWhere(String keyword, Boolean isAdmin, Boolean isActive) {
         List<String> conds = new ArrayList<>();
         if (keyword != null && !keyword.isEmpty())
-            conds.add("(LOWER(u.username) LIKE :kw OR LOWER(u.email) LIKE :kw)");
+            conds.add("LOWER(u.email) LIKE :kw");
         if (isAdmin != null)
             conds.add("u.isAdmin = :isAdmin");
         if (isActive != null)

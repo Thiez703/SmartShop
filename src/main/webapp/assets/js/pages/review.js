@@ -54,10 +54,3 @@ function previewImages(input) {
     });
 }
 
-function submitReview(e) {
-    e.preventDefault();
-    if (currentRating === 0) { alert('Vui lòng chọn số sao đánh giá!'); return; }
-    var comment = document.getElementById('reviewComment').value.trim();
-    if (comment.length < 20) { alert('Nhận xét phải có ít nhất 20 ký tự!'); return; }
-    alert('Cảm ơn bạn đã đánh giá sản phẩm!');
-}

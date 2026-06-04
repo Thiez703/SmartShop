@@ -29,23 +29,22 @@ public class ForgotPasswordServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        resp.setContentType("application/json;charset=UTF-8");
+        req.setCharacterEncoding("UTF-8");
 
-        String username = req.getParameter("username");
-        String email    = req.getParameter("email");
+        String email = req.getParameter("email");
 
-        if (username == null || username.isBlank() || email == null || email.isBlank()) {
-            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-            resp.getWriter().write("{\"success\":false,\"message\":\"Vui lòng nhập đầy đủ thông tin.\"}");
+        if (email == null || email.isBlank()) {
+            req.setAttribute("errorMsg", "Vui lòng nhập email.");
+            req.getRequestDispatcher("/WEB-INF/views/auth/forgot-password.jsp").forward(req, resp);
             return;
         }
 
         UserDAO userDAO = new UserDAO();
-        Optional<User> optUser = userDAO.findByUsername(username.trim());
+        Optional<User> optUser = userDAO.findByEmail(email.trim());
 
-        if (optUser.isEmpty() || !optUser.get().getEmail().equalsIgnoreCase(email.trim())) {
-            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-            resp.getWriter().write("{\"success\":false,\"message\":\"Tên đăng nhập hoặc email không đúng.\"}");
+        if (optUser.isEmpty()) {
+            req.setAttribute("errorMsg", "Email không tồn tại trong hệ thống.");
+            req.getRequestDispatcher("/WEB-INF/views/auth/forgot-password.jsp").forward(req, resp);
             return;
         }
 
@@ -57,19 +56,20 @@ public class ForgotPasswordServlet extends HttpServlet {
         try {
             String subject = "SmartShop — Mật khẩu mới của bạn";
             String body    = buildEmailBody(
-                    user.getFullname() != null ? user.getFullname() : user.getUsername(),
+                    user.getFullname() != null ? user.getFullname() : user.getEmail(),
                     newPassword);
             EmailUtil.sendEmail(user.getEmail(), subject, body);
         } catch (Exception e) {
-            resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-            resp.getWriter().write("{\"success\":false,\"message\":\"Gửi email thất bại, vui lòng thử lại.\"}");
+            req.setAttribute("errorMsg", "Gửi email thất bại, vui lòng thử lại.");
+            req.getRequestDispatcher("/WEB-INF/views/auth/forgot-password.jsp").forward(req, resp);
             return;
         }
 
         user.setPassword(hashedPassword);
         userDAO.update(user);
 
-        resp.getWriter().write("{\"success\":true}");
+        req.setAttribute("successMsg", "Mật khẩu mới đã được gửi tới email của bạn.");
+        req.getRequestDispatcher("/WEB-INF/views/auth/forgot-password.jsp").forward(req, resp);
     }
 
     private String generatePassword() {

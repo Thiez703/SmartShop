@@ -174,7 +174,7 @@
                         <fmt:formatNumber value="${cartTotal}" type="number" groupingUsed="true"/>₫
                     </span>
                 </div>
-                <button class="btn-order" onclick="submitOrder()">
+                <button type="submit" class="btn-order">
                     <i class="bi bi-bag-check me-2"></i>Đặt hàng
                 </button>
             </div>

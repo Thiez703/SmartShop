@@ -26,19 +26,19 @@
 
             <!-- Tabs -->
             <div class="report-tabs">
-                <button class="report-tab active" onclick="switchTab('revenue', this)">
+                <a href="?tab=revenue" class="report-tab ${'revenue' eq tab ? 'active' : ''}">
                     <i class="bi bi-graph-up me-1"></i>Doanh thu
-                </button>
-                <button class="report-tab" onclick="switchTab('products', this)">
+                </a>
+                <a href="?tab=products" class="report-tab ${'products' eq tab ? 'active' : ''}">
                     <i class="bi bi-trophy me-1"></i>Sản phẩm bán chạy
-                </button>
-                <button class="report-tab" onclick="switchTab('customers', this)">
+                </a>
+                <a href="?tab=customers" class="report-tab ${'customers' eq tab ? 'active' : ''}">
                     <i class="bi bi-people me-1"></i>Khách hàng
-                </button>
+                </a>
             </div>
 
             <!-- Tab: Doanh thu -->
-            <div class="tab-content-custom show" id="tab-revenue">
+            <div class="tab-content-custom ${'revenue' eq tab ? 'show' : ''}" id="tab-revenue">
                 <div class="filter-bar mb-3">
                     <select class="filter-select">
                         <option>Năm 2025</option>
@@ -90,7 +90,7 @@
             </div>
 
             <!-- Tab: SP bán chạy -->
-            <div class="tab-content-custom" id="tab-products">
+            <div class="tab-content-custom ${'products' eq tab ? 'show' : ''}" id="tab-products">
                 <div class="card-box">
                     <div style="padding:16px 20px;border-bottom:1px solid var(--border);font-size:14px;font-weight:700;">Top 10 sản phẩm bán chạy nhất</div>
                     <div style="overflow-x:auto;">
@@ -130,7 +130,7 @@
             </div>
 
             <!-- Tab: Khách hàng -->
-            <div class="tab-content-custom" id="tab-customers">
+            <div class="tab-content-custom ${'customers' eq tab ? 'show' : ''}" id="tab-customers">
                 <div class="row g-3 mb-3">
                     <div class="col-md-4"><div class="stat-card"><div class="stat-number">3.127</div><div class="stat-label"><i class="bi bi-people me-1"></i>Tổng khách hàng</div></div></div>
                     <div class="col-md-4"><div class="stat-card"><div class="stat-number" style="color:#2E7D32;">+148</div><div class="stat-label"><i class="bi bi-person-plus me-1"></i>Mới tháng này</div></div></div>
@@ -159,6 +159,5 @@
     </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="${pageContext.request.contextPath}/assets/js/admin/report.js"></script>
 </body>
 </html>

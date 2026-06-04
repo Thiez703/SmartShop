@@ -33,22 +33,22 @@ public class LoginServlet extends HttpServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
-        String username = req.getParameter("username");
+        String email    = req.getParameter("email");
         String password = req.getParameter("password");
         String remember = req.getParameter("remember");
 
         // Validate không được trống
-        if (isBlank(username) || isBlank(password)) {
-            req.setAttribute("errorMessage", "Vui lòng nhập tên đăng nhập và mật khẩu.");
+        if (isBlank(email) || isBlank(password)) {
+            req.setAttribute("errorMessage", "Vui lòng nhập email và mật khẩu.");
             req.getRequestDispatcher("/WEB-INF/views/auth/login.jsp").forward(req, resp);
             return;
         }
 
-        // Tìm user theo username
-        Optional<User> optUser = userDAO.findByUsername(username.trim());
+        // Tìm user theo email
+        Optional<User> optUser = userDAO.findByEmail(email.trim());
 
         if (optUser.isEmpty()) {
-            req.setAttribute("errorMessage", "Tên đăng nhập hoặc mật khẩu không đúng.");
+            req.setAttribute("errorMessage", "Email hoặc mật khẩu không đúng.");
             req.getRequestDispatcher("/WEB-INF/views/auth/login.jsp").forward(req, resp);
             return;
         }
@@ -57,7 +57,7 @@ public class LoginServlet extends HttpServlet {
 
         // Kiểm tra mật khẩu BCrypt
         if (!BCrypt.checkpw(password, user.getPassword())) {
-            req.setAttribute("errorMessage", "Tên đăng nhập hoặc mật khẩu không đúng.");
+            req.setAttribute("errorMessage", "Email hoặc mật khẩu không đúng.");
             req.getRequestDispatcher("/WEB-INF/views/auth/login.jsp").forward(req, resp);
             return;
         }

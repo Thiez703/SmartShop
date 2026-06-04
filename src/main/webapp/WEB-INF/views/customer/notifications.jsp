@@ -23,9 +23,12 @@
     <!-- Mark-all button -->
     <c:if test="${not empty notifications}">
     <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
-        <button id="markAllBtn" class="btn btn-sm btn-outline-secondary">
-            <i class="bi bi-check2-all me-1"></i>Đánh dấu tất cả đã đọc
-        </button>
+        <form method="post" action="${ctx}/notifications">
+            <input type="hidden" name="action" value="markAll">
+            <button type="submit" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-check2-all me-1"></i>Đánh dấu tất cả đã đọc
+            </button>
+        </form>
     </div>
     </c:if>
 
@@ -33,7 +36,11 @@
         <c:choose>
             <c:when test="${not empty notifications}">
                 <c:forEach var="n" items="${notifications}">
-                <div class="notif-item ${n.read ? '' : 'unread'}" data-id="${n.id}" data-link="${n.link}">
+                <c:url var="notifUrl" value="/notifications">
+                    <c:param name="markRead" value="${n.id}"/>
+                    <c:if test="${not empty n.link}"><c:param name="to" value="${n.link}"/></c:if>
+                </c:url>
+                <a href="${notifUrl}" class="notif-item ${n.read ? '' : 'unread'}" style="display:flex;text-decoration:none;color:inherit;">
                     <div class="notif-icon">
                         <c:choose>
                             <c:when test="${fn:containsIgnoreCase(n.type, 'DELIVERED')}">
@@ -68,6 +75,7 @@
                         </div>
                     </div>
                 </div>
+                </a>
                 </c:forEach>
             </c:when>
             <c:otherwise>

@@ -38,7 +38,13 @@
             </div>
         </div>
 
-        <form id="reviewForm" method="post" action="${ctx}/review" onsubmit="submitReview(event)">
+        <c:if test="${not empty errorMsg}">
+        <div class="alert alert-danger d-flex align-items-center gap-2 mb-3" style="border-radius:10px;font-size:13px;">
+            <i class="bi bi-exclamation-circle-fill"></i> ${errorMsg}
+        </div>
+        </c:if>
+
+        <form id="reviewForm" method="post" action="${ctx}/review">
             <!-- Hidden fields -->
             <input type="hidden" name="productId" value="${product.id}">
             <input type="hidden" name="orderId"   value="${orderId}">

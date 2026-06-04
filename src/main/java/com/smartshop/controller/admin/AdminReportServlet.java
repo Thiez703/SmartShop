@@ -19,11 +19,15 @@ public class AdminReportServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        
+
+        String tab = req.getParameter("tab");
+        if (tab == null || tab.isEmpty()) tab = "revenue";
+        req.setAttribute("tab", tab);
+
         req.setAttribute("totalRevenue",   orderDAO.getTotalRevenue());
         req.setAttribute("monthlyRevenue", orderDAO.getMonthlyRevenue());
         req.setAttribute("topProducts",    productDAO.findTopSelling(10));
-        
+
         req.getRequestDispatcher("/WEB-INF/views/admin/report.jsp").forward(req, resp);
     }
 }

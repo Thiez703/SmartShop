@@ -30,14 +30,14 @@
 
         <form action="${pageContext.request.contextPath}/login" method="post" id="loginForm" novalidate>
 
-            <!-- Username -->
-            <label class="auth-label" for="username">Tên đăng nhập</label>
+            <!-- Email -->
+            <label class="auth-label" for="email">Email</label>
             <div class="auth-input-wrap">
-                <i class="bi bi-person input-icon"></i>
-                <input type="text" id="username" name="username" class="auth-input ${not empty fieldErrors.username ? 'is-invalid' : ''}"
-                       placeholder="Nhập tên đăng nhập" value="${param.username}" autocomplete="username" required>
-                <c:if test="${not empty fieldErrors.username}">
-                    <div class="invalid-feedback">${fieldErrors.username}</div>
+                <i class="bi bi-envelope input-icon"></i>
+                <input type="email" id="email" name="email" class="auth-input ${not empty fieldErrors.email ? 'is-invalid' : ''}"
+                       placeholder="Nhập email của bạn" value="${param.email}" autocomplete="email" required>
+                <c:if test="${not empty fieldErrors.email}">
+                    <div class="invalid-feedback">${fieldErrors.email}</div>
                 </c:if>
             </div>
 

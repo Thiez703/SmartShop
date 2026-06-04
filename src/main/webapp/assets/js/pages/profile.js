@@ -4,6 +4,7 @@ function togglePwd(id, btn) {
     input.type = input.type === 'password' ? 'text' : 'password';
     icon.className = input.type === 'password' ? 'bi bi-eye' : 'bi bi-eye-slash';
 }
+
 document.getElementById('newPwd').addEventListener('input', function() {
     var v = this.value, score = 0;
     if (v.length >= 8) score++;
@@ -20,14 +21,4 @@ document.getElementById('newPwd').addEventListener('input', function() {
     ];
     bar.style.width = cfg[score].w; bar.style.background = cfg[score].bg;
     lbl.textContent = cfg[score].t; lbl.style.color = cfg[score].bg;
-});
-function toggleAddrForm() {
-    document.getElementById('addrFormCollapse').classList.toggle('show');
-}
-// Sidebar nav sync with tabs
-document.querySelectorAll('[data-bs-toggle="tab"]').forEach(function(btn, idx) {
-    btn.addEventListener('shown.bs.tab', function() {
-        document.querySelectorAll('.sidebar-menu-item').forEach(function(it) { it.classList.remove('active'); });
-        document.querySelectorAll('.sidebar-menu-item')[idx].classList.add('active');
-    });
 });
