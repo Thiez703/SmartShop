@@ -1,7 +1,6 @@
 package com.smartshop.controller;
 
-import com.smartshop.dao.impl.UserDAOImpl;
-import com.smartshop.dao.interfaces.UserDAO;
+import com.smartshop.dao.UserDAO;
 import com.smartshop.entity.User;
 import com.smartshop.util.EmailUtil;
 import org.mindrot.jbcrypt.BCrypt;
@@ -41,7 +40,7 @@ public class ForgotPasswordServlet extends HttpServlet {
             return;
         }
 
-        UserDAO userDAO = new UserDAOImpl();
+        UserDAO userDAO = new UserDAO();
         Optional<User> optUser = userDAO.findByUsername(username.trim());
 
         if (optUser.isEmpty() || !optUser.get().getEmail().equalsIgnoreCase(email.trim())) {

@@ -1,9 +1,7 @@
 package com.smartshop.filter;
 
-import com.smartshop.dao.impl.CartDAOImpl;
-import com.smartshop.dao.impl.NotificationDAOImpl;
-import com.smartshop.dao.interfaces.CartDAO;
-import com.smartshop.dao.interfaces.NotificationDAO;
+import com.smartshop.dao.CartDAO;
+import com.smartshop.dao.NotificationDAO;
 import com.smartshop.entity.User;
 
 import javax.servlet.*;
@@ -19,8 +17,8 @@ import java.io.IOException;
 @WebFilter(filterName = "BadgeFilter", urlPatterns = "/*")
 public class BadgeFilter implements Filter {
 
-    private final CartDAO         cartDAO  = new CartDAOImpl();
-    private final NotificationDAO notifDAO = new NotificationDAOImpl();
+    private final CartDAO         cartDAO  = new CartDAO();
+    private final NotificationDAO notifDAO = new NotificationDAO();
 
     @Override
     public void init(FilterConfig filterConfig) throws ServletException {}

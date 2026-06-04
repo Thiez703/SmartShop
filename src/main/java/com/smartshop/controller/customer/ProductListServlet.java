@@ -1,9 +1,7 @@
 package com.smartshop.controller.customer;
 
-import com.smartshop.dao.impl.CategoryDAOImpl;
-import com.smartshop.dao.impl.ProductDAOImpl;
-import com.smartshop.dao.interfaces.CategoryDAO;
-import com.smartshop.dao.interfaces.ProductDAO;
+import com.smartshop.dao.CategoryDAO;
+import com.smartshop.dao.ProductDAO;
 import com.smartshop.entity.Product;
 
 import javax.servlet.ServletException;
@@ -19,8 +17,8 @@ public class ProductListServlet extends HttpServlet {
 
     private static final int PAGE_SIZE = 12;
 
-    private final ProductDAO  productDAO  = new ProductDAOImpl();
-    private final CategoryDAO categoryDAO = new CategoryDAOImpl();
+    private final ProductDAO  productDAO  = new ProductDAO();
+    private final CategoryDAO categoryDAO = new CategoryDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
@@ -32,11 +30,12 @@ public class ProductListServlet extends HttpServlet {
         Long       maxPrice   = parseLong(req.getParameter("maxPrice"));
         Integer    minRating  = parseInteger(req.getParameter("minRating"));
         String     sortBy     = req.getParameter("sortBy");
+        String     keyword    = req.getParameter("keyword");
         int        page       = parsePageNumber(req.getParameter("page"));
 
         // ── Truy vấn qua DAO ─────────────────────────────────────────
-        List<Product> products     = productDAO.findFiltered(categoryId, minPrice, maxPrice, minRating, sortBy, page, PAGE_SIZE);
-        long          totalElements = productDAO.countFiltered(categoryId, minPrice, maxPrice, minRating);
+        List<Product> products     = productDAO.findFiltered(categoryId, minPrice, maxPrice, minRating, sortBy, keyword, page, PAGE_SIZE);
+        long          totalElements = productDAO.countFiltered(categoryId, minPrice, maxPrice, minRating, keyword);
         int           totalPages   = (int) Math.ceil((double) totalElements / PAGE_SIZE);
 
         // ── Truyền vào request ───────────────────────────────────────
@@ -50,6 +49,7 @@ public class ProductListServlet extends HttpServlet {
         req.setAttribute("maxPrice",          maxPrice);
         req.setAttribute("minRating",         minRating);
         req.setAttribute("sortBy",            sortBy);
+        req.setAttribute("keyword",           keyword);
 
         req.getRequestDispatcher("/WEB-INF/views/customer/product-list.jsp").forward(req, resp);
     }

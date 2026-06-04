@@ -1,9 +1,7 @@
 package com.smartshop.controller;
 
-import com.smartshop.dao.impl.AddressDAOImpl;
-import com.smartshop.dao.impl.UserDAOImpl;
-import com.smartshop.dao.interfaces.AddressDAO;
-import com.smartshop.dao.interfaces.UserDAO;
+import com.smartshop.dao.AddressDAO;
+import com.smartshop.dao.UserDAO;
 import com.smartshop.entity.Address;
 import com.smartshop.entity.User;
 import org.mindrot.jbcrypt.BCrypt;
@@ -20,8 +18,8 @@ import java.util.List;
 @WebServlet("/profile")
 public class ProfileServlet extends HttpServlet {
 
-    private final UserDAO    userDAO    = new UserDAOImpl();
-    private final AddressDAO addressDAO = new AddressDAOImpl();
+    private final UserDAO    userDAO    = new UserDAO();
+    private final AddressDAO addressDAO = new AddressDAO();
 
     // ── GET ─────────────────────────────────────────────────────────
     @Override

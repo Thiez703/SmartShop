@@ -1,7 +1,6 @@
 package com.smartshop.controller.admin;
 
-import com.smartshop.dao.impl.CategoryDAOImpl;
-import com.smartshop.dao.interfaces.CategoryDAO;
+import com.smartshop.dao.CategoryDAO;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -13,7 +12,7 @@ import java.io.IOException;
 @WebServlet("/admin/ai")
 public class AdminAIServlet extends HttpServlet {
 
-    private CategoryDAO categoryDAO = new CategoryDAOImpl();
+    private CategoryDAO categoryDAO = new CategoryDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)

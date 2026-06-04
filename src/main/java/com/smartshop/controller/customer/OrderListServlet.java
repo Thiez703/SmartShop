@@ -1,7 +1,6 @@
 package com.smartshop.controller.customer;
 
-import com.smartshop.dao.impl.OrderDAOImpl;
-import com.smartshop.dao.interfaces.OrderDAO;
+import com.smartshop.dao.OrderDAO;
 import com.smartshop.entity.Order;
 import com.smartshop.entity.OrderStatus;
 import com.smartshop.entity.User;
@@ -19,7 +18,7 @@ public class OrderListServlet extends HttpServlet {
 
     private static final int PAGE_SIZE = 5;
 
-    private final OrderDAO orderDAO = new OrderDAOImpl();
+    private final OrderDAO orderDAO = new OrderDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)

@@ -1,7 +1,6 @@
 package com.smartshop.controller.customer;
 
-import com.smartshop.dao.impl.NotificationDAOImpl;
-import com.smartshop.dao.interfaces.NotificationDAO;
+import com.smartshop.dao.NotificationDAO;
 import com.smartshop.entity.Notification;
 import com.smartshop.entity.User;
 
@@ -17,7 +16,7 @@ import java.util.List;
 @WebServlet("/notifications")
 public class NotificationServlet extends HttpServlet {
 
-    private final NotificationDAO notifDAO = new NotificationDAOImpl();
+    private final NotificationDAO notifDAO = new NotificationDAO();
 
     // ── GET ─────────────────────────────────────────────────────────
     @Override

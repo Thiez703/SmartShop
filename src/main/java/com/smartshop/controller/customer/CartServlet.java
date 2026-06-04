@@ -1,7 +1,6 @@
 package com.smartshop.controller.customer;
 
-import com.smartshop.dao.impl.CartDAOImpl;
-import com.smartshop.dao.interfaces.CartDAO;
+import com.smartshop.dao.CartDAO;
 import com.smartshop.entity.CartItem;
 import com.smartshop.entity.User;
 
@@ -16,7 +15,7 @@ import java.util.List;
 @WebServlet("/cart")
 public class CartServlet extends HttpServlet {
 
-    private final CartDAO cartDAO = new CartDAOImpl();
+    private final CartDAO cartDAO = new CartDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)

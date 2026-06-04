@@ -1,9 +1,7 @@
 package com.smartshop.controller.customer;
 
-import com.smartshop.dao.impl.ProductDAOImpl;
-import com.smartshop.dao.impl.ReviewDAOImpl;
-import com.smartshop.dao.interfaces.ProductDAO;
-import com.smartshop.dao.interfaces.ReviewDAO;
+import com.smartshop.dao.ProductDAO;
+import com.smartshop.dao.ReviewDAO;
 import com.smartshop.entity.Product;
 import com.smartshop.entity.Review;
 
@@ -19,8 +17,8 @@ import java.util.Optional;
 @WebServlet("/product")
 public class ProductDetailServlet extends HttpServlet {
 
-    private final ProductDAO productDAO = new ProductDAOImpl();
-    private final ReviewDAO  reviewDAO  = new ReviewDAOImpl();
+    private final ProductDAO productDAO = new ProductDAO();
+    private final ReviewDAO  reviewDAO  = new ReviewDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)

@@ -1,7 +1,6 @@
 package com.smartshop.controller.customer;
 
-import com.smartshop.dao.impl.OrderDAOImpl;
-import com.smartshop.dao.interfaces.OrderDAO;
+import com.smartshop.dao.OrderDAO;
 import com.smartshop.entity.Order;
 import com.smartshop.entity.User;
 
@@ -16,7 +15,7 @@ import java.util.Optional;
 @WebServlet("/order-success")
 public class OrderSuccessServlet extends HttpServlet {
 
-    private final OrderDAO orderDAO = new OrderDAOImpl();
+    private final OrderDAO orderDAO = new OrderDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)

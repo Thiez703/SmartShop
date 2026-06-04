@@ -1,6 +1,5 @@
-package com.smartshop.dao.impl;
+package com.smartshop.dao;
 
-import com.smartshop.dao.interfaces.OrderDAO;
 import com.smartshop.entity.*;
 import com.smartshop.util.JPAUtil;
 
@@ -9,15 +8,13 @@ import javax.persistence.TypedQuery;
 import java.util.*;
 import java.util.stream.Collectors;
 
-public class OrderDAOImpl implements OrderDAO {
+public class OrderDAO {
 
-    @Override
     public List<Order> findByUserId(Long userId, OrderStatus status, int page, int pageSize) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
             String where = buildWhere(status);
 
-            // Bước 1: lấy ID phân trang
             TypedQuery<Long> idQuery = em.createQuery(
                     "SELECT o.id FROM Order o " + where + " ORDER BY o.createdAt DESC", Long.class);
             idQuery.setParameter("uid", userId);
@@ -28,7 +25,6 @@ public class OrderDAOImpl implements OrderDAO {
 
             if (ids.isEmpty()) return Collections.emptyList();
 
-            // Bước 2: fetch orders + address + orderDetails + product
             List<Order> orders = em.createQuery(
                     "SELECT DISTINCT o FROM Order o " +
                     "LEFT JOIN FETCH o.address " +
@@ -39,7 +35,6 @@ public class OrderDAOImpl implements OrderDAO {
                     .setParameter("ids", ids)
                     .getResultList();
 
-            // Bước 3: load ảnh sản phẩm theo batch để tránh MultipleBagFetchException
             loadImagesForOrders(em, orders);
 
             return orders;
@@ -48,7 +43,6 @@ public class OrderDAOImpl implements OrderDAO {
         }
     }
 
-    @Override
     public long countByUserId(Long userId, OrderStatus status) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -63,7 +57,6 @@ public class OrderDAOImpl implements OrderDAO {
         }
     }
 
-    @Override
     public Optional<Order> findByIdForUser(Long orderId, Long userId) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -87,18 +80,12 @@ public class OrderDAOImpl implements OrderDAO {
         }
     }
 
-    // ── Helpers ──────────────────────────────────────────────────────
-
     private String buildWhere(OrderStatus status) {
         String where = "WHERE o.user.id = :uid";
         if (status != null) where += " AND o.status = :status";
         return where;
     }
 
-    /**
-     * Load ảnh sản phẩm trong một batch query và gán vào Product.
-     * Tránh MultipleBagFetchException khi JOIN FETCH nhiều collection lồng nhau.
-     */
     private void loadImagesForOrders(EntityManager em, List<Order> orders) {
         Set<Long> productIds = orders.stream()
                 .flatMap(o -> o.getOrderDetails().stream())
@@ -123,12 +110,10 @@ public class OrderDAOImpl implements OrderDAO {
                 ));
     }
 
-    @Override
     public Order save(Order order) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
             em.getTransaction().begin();
-            // Thay thế detached entities bằng managed references
             order.setUser(em.getReference(User.class, order.getUser().getId()));
             if (order.getAddress() != null) {
                 order.setAddress(em.getReference(Address.class, order.getAddress().getId()));
@@ -136,17 +121,14 @@ public class OrderDAOImpl implements OrderDAO {
             for (OrderDetail d : order.getOrderDetails()) {
                 Product managed = em.find(Product.class, d.getProduct().getId());
                 d.setProduct(managed);
-                // Đảm bảo productName luôn là snapshot tại thời điểm đặt hàng
                 if (d.getProductName() == null || d.getProductName().isEmpty()) {
                     d.setProductName(managed.getName());
                 }
-                // Trừ tồn kho trong cùng transaction
                 int newStock = managed.getStockQuantity() - d.getQuantity();
                 if (newStock < 0) newStock = 0;
                 managed.setStockQuantity(newStock);
             }
-            em.persist(order); // cascade ALL → tự persist OrderDetail
-            // Xóa cart trong cùng transaction
+            em.persist(order);
             em.createQuery("DELETE FROM CartItem ci WHERE ci.user.id = :uid")
               .setParameter("uid", order.getUser().getId())
               .executeUpdate();
@@ -160,7 +142,6 @@ public class OrderDAOImpl implements OrderDAO {
         }
     }
 
-    @Override
     public Order save(Order order, List<Long> selectedCartItemIds) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -179,8 +160,7 @@ public class OrderDAOImpl implements OrderDAO {
                 if (newStock < 0) newStock = 0;
                 managed.setStockQuantity(newStock);
             }
-            em.persist(order); // cascade ALL → tự persist OrderDetail
-            // Chỉ xóa CartItem đã mua — giữ lại item chưa chọn
+            em.persist(order);
             em.createQuery("DELETE FROM CartItem ci WHERE ci.id IN :ids")
               .setParameter("ids", selectedCartItemIds)
               .executeUpdate();
@@ -194,7 +174,6 @@ public class OrderDAOImpl implements OrderDAO {
         }
     }
 
-    @Override
     public List<Order> findAll(OrderStatus status, int page, int pageSize) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -226,7 +205,6 @@ public class OrderDAOImpl implements OrderDAO {
         }
     }
 
-    @Override
     public List<Order> findAll(OrderStatus status, String keyword, int page, int pageSize) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -259,7 +237,6 @@ public class OrderDAOImpl implements OrderDAO {
         }
     }
 
-    @Override
     public long countAll(OrderStatus status) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -273,7 +250,6 @@ public class OrderDAOImpl implements OrderDAO {
         }
     }
 
-    @Override
     public long countAll(OrderStatus status, String keyword) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -297,7 +273,6 @@ public class OrderDAOImpl implements OrderDAO {
         return conditions.isEmpty() ? "" : "WHERE " + String.join(" AND ", conditions);
     }
 
-    @Override
     public Optional<Order> findById(Long id) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -321,7 +296,6 @@ public class OrderDAOImpl implements OrderDAO {
         }
     }
 
-    @Override
     public void updateStatus(Long id, OrderStatus status) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -339,7 +313,6 @@ public class OrderDAOImpl implements OrderDAO {
         }
     }
 
-    @Override
     public void updateStatus(Long id, OrderStatus status, String cancelReason) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -358,7 +331,6 @@ public class OrderDAOImpl implements OrderDAO {
         }
     }
 
-    @Override
     public long getTotalRevenue() {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -372,7 +344,6 @@ public class OrderDAOImpl implements OrderDAO {
         }
     }
 
-    @Override
     public long getMonthlyRevenue() {
         EntityManager em = JPAUtil.getEntityManager();
         try {

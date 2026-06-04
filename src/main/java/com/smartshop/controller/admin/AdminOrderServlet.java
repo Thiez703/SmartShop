@@ -1,7 +1,6 @@
 package com.smartshop.controller.admin;
 
-import com.smartshop.dao.impl.OrderDAOImpl;
-import com.smartshop.dao.interfaces.OrderDAO;
+import com.smartshop.dao.OrderDAO;
 import com.smartshop.entity.Order;
 import com.smartshop.entity.OrderStatus;
 import com.smartshop.util.EmailUtil;
@@ -18,7 +17,7 @@ import java.util.List;
 @WebServlet(urlPatterns = {"/admin/orders", "/admin/orders/detail"})
 public class AdminOrderServlet extends HttpServlet {
 
-    private OrderDAO orderDAO = new OrderDAOImpl();
+    private OrderDAO orderDAO = new OrderDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)

@@ -1,6 +1,5 @@
-package com.smartshop.dao.impl;
+package com.smartshop.dao;
 
-import com.smartshop.dao.interfaces.ReviewDAO;
 import com.smartshop.entity.Order;
 import com.smartshop.entity.Product;
 import com.smartshop.entity.Review;
@@ -12,9 +11,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-public class ReviewDAOImpl implements ReviewDAO {
+public class ReviewDAO {
 
-    @Override
     public List<Review> findByProductId(Long productId) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -28,7 +26,6 @@ public class ReviewDAOImpl implements ReviewDAO {
         }
     }
 
-    @Override
     public double getAvgRating(Long productId) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -43,7 +40,6 @@ public class ReviewDAOImpl implements ReviewDAO {
         }
     }
 
-    @Override
     public long countByProductId(Long productId) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -57,7 +53,6 @@ public class ReviewDAOImpl implements ReviewDAO {
         }
     }
 
-    @Override
     public boolean hasReviewed(Long orderId, Long productId) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -73,7 +68,6 @@ public class ReviewDAOImpl implements ReviewDAO {
         }
     }
 
-    @Override
     public Review save(Review review) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -96,7 +90,6 @@ public class ReviewDAOImpl implements ReviewDAO {
         }
     }
 
-    @Override
     public void update(Review review) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -118,7 +111,6 @@ public class ReviewDAOImpl implements ReviewDAO {
         }
     }
 
-    @Override
     public Optional<Review> findByOrderAndProduct(Long orderId, Long productId) {
         EntityManager em = JPAUtil.getEntityManager();
         try {

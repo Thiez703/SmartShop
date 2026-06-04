@@ -1,6 +1,5 @@
-package com.smartshop.dao.impl;
+package com.smartshop.dao;
 
-import com.smartshop.dao.interfaces.AddressDAO;
 import com.smartshop.entity.Address;
 import com.smartshop.entity.User;
 import com.smartshop.util.JPAUtil;
@@ -8,9 +7,8 @@ import com.smartshop.util.JPAUtil;
 import javax.persistence.EntityManager;
 import java.util.List;
 
-public class AddressDAOImpl implements AddressDAO {
+public class AddressDAO {
 
-    @Override
     public List<Address> findByUserId(Long userId) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -24,7 +22,6 @@ public class AddressDAOImpl implements AddressDAO {
         }
     }
 
-    @Override
     public void deleteById(Long addressId, Long userId) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -42,7 +39,6 @@ public class AddressDAOImpl implements AddressDAO {
         }
     }
 
-    @Override
     public void setDefault(Long addressId, Long userId) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -61,7 +57,6 @@ public class AddressDAOImpl implements AddressDAO {
         }
     }
 
-    @Override
     public Address save(Address address) {
         EntityManager em = JPAUtil.getEntityManager();
         try {

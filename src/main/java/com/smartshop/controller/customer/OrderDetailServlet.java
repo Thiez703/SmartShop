@@ -1,9 +1,7 @@
 package com.smartshop.controller.customer;
 
-import com.smartshop.dao.impl.OrderDAOImpl;
-import com.smartshop.dao.impl.ProductDAOImpl;
-import com.smartshop.dao.interfaces.OrderDAO;
-import com.smartshop.dao.interfaces.ProductDAO;
+import com.smartshop.dao.OrderDAO;
+import com.smartshop.dao.ProductDAO;
 import com.smartshop.entity.Order;
 import com.smartshop.entity.OrderDetail;
 import com.smartshop.entity.OrderStatus;
@@ -22,8 +20,8 @@ import java.util.Optional;
 @WebServlet("/orders/detail")
 public class OrderDetailServlet extends HttpServlet {
 
-    private final OrderDAO   orderDAO   = new OrderDAOImpl();
-    private final ProductDAO productDAO = new ProductDAOImpl();
+    private final OrderDAO   orderDAO   = new OrderDAO();
+    private final ProductDAO productDAO = new ProductDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)

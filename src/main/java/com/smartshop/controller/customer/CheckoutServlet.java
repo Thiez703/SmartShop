@@ -1,13 +1,9 @@
 package com.smartshop.controller.customer;
 
-import com.smartshop.dao.impl.AddressDAOImpl;
-import com.smartshop.dao.impl.CartDAOImpl;
-import com.smartshop.dao.impl.OrderDAOImpl;
-import com.smartshop.dao.impl.UserDAOImpl;
-import com.smartshop.dao.interfaces.AddressDAO;
-import com.smartshop.dao.interfaces.CartDAO;
-import com.smartshop.dao.interfaces.OrderDAO;
-import com.smartshop.dao.interfaces.UserDAO;
+import com.smartshop.dao.AddressDAO;
+import com.smartshop.dao.CartDAO;
+import com.smartshop.dao.OrderDAO;
+import com.smartshop.dao.UserDAO;
 import com.smartshop.entity.*;
 import com.smartshop.util.EmailUtil;
 import com.smartshop.util.NotificationUtil;
@@ -27,10 +23,10 @@ import java.util.stream.Collectors;
 @WebServlet("/checkout")
 public class CheckoutServlet extends HttpServlet {
 
-    private final CartDAO    cartDAO    = new CartDAOImpl();
-    private final AddressDAO addressDAO = new AddressDAOImpl();
-    private final OrderDAO   orderDAO   = new OrderDAOImpl();
-    private final UserDAO    userDAO    = new UserDAOImpl();
+    private final CartDAO    cartDAO    = new CartDAO();
+    private final AddressDAO addressDAO = new AddressDAO();
+    private final OrderDAO   orderDAO   = new OrderDAO();
+    private final UserDAO    userDAO    = new UserDAO();
 
     // ── GET: hiển thị trang checkout ────────────────────────────────
     @Override

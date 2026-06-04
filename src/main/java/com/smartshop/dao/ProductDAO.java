@@ -1,6 +1,5 @@
-package com.smartshop.dao.impl;
+package com.smartshop.dao;
 
-import com.smartshop.dao.interfaces.ProductDAO;
 import com.smartshop.entity.Product;
 import com.smartshop.entity.ProductImage;
 import com.smartshop.util.JPAUtil;
@@ -11,9 +10,8 @@ import javax.persistence.TypedQuery;
 import java.util.*;
 import java.util.stream.Collectors;
 
-public class ProductDAOImpl implements ProductDAO {
+public class ProductDAO {
 
-    @Override
     public List<Product> findFiltered(Long categoryId, Long minPrice, Long maxPrice,
                                       Integer minRating, String sortBy, String keyword,
                                       int page, int pageSize) {
@@ -49,7 +47,6 @@ public class ProductDAOImpl implements ProductDAO {
         }
     }
 
-    @Override
     public long countFiltered(Long categoryId, Long minPrice, Long maxPrice,
                               Integer minRating, String keyword) {
         EntityManager em = JPAUtil.getEntityManager();
@@ -64,7 +61,6 @@ public class ProductDAOImpl implements ProductDAO {
         }
     }
 
-    @Override
     public Optional<Product> findByIdWithDetails(Long id) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -82,7 +78,6 @@ public class ProductDAOImpl implements ProductDAO {
         }
     }
 
-    @Override
     public List<Product> findRelated(Long categoryId, Long excludeId, int limit) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -111,9 +106,6 @@ public class ProductDAOImpl implements ProductDAO {
         }
     }
 
-    // ── Admin CRUD ────────────────────────────────────────────────────
-
-    @Override
     public Product findById(long id) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -123,7 +115,6 @@ public class ProductDAOImpl implements ProductDAO {
         }
     }
 
-    @Override
     public void save(Product product) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -138,7 +129,6 @@ public class ProductDAOImpl implements ProductDAO {
         }
     }
 
-    @Override
     public void update(Product product) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -153,7 +143,6 @@ public class ProductDAOImpl implements ProductDAO {
         }
     }
 
-    @Override
     public void restoreStock(long productId, int quantity) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -172,7 +161,6 @@ public class ProductDAOImpl implements ProductDAO {
         }
     }
 
-    @Override
     public void deactivate(long id) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -188,7 +176,6 @@ public class ProductDAOImpl implements ProductDAO {
         }
     }
 
-    @Override
     public boolean hasOrders(long productId) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -202,9 +189,6 @@ public class ProductDAOImpl implements ProductDAO {
         }
     }
 
-    // ── ProductImage ──────────────────────────────────────────────────
-
-    @Override
     public void saveImage(ProductImage image) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -219,7 +203,6 @@ public class ProductDAOImpl implements ProductDAO {
         }
     }
 
-    @Override
     public void deleteImage(long imageId) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -235,7 +218,6 @@ public class ProductDAOImpl implements ProductDAO {
         }
     }
 
-    @Override
     public ProductImage findImageById(long imageId) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -245,7 +227,6 @@ public class ProductDAOImpl implements ProductDAO {
         }
     }
 
-    @Override
     public List<ProductImage> findImagesByProductId(long productId) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -259,7 +240,6 @@ public class ProductDAOImpl implements ProductDAO {
         }
     }
 
-    @Override
     public long countAll() {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -269,11 +249,9 @@ public class ProductDAOImpl implements ProductDAO {
         }
     }
 
-    @Override
     public List<Product> findTopSelling(int limit) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
-            // JPQL join OrderDetail, group by product, order by sum of quantity
             List<Long> ids = em.createQuery(
                     "SELECT od.product.id FROM OrderDetail od " +
                     "GROUP BY od.product.id " +
@@ -294,8 +272,6 @@ public class ProductDAOImpl implements ProductDAO {
             em.close();
         }
     }
-
-    // ── Helpers ───────────────────────────────────────────────────────
 
     private String buildWhere(Long categoryId, Long minPrice, Long maxPrice,
                               Integer minRating, String keyword) {

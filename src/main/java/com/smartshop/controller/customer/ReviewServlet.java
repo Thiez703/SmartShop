@@ -1,7 +1,6 @@
 package com.smartshop.controller.customer;
 
-import com.smartshop.dao.impl.ReviewDAOImpl;
-import com.smartshop.dao.interfaces.ReviewDAO;
+import com.smartshop.dao.ReviewDAO;
 import com.smartshop.entity.Order;
 import com.smartshop.entity.Product;
 import com.smartshop.entity.Review;
@@ -18,7 +17,7 @@ import java.util.Optional;
 @WebServlet("/review")
 public class ReviewServlet extends HttpServlet {
 
-    private final ReviewDAO reviewDAO = new ReviewDAOImpl();
+    private final ReviewDAO reviewDAO = new ReviewDAO();
 
     /** GET: hiển thị form đánh giá, truyền orderId + productId qua query param */
     @Override

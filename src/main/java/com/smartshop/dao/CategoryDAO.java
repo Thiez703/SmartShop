@@ -1,15 +1,13 @@
-package com.smartshop.dao.impl;
+package com.smartshop.dao;
 
-import com.smartshop.dao.interfaces.CategoryDAO;
 import com.smartshop.entity.Category;
 import com.smartshop.util.JPAUtil;
 
 import javax.persistence.EntityManager;
 import java.util.List;
 
-public class CategoryDAOImpl implements CategoryDAO {
+public class CategoryDAO {
 
-    @Override
     public List<Category> findAll() {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -20,7 +18,6 @@ public class CategoryDAOImpl implements CategoryDAO {
         }
     }
 
-    @Override
     public Category findById(long id) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -30,7 +27,6 @@ public class CategoryDAOImpl implements CategoryDAO {
         }
     }
 
-    @Override
     public void save(Category category) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -45,7 +41,6 @@ public class CategoryDAOImpl implements CategoryDAO {
         }
     }
 
-    @Override
     public void update(Category category) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -60,7 +55,6 @@ public class CategoryDAOImpl implements CategoryDAO {
         }
     }
 
-    @Override
     public void deleteById(long id) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -76,7 +70,6 @@ public class CategoryDAOImpl implements CategoryDAO {
         }
     }
 
-    @Override
     public boolean hasProducts(long categoryId) {
         EntityManager em = JPAUtil.getEntityManager();
         try {

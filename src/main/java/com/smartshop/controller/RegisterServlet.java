@@ -1,7 +1,6 @@
 package com.smartshop.controller;
 
-import com.smartshop.dao.impl.UserDAOImpl;
-import com.smartshop.dao.interfaces.UserDAO;
+import com.smartshop.dao.UserDAO;
 import com.smartshop.entity.User;
 import com.smartshop.util.EmailUtil;
 import org.mindrot.jbcrypt.BCrypt;
@@ -16,7 +15,7 @@ import java.io.IOException;
 @WebServlet("/register")
 public class RegisterServlet extends HttpServlet {
 
-    private final UserDAO userDAO = new UserDAOImpl();
+    private final UserDAO userDAO = new UserDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)

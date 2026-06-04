@@ -1,15 +1,13 @@
-package com.smartshop.dao.impl;
+package com.smartshop.dao;
 
-import com.smartshop.dao.interfaces.NotificationDAO;
 import com.smartshop.entity.Notification;
 import com.smartshop.util.JPAUtil;
 
 import javax.persistence.EntityManager;
 import java.util.List;
 
-public class NotificationDAOImpl implements NotificationDAO {
+public class NotificationDAO {
 
-    @Override
     public void save(Notification notification) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -24,7 +22,6 @@ public class NotificationDAOImpl implements NotificationDAO {
         }
     }
 
-    @Override
     public List<Notification> findByUserId(Long userId, int limit) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -39,7 +36,6 @@ public class NotificationDAOImpl implements NotificationDAO {
         }
     }
 
-    @Override
     public int countUnread(Long userId) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -54,7 +50,6 @@ public class NotificationDAOImpl implements NotificationDAO {
         }
     }
 
-    @Override
     public void markAsRead(Long notificationId) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -72,7 +67,6 @@ public class NotificationDAOImpl implements NotificationDAO {
         }
     }
 
-    @Override
     public void markAllAsRead(Long userId) {
         EntityManager em = JPAUtil.getEntityManager();
         try {

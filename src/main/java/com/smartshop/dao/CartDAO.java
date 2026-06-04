@@ -1,6 +1,5 @@
-package com.smartshop.dao.impl;
+package com.smartshop.dao;
 
-import com.smartshop.dao.interfaces.CartDAO;
 import com.smartshop.entity.CartItem;
 import com.smartshop.entity.Product;
 import com.smartshop.entity.User;
@@ -9,9 +8,8 @@ import com.smartshop.util.JPAUtil;
 import javax.persistence.EntityManager;
 import java.util.List;
 
-public class CartDAOImpl implements CartDAO {
+public class CartDAO {
 
-    @Override
     public List<CartItem> findCartItemsByUserId(Long userId) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -31,13 +29,11 @@ public class CartDAOImpl implements CartDAO {
         }
     }
 
-    @Override
     public void addItem(Long userId, Long productId, int quantity) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
             em.getTransaction().begin();
 
-            // Kiểm tra item đã tồn tại chưa
             List<CartItem> existing = em.createQuery(
                     "SELECT ci FROM CartItem ci WHERE ci.user.id = :uid AND ci.product.id = :pid",
                     CartItem.class)
@@ -65,7 +61,6 @@ public class CartDAOImpl implements CartDAO {
         }
     }
 
-    @Override
     public void updateQuantity(Long cartItemId, Long userId, int quantity) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -86,7 +81,6 @@ public class CartDAOImpl implements CartDAO {
         }
     }
 
-    @Override
     public void removeItem(Long cartItemId, Long userId) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -105,7 +99,6 @@ public class CartDAOImpl implements CartDAO {
         }
     }
 
-    @Override
     public void clearByUserId(Long userId) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -123,7 +116,6 @@ public class CartDAOImpl implements CartDAO {
         }
     }
 
-    @Override
     public int countItems(Long userId) {
         EntityManager em = JPAUtil.getEntityManager();
         try {

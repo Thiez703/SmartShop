@@ -1,9 +1,7 @@
 package com.smartshop.controller.admin;
 
-import com.smartshop.dao.impl.OrderDAOImpl;
-import com.smartshop.dao.impl.ProductDAOImpl;
-import com.smartshop.dao.interfaces.OrderDAO;
-import com.smartshop.dao.interfaces.ProductDAO;
+import com.smartshop.dao.OrderDAO;
+import com.smartshop.dao.ProductDAO;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -15,8 +13,8 @@ import java.io.IOException;
 @WebServlet("/admin/reports")
 public class AdminReportServlet extends HttpServlet {
 
-    private OrderDAO   orderDAO   = new OrderDAOImpl();
-    private ProductDAO productDAO = new ProductDAOImpl();
+    private OrderDAO   orderDAO   = new OrderDAO();
+    private ProductDAO productDAO = new ProductDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)

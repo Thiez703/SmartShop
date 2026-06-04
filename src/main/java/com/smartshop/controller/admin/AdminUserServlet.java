@@ -1,7 +1,6 @@
 package com.smartshop.controller.admin;
 
-import com.smartshop.dao.impl.UserDAOImpl;
-import com.smartshop.dao.interfaces.UserDAO;
+import com.smartshop.dao.UserDAO;
 import com.smartshop.entity.User;
 
 import javax.servlet.ServletException;
@@ -15,7 +14,7 @@ import java.util.List;
 @WebServlet("/admin/users")
 public class AdminUserServlet extends HttpServlet {
 
-    private UserDAO userDAO = new UserDAOImpl();
+    private UserDAO userDAO = new UserDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)

@@ -1,13 +1,12 @@
 package com.smartshop.util;
 
-import com.smartshop.dao.impl.NotificationDAOImpl;
-import com.smartshop.dao.interfaces.NotificationDAO;
+import com.smartshop.dao.NotificationDAO;
 import com.smartshop.entity.Notification;
 import com.smartshop.entity.User;
 
 public class NotificationUtil {
 
-    private static final NotificationDAO notifDAO = new NotificationDAOImpl();
+    private static final NotificationDAO notifDAO = new NotificationDAO();
 
     public static void send(User user, String type, String title, String message, String link) {
         try {

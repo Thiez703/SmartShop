@@ -1,9 +1,7 @@
 package com.smartshop.controller.customer;
 
-import com.smartshop.dao.impl.CategoryDAOImpl;
-import com.smartshop.dao.impl.ProductDAOImpl;
-import com.smartshop.dao.interfaces.CategoryDAO;
-import com.smartshop.dao.interfaces.ProductDAO;
+import com.smartshop.dao.CategoryDAO;
+import com.smartshop.dao.ProductDAO;
 import com.smartshop.entity.Product;
 
 import javax.servlet.ServletException;
@@ -20,8 +18,8 @@ public class HomeServlet extends HttpServlet {
     private static final int FEATURED_SIZE  = 8;
     private static final int SALE_SIZE      = 4;
 
-    private final ProductDAO  productDAO  = new ProductDAOImpl();
-    private final CategoryDAO categoryDAO = new CategoryDAOImpl();
+    private final ProductDAO  productDAO  = new ProductDAO();
+    private final CategoryDAO categoryDAO = new CategoryDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
@@ -29,13 +27,13 @@ public class HomeServlet extends HttpServlet {
 
         // 8 sản phẩm nổi bật (mới nhất)
         List<Product> products = productDAO.findFiltered(
-                null, null, null, null, "newest", 1, FEATURED_SIZE);
+                null, null, null, null, "newest", null, 1, FEATURED_SIZE);
 
         // 4 sản phẩm flash sale (mới nhất — chưa có trường sale riêng)
         List<Product> saleProducts = productDAO.findFiltered(
-                null, null, null, null, "newest", 1, SALE_SIZE);
+                null, null, null, null, "newest", null, 1, SALE_SIZE);
 
-        long totalElements = productDAO.countFiltered(null, null, null, null);
+        long totalElements = productDAO.countFiltered(null, null, null, null, null);
         int  totalPages    = (int) Math.ceil((double) totalElements / FEATURED_SIZE);
 
         req.setAttribute("products",      products);

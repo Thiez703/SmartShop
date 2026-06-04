@@ -1,9 +1,7 @@
 package com.smartshop.controller.admin;
 
-import com.smartshop.dao.impl.CategoryDAOImpl;
-import com.smartshop.dao.impl.ProductDAOImpl;
-import com.smartshop.dao.interfaces.CategoryDAO;
-import com.smartshop.dao.interfaces.ProductDAO;
+import com.smartshop.dao.CategoryDAO;
+import com.smartshop.dao.ProductDAO;
 import com.smartshop.entity.Category;
 import com.smartshop.entity.Product;
 import com.smartshop.entity.ProductImage;
@@ -26,8 +24,8 @@ import java.util.stream.Collectors;
 @MultipartConfig(maxFileSize = 10485760)
 public class AdminProductServlet extends HttpServlet {
 
-    private ProductDAO  productDAO  = new ProductDAOImpl();
-    private CategoryDAO categoryDAO = new CategoryDAOImpl();
+    private ProductDAO  productDAO  = new ProductDAO();
+    private CategoryDAO categoryDAO = new CategoryDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)

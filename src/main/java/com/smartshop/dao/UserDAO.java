@@ -1,6 +1,5 @@
-package com.smartshop.dao.impl;
+package com.smartshop.dao;
 
-import com.smartshop.dao.interfaces.UserDAO;
 import com.smartshop.entity.User;
 import com.smartshop.util.JPAUtil;
 
@@ -10,14 +9,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-public class UserDAOImpl implements UserDAO {
+public class UserDAO {
 
-    /**
-     *  Tìm kiếm người dùng theo ID
-     * @param id
-     * @return trả ve user hoặc Optional.empty() nếu không tìm thấy
-     */
-    @Override
     public Optional<User> findById(Long id) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -28,7 +21,6 @@ public class UserDAOImpl implements UserDAO {
         }
     }
 
-    @Override
     public Optional<User> findByUsername(String username) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -41,7 +33,6 @@ public class UserDAOImpl implements UserDAO {
         }
     }
 
-    @Override
     public Optional<User> findByEmail(String email) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -54,7 +45,6 @@ public class UserDAOImpl implements UserDAO {
         }
     }
 
-    @Override
     public void save(User user) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -71,7 +61,6 @@ public class UserDAOImpl implements UserDAO {
         }
     }
 
-    @Override
     public void update(User user) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -88,12 +77,10 @@ public class UserDAOImpl implements UserDAO {
         }
     }
 
-    @Override
     public List<User> findAll(int page, int pageSize) {
         return findAll(null, null, null, page, pageSize);
     }
 
-    @Override
     public List<User> findAll(String keyword, Boolean isAdmin, Boolean isActive, int page, int pageSize) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -109,12 +96,10 @@ public class UserDAOImpl implements UserDAO {
         }
     }
 
-    @Override
     public long countAll() {
         return countAll(null, null, null);
     }
 
-    @Override
     public long countAll(String keyword, Boolean isAdmin, Boolean isActive) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -148,7 +133,6 @@ public class UserDAOImpl implements UserDAO {
             query.setParameter("isActive", isActive);
     }
 
-    @Override
     public List<User> findAdmins() {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -160,7 +144,6 @@ public class UserDAOImpl implements UserDAO {
         }
     }
 
-    @Override
     public void updateStatus(Long id, boolean active) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
