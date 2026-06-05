@@ -265,12 +265,12 @@
                     <div class="row g-2">
                         <div class="col-md-8">
                             <label class="form-label-md">Tên sản phẩm <span class="text-danger">*</span></label>
-                            <input type="text" name="name" class="form-ctrl"
+                            <input type="text" name="name" id="addName" class="form-ctrl"
                                    placeholder="Nhập tên sản phẩm" required maxlength="255">
                         </div>
                         <div class="col-md-4">
                             <label class="form-label-md">Danh mục <span class="text-danger">*</span></label>
-                            <select name="categoryId" class="form-ctrl" required>
+                            <select name="categoryId" id="addCategory" class="form-ctrl" required>
                                 <option value="">Chọn danh mục</option>
                                 <c:forEach var="cat" items="${categories}">
                                     <option value="${cat.id}"><c:out value="${cat.name}"/></option>
@@ -289,7 +289,7 @@
                         </div>
                         <div class="col-12">
                             <label class="form-label-md">Mô tả sản phẩm</label>
-                            <textarea name="description" class="form-ctrl" rows="4"
+                            <textarea name="description" id="addDesc" class="form-ctrl" rows="4"
                                       placeholder="Nhập mô tả sản phẩm..."></textarea>
                         </div>
                         <div class="col-12">

@@ -368,52 +368,6 @@
     </section>
     <!-- END PRODUCTS -->
 
-    <!-- ============================================================
-         6. PHÂN TRANG
-         ============================================================ -->
-    <c:if test="${not empty products and totalPages > 1}">
-    <nav class="pagination-section" aria-label="Phân trang sản phẩm">
-        <div class="container">
-            <div class="paging">
-
-                <!-- |< Trang đầu -->
-                <button class="page-btn wide ${currentPage == 1 ? 'disabled' : ''}"
-                        onclick="goPage(1)" aria-label="Trang đầu">|&lt;</button>
-
-                <!-- << Trang trước -->
-                <button class="page-btn ${currentPage <= 1 ? 'disabled' : ''}"
-                        onclick="goPage(${currentPage - 1})" aria-label="Trang trước">&lt;</button>
-
-                <!-- Các số trang -->
-                <c:forEach begin="1" end="${totalPages}" var="p">
-                    <c:choose>
-                        <c:when test="${p == currentPage}">
-                            <button class="page-btn active" aria-current="page">${p}</button>
-                        </c:when>
-                        <c:when test="${p == 1 or p == totalPages
-                                        or (p >= currentPage - 2 and p <= currentPage + 2)}">
-                            <button class="page-btn" onclick="goPage(${p})">${p}</button>
-                        </c:when>
-                        <c:when test="${(p == currentPage - 3 and currentPage > 4)
-                                        or (p == currentPage + 3 and currentPage < totalPages - 3)}">
-                            <span class="page-btn" style="pointer-events:none;border:none;">…</span>
-                        </c:when>
-                    </c:choose>
-                </c:forEach>
-
-                <!-- >> Trang sau -->
-                <button class="page-btn ${currentPage >= totalPages ? 'disabled' : ''}"
-                        onclick="goPage(${currentPage + 1})" aria-label="Trang sau">&gt;</button>
-
-                <!-- >| Trang cuối -->
-                <button class="page-btn wide ${currentPage >= totalPages ? 'disabled' : ''}"
-                        onclick="goPage(${totalPages})" aria-label="Trang cuối">&gt;|</button>
-
-            </div>
-        </div>
-    </nav>
-    </c:if>
-    <!-- END PAGINATION -->
 
 </main>
 <!-- END MAIN -->

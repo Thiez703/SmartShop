@@ -3,7 +3,7 @@
 <%--
   Admin Sidebar Fragment — include vào mỗi trang admin.
   Yêu cầu biến: ${activePage} — tên trang đang active
-  (dashboard, products, categories, orders, users, reports, ai)
+  (dashboard, products, categories, orders, users, reports)
 --%>
 <aside class="admin-sidebar" id="adminSidebar">
     <!-- Logo -->
@@ -29,7 +29,6 @@
         </a>
         <a href="${pageContext.request.contextPath}/admin/orders" class="sidebar-link ${activePage == 'orders' ? 'active' : ''}">
             <i class="bi bi-receipt"></i><span>Đơn hàng</span>
-            <span class="nav-badge">12</span>
         </a>
         <a href="${pageContext.request.contextPath}/admin/users" class="sidebar-link ${activePage == 'users' ? 'active' : ''}">
             <i class="bi bi-people"></i><span>Người dùng</span>
@@ -38,10 +37,6 @@
         <div class="nav-group-label">Phân tích</div>
         <a href="${pageContext.request.contextPath}/admin/reports" class="sidebar-link ${activePage == 'reports' ? 'active' : ''}">
             <i class="bi bi-bar-chart"></i><span>Báo cáo</span>
-        </a>
-        <a href="${pageContext.request.contextPath}/admin/ai" class="sidebar-link ${activePage == 'ai' ? 'active' : ''}">
-            <i class="bi bi-robot"></i><span>AI Tools</span>
-            <span class="nav-badge-new">New</span>
         </a>
     </nav>
 
