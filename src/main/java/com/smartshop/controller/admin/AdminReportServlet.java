@@ -2,6 +2,7 @@ package com.smartshop.controller.admin;
 
 import com.smartshop.dao.OrderDAO;
 import com.smartshop.dao.ProductDAO;
+import com.smartshop.dao.UserDAO;
 import com.smartshop.entity.OrderStatus;
 import com.smartshop.entity.Product;
 
@@ -22,6 +23,7 @@ public class AdminReportServlet extends HttpServlet {
 
     private OrderDAO   orderDAO   = new OrderDAO();
     private ProductDAO productDAO = new ProductDAO();
+    private UserDAO    userDAO    = new UserDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
@@ -43,10 +45,20 @@ public class AdminReportServlet extends HttpServlet {
         req.setAttribute("monthlyRevenue", monthlyRevenue);
 
         // ── Số đơn theo trạng thái ────────────────────────
-        long cancelledCount   = orderDAO.countAll(OrderStatus.CANCELLED);
-        long totalOrderCount  = orderDAO.countAll((OrderStatus) null);
-        req.setAttribute("cancelledCount",  cancelledCount);
-        req.setAttribute("totalOrderCount", totalOrderCount);
+        long cancelledCount      = orderDAO.countAll(OrderStatus.CANCELLED);
+        long totalOrderCount     = orderDAO.countAll((OrderStatus) null);
+        long nonCancelledCount   = totalOrderCount - cancelledCount;
+        req.setAttribute("cancelledCount",    cancelledCount);
+        req.setAttribute("totalOrderCount",   totalOrderCount);
+        req.setAttribute("nonCancelledCount", nonCancelledCount);
+
+        // ── Thống kê khách hàng ───────────────────────────
+        long totalCustomers      = userDAO.countCustomers();
+        long newCustomersMonth   = userDAO.countNewCustomersThisMonth();
+        long customersWithOrders = userDAO.countCustomersWithOrders();
+        req.setAttribute("totalCustomers",      totalCustomers);
+        req.setAttribute("newCustomersMonth",   newCustomersMonth);
+        req.setAttribute("customersWithOrders", customersWithOrders);
 
         // ── Doanh thu theo tháng (năm đã chọn) ───────────
         List<Object[]> rawRevenue = orderDAO.getRevenueDataByMonth(year);

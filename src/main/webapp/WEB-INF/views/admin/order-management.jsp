@@ -100,13 +100,13 @@
                         <c:if test="${not empty keyword}"><c:param name="keyword" value="${keyword}"/></c:if>
                     </c:url>
                     <a href="${pageUrl}&page=1" class="page-btn-sm ${currentPage == 1 ? 'disabled' : ''}">|&lt;</a>
-                    <a href="${pageUrl}&page=${currentPage - 1}" class="page-btn-sm ${currentPage == 1 ? 'disabled' : ''}">&lt;</a>
+                    <a href="${pageUrl}&page=${currentPage > 1 ? currentPage - 1 : 1}" class="page-btn-sm ${currentPage == 1 ? 'disabled' : ''}">&lt;</a>
                     <c:forEach begin="1" end="${totalPages}" var="p">
                         <c:if test="${p >= currentPage - 2 && p <= currentPage + 2}">
                             <a href="${pageUrl}&page=${p}" class="page-btn-sm ${p == currentPage ? 'active' : ''}">${p}</a>
                         </c:if>
                     </c:forEach>
-                    <a href="${pageUrl}&page=${currentPage + 1}" class="page-btn-sm ${currentPage == totalPages ? 'disabled' : ''}">&gt;</a>
+                    <a href="${pageUrl}&page=${currentPage < totalPages ? currentPage + 1 : totalPages}" class="page-btn-sm ${currentPage == totalPages ? 'disabled' : ''}">&gt;</a>
                     <a href="${pageUrl}&page=${totalPages}" class="page-btn-sm ${currentPage == totalPages ? 'disabled' : ''}">&gt;|</a>
                     <span style="font-size:12px;color:var(--text-muted);margin-left:8px;">Trang ${currentPage}/${totalPages}</span>
                 </div>

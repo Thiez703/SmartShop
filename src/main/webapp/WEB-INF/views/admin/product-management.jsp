@@ -77,6 +77,11 @@
                         </option>
                     </c:forEach>
                 </select>
+                <select name="status" class="filter-select" onchange="this.form.submit()">
+                    <option value="" ${empty status ? 'selected' : ''}>Tất cả trạng thái</option>
+                    <option value="active"   ${'active'   eq status ? 'selected' : ''}>Đang bán</option>
+                    <option value="inactive" ${'inactive' eq status ? 'selected' : ''}>Ngừng bán</option>
+                </select>
                 <button type="submit" class="btn-add" style="padding:8px 16px;font-size:13px;">
                     <i class="bi bi-search me-1"></i>Tìm
                 </button>
@@ -180,26 +185,28 @@
 
                 <%-- ── Pagination ── --%>
                 <c:if test="${totalPages > 1}">
-                <c:url var="pageBase" value="/admin/products">
-                    <c:if test="${not empty keyword}"><c:param name="keyword" value="${keyword}"/></c:if>
-                    <c:if test="${not empty categoryId}"><c:param name="categoryId" value="${categoryId}"/></c:if>
-                </c:url>
+                <%-- Xây filter query string: luôn bắt đầu rỗng, thêm & trước mỗi param --%>
+                <c:set var="filterQs" value=""/>
+                <c:if test="${not empty keyword}"><c:set var="filterQs" value="${filterQs}&keyword=${keyword}"/></c:if>
+                <c:if test="${not empty categoryId}"><c:set var="filterQs" value="${filterQs}&categoryId=${categoryId}"/></c:if>
+                <c:if test="${not empty status}"><c:set var="filterQs" value="${filterQs}&status=${status}"/></c:if>
+                <c:set var="pageBase" value="${pageContext.request.contextPath}/admin/products"/>
                 <div class="admin-paging">
-                    <a href="${pageBase}&page=1"
+                    <a href="${pageBase}?page=1${filterQs}"
                        class="page-btn-sm ${currentPage == 1 ? 'disabled' : ''}">|&lt;</a>
-                    <a href="${pageBase}&page=${currentPage > 1 ? currentPage - 1 : 1}"
+                    <a href="${pageBase}?page=${currentPage > 1 ? currentPage - 1 : 1}${filterQs}"
                        class="page-btn-sm ${currentPage == 1 ? 'disabled' : ''}">&lt;</a>
 
                     <c:forEach begin="1" end="${totalPages}" var="pg">
                         <c:if test="${pg >= currentPage - 2 && pg <= currentPage + 2}">
-                            <a href="${pageBase}&page=${pg}"
+                            <a href="${pageBase}?page=${pg}${filterQs}"
                                class="page-btn-sm ${pg == currentPage ? 'active' : ''}">${pg}</a>
                         </c:if>
                     </c:forEach>
 
-                    <a href="${pageBase}&page=${currentPage < totalPages ? currentPage + 1 : totalPages}"
+                    <a href="${pageBase}?page=${currentPage < totalPages ? currentPage + 1 : totalPages}${filterQs}"
                        class="page-btn-sm ${currentPage == totalPages ? 'disabled' : ''}">&gt;</a>
-                    <a href="${pageBase}&page=${totalPages}"
+                    <a href="${pageBase}?page=${totalPages}${filterQs}"
                        class="page-btn-sm ${currentPage == totalPages ? 'disabled' : ''}">&gt;|</a>
 
                     <span style="font-size:12px;color:var(--text-muted);margin-left:8px;">
@@ -243,22 +250,19 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label-md mb-2">Hình ảnh sản phẩm</label>
-                        <label class="upload-zone d-block">
-                            <i class="bi bi-cloud-upload" style="font-size:32px;color:var(--text-muted);"></i>
-                            <div style="font-size:14px;font-weight:500;margin-top:6px;color:var(--text-muted);">
-                                Click để tải ảnh lên (tối đa 5 ảnh)
-                            </div>
-                            <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">
-                                JPG, PNG — tối đa 10MB mỗi ảnh
-                            </div>
-                            <input type="file" name="images" multiple accept="image/*"
-                                   onchange="previewImgs(this,'addPreview')">
+                    <div class="mb-2">
+                        <label class="form-label-md mb-1">Hình ảnh sản phẩm
+                            <small class="text-muted fw-normal">(tối đa 5 ảnh)</small>
                         </label>
-                        <div class="img-preview-wrap" id="addPreview"></div>
+                        <div class="img-strip" id="addPreview" style="display:flex; flex-direction:row; flex-wrap:wrap; gap:8px; align-items:flex-start;">
+                            <label class="img-add-btn">
+                                <i class="bi bi-plus-lg"></i>
+                                <input type="file" name="images" multiple accept="image/*"
+                                       onchange="previewImgs(this,'addPreview')">
+                            </label>
+                        </div>
                     </div>
-                    <div class="row g-3">
+                    <div class="row g-2">
                         <div class="col-md-8">
                             <label class="form-label-md">Tên sản phẩm <span class="text-danger">*</span></label>
                             <input type="text" name="name" class="form-ctrl"
@@ -328,25 +332,18 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <%-- Ảnh hiện tại --%>
-                    <div class="mb-3">
-                        <label class="form-label-md mb-2">Ảnh hiện tại
+                    <%-- Ảnh sản phẩm (hiện tại + thêm mới cùng hàng) --%>
+                    <div class="mb-2">
+                        <label class="form-label-md mb-1">Hình ảnh sản phẩm
                             <small class="text-muted fw-normal">(click ảnh để đánh dấu xóa)</small>
                         </label>
-                        <div class="img-preview-wrap" id="existingImgs"></div>
-                    </div>
-                    <%-- Upload ảnh mới --%>
-                    <div class="mb-3">
-                        <label class="form-label-md mb-2">Thêm ảnh mới</label>
-                        <label class="upload-zone d-block">
-                            <i class="bi bi-cloud-upload" style="font-size:28px;color:var(--text-muted);"></i>
-                            <div style="font-size:13px;color:var(--text-muted);margin-top:4px;">
-                                Click để chọn ảnh
-                            </div>
-                            <input type="file" name="images" multiple accept="image/*"
-                                   onchange="previewImgs(this,'editPreview')">
-                        </label>
-                        <div class="img-preview-wrap" id="editPreview"></div>
+                        <div class="img-strip" id="editStrip" style="display:flex; flex-direction:row; flex-wrap:wrap; gap:8px; align-items:flex-start;">
+                            <label class="img-add-btn">
+                                <i class="bi bi-plus-lg"></i>
+                                <input type="file" name="images" multiple accept="image/*"
+                                       onchange="previewImgs(this,'editStrip')">
+                            </label>
+                        </div>
                     </div>
                     <div class="row g-3">
                         <div class="col-md-8">
@@ -424,32 +421,28 @@ function fillEditProduct(btn, productId) {
             pdata.querySelector('.p-desc').textContent.trim();
     }
 
-    // Existing images
-    var wrap = document.getElementById('existingImgs');
-    wrap.innerHTML = '';
+    // Ảnh sản phẩm: reset strip rồi nạp ảnh hiện tại
+    var editStrip = document.getElementById('editStrip');
+    editStrip.querySelectorAll('.img-preview-item').forEach(function(el) { el.remove(); });
+    editStrip._dt          = new DataTransfer();
+    editStrip._uploadInput = null;
+    var addBtnEdit = editStrip.querySelector('.img-add-btn');
     if (pdata) {
-        var imgs = pdata.querySelectorAll('.p-img');
-        if (imgs.length === 0) {
-            wrap.innerHTML = '<span style="font-size:12px;color:var(--text-muted);">Chưa có ảnh.</span>';
-        }
-        imgs.forEach(function(imgEl) {
+        pdata.querySelectorAll('.p-img').forEach(function(imgEl) {
             var id  = imgEl.dataset.id;
             var url = CTX + imgEl.dataset.url;
             var div = document.createElement('div');
             div.className = 'img-preview-item';
-            div.style.position = 'relative';
             div.innerHTML =
-                '<img src="' + url + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:8px;border:1.5px solid #E0E0E0;">' +
+                '<img src="' + url + '" alt="">' +
                 '<label style="position:absolute;top:-6px;right:-6px;cursor:pointer;" title="Đánh dấu xóa">' +
                 '  <input type="checkbox" name="deleteImages[]" value="' + id + '" class="d-none" onchange="toggleDelImg(this)">' +
                 '  <span class="img-remove"><i class="bi bi-x"></i></span>' +
                 '</label>';
-            wrap.appendChild(div);
+            editStrip.insertBefore(div, addBtnEdit);
         });
     }
-
-    // Clear new image preview
-    document.getElementById('editPreview').innerHTML = '';
+    updateAddBtn(editStrip);
 }
 
 function toggleDelImg(cb) {
@@ -463,20 +456,99 @@ function toggleDelImg(cb) {
     }
 }
 
+// ── Upload preview (cộng dồn qua nhiều lần click) ──────────────────
 function previewImgs(input, containerId) {
-    var wrap = document.getElementById(containerId);
-    wrap.innerHTML = '';
-    Array.from(input.files).forEach(function(file) {
+    var strip = document.getElementById(containerId);
+    var MAX   = 5;
+
+    if (!strip._dt) strip._dt = new DataTransfer();
+
+    // Cộng dồn file mới vào DataTransfer, bỏ qua trùng lặp
+    var skipped = 0;
+    Array.from(input.files).forEach(function(f) {
+        var dup = Array.from(strip._dt.files).some(function(e) {
+            return e.name === f.name && e.size === f.size;
+        });
+        if (dup) return;
+        if (strip._dt.files.length < MAX) {
+            strip._dt.items.add(f);
+        } else {
+            skipped++;
+        }
+    });
+    if (skipped > 0) alert('Tối đa ' + MAX + ' ảnh');
+
+    // Ghi lại vào input để form submit đúng
+    input.files        = strip._dt.files;
+    strip._uploadInput = input;
+
+    // Xóa thumbnail ảnh mới cũ (nhận ra qua data-file-name),
+    // giữ nguyên ảnh hiện có của edit modal và .img-add-btn
+    strip.querySelectorAll('.img-preview-item[data-file-name]').forEach(function(el) {
+        el.remove();
+    });
+
+    // Tìm nút thêm — luôn đặt thumbnail TRƯỚC nút này
+    var addBtn = strip.querySelector('.img-add-btn');
+
+    // Render từng thumbnail trực tiếp trong .img-strip
+    Array.from(strip._dt.files).forEach(function(file) {
+        var div              = document.createElement('div');
+        div.className        = 'img-preview-item';
+        div.dataset.fileName = file.name;
+        div.dataset.fileSize = String(file.size);
+        div.innerHTML =
+            '<img src="" alt="preview">' +
+            '<button type="button" class="img-remove"' +
+            ' onclick="removeImgItem(this,\'' + containerId + '\')">' +
+            '<i class="bi bi-x"></i></button>';
+
+        // Chèn trực tiếp vào .img-strip, trước .img-add-btn
+        strip.insertBefore(div, addBtn);
+
+        // Điền src ảnh bất đồng bộ (giữ đúng thứ tự)
         var reader = new FileReader();
-        reader.onload = function(e) {
-            var div = document.createElement('div');
-            div.className = 'img-preview-item';
-            div.innerHTML = '<img src="' + e.target.result + '" alt="preview" style="width:100%;height:100%;object-fit:cover;border-radius:8px;">';
-            wrap.appendChild(div);
-        };
+        reader.onload = function(e) { div.querySelector('img').src = e.target.result; };
         reader.readAsDataURL(file);
     });
+
+    updateAddBtn(strip);
 }
+
+function removeImgItem(btn, containerId) {
+    var strip  = document.getElementById(containerId);
+    var item   = btn.closest('.img-preview-item');
+    var rmName = item.dataset.fileName;
+    var rmSize = item.dataset.fileSize;
+
+    if (strip._dt) {
+        var newDt = new DataTransfer();
+        Array.from(strip._dt.files).forEach(function(f) {
+            if (!(f.name === rmName && String(f.size) === rmSize)) newDt.items.add(f);
+        });
+        strip._dt = newDt;
+        if (strip._uploadInput) strip._uploadInput.files = newDt.files;
+    }
+    item.remove();
+    updateAddBtn(strip);
+}
+
+function updateAddBtn(strip) {
+    var btn = strip.querySelector('.img-add-btn');
+    if (!btn) return;
+    btn.style.display = strip.querySelectorAll('.img-preview-item').length >= 5 ? 'none' : '';
+}
+
+// Reset khi mở lại Add Modal
+document.getElementById('addModal').addEventListener('show.bs.modal', function() {
+    var strip = document.getElementById('addPreview');
+    // Xóa tất cả thumbnail (add modal không có ảnh hiện có)
+    strip.querySelectorAll('.img-preview-item').forEach(function(el) { el.remove(); });
+    strip._dt          = new DataTransfer();
+    strip._uploadInput = null;
+    var btn = strip.querySelector('.img-add-btn');
+    if (btn) btn.style.display = '';
+});
 </script>
 </body>
 </html>

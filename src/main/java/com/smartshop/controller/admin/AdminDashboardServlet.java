@@ -24,7 +24,7 @@ public class AdminDashboardServlet extends HttpServlet {
         
         req.setAttribute("totalOrders",     orderDAO.countAll(null));
         req.setAttribute("monthlyRevenue",  orderDAO.getMonthlyRevenue());
-        req.setAttribute("totalCustomers",  userDAO.countAll()); // Simplification: count all users
+        req.setAttribute("totalCustomers",  userDAO.countCustomers());
         req.setAttribute("totalProducts",   productDAO.countAll());
         
         req.setAttribute("latestOrders",    orderDAO.findAll(null, 1, 5));

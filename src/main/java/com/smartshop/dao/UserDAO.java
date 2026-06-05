@@ -5,6 +5,7 @@ import com.smartshop.util.JPAUtil;
 
 import javax.persistence.EntityManager;
 import javax.persistence.TypedQuery;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -119,6 +120,37 @@ public class UserDAO {
             query.setParameter("isAdmin", isAdmin);
         if (isActive != null)
             query.setParameter("isActive", isActive);
+    }
+
+    public long countCustomers() {
+        return countAll(null, false, null);
+    }
+
+    public long countNewCustomersThisMonth() {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            LocalDateTime firstDay = LocalDateTime.now()
+                    .withDayOfMonth(1).withHour(0).withMinute(0).withSecond(0).withNano(0);
+            return em.createQuery(
+                    "SELECT COUNT(u) FROM User u WHERE u.isAdmin = false AND u.createdAt >= :startDate",
+                    Long.class)
+                    .setParameter("startDate", firstDay)
+                    .getSingleResult();
+        } finally {
+            em.close();
+        }
+    }
+
+    public long countCustomersWithOrders() {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            return em.createQuery(
+                    "SELECT COUNT(DISTINCT o.user.id) FROM Order o",
+                    Long.class)
+                    .getSingleResult();
+        } finally {
+            em.close();
+        }
     }
 
     public List<User> findAdmins() {

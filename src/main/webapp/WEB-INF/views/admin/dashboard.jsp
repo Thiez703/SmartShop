@@ -50,7 +50,6 @@
                         <div>
                             <div class="stat-number"><fmt:formatNumber value="${totalOrders}" pattern="#,###"/></div>
                             <div class="stat-label">Tổng đơn hàng</div>
-                            <div class="stat-growth growth-up"><i class="bi bi-arrow-up-right"></i>+12%</div>
                         </div>
                     </div>
                 </div>
@@ -60,7 +59,6 @@
                         <div>
                             <div class="stat-number" style="font-size:20px;"><fmt:formatNumber value="${monthlyRevenue}" pattern="#,###"/>₫</div>
                             <div class="stat-label">Doanh thu tháng</div>
-                            <div class="stat-growth growth-up"><i class="bi bi-arrow-up-right"></i>+8.3%</div>
                         </div>
                     </div>
                 </div>
@@ -70,7 +68,6 @@
                         <div>
                             <div class="stat-number"><fmt:formatNumber value="${totalCustomers}" pattern="#,###"/></div>
                             <div class="stat-label">Khách hàng</div>
-                            <div class="stat-growth growth-up"><i class="bi bi-arrow-up-right"></i>+24</div>
                         </div>
                     </div>
                 </div>
@@ -80,7 +77,6 @@
                         <div>
                             <div class="stat-number"><fmt:formatNumber value="${totalProducts}" pattern="#,###"/></div>
                             <div class="stat-label">Sản phẩm</div>
-                            <div class="stat-growth growth-down"><i class="bi bi-arrow-down-right"></i>-5</div>
                         </div>
                     </div>
                 </div>

@@ -14,17 +14,26 @@ import java.util.stream.Collectors;
 
 public class ProductDAO {
 
+    /** Dùng cho customer-facing (luôn lọc active = true). */
     public List<Product> findFiltered(Long categoryId, Long minPrice, Long maxPrice,
                                       Integer minRating, String sortBy, String keyword,
                                       int page, int pageSize) {
+        return findFiltered(categoryId, minPrice, maxPrice, minRating, sortBy, keyword,
+                            page, pageSize, Boolean.TRUE);
+    }
+
+    /** Dùng cho admin — active: true/false/null (= tất cả). */
+    public List<Product> findFiltered(Long categoryId, Long minPrice, Long maxPrice,
+                                      Integer minRating, String sortBy, String keyword,
+                                      int page, int pageSize, Boolean active) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
-            String where   = buildWhere(categoryId, minPrice, maxPrice, minRating, keyword);
+            String where   = buildWhere(categoryId, minPrice, maxPrice, minRating, keyword, active);
             String orderBy = buildOrderBy(sortBy);
 
             TypedQuery<Long> idQuery = em.createQuery(
                     "SELECT p.id FROM Product p " + where + " " + orderBy, Long.class);
-            setFilterParams(idQuery, categoryId, minPrice, maxPrice, minRating, keyword);
+            setFilterParams(idQuery, categoryId, minPrice, maxPrice, minRating, keyword, active);
             idQuery.setFirstResult((page - 1) * pageSize);
             idQuery.setMaxResults(pageSize);
             List<Long> ids = idQuery.getResultList();
@@ -49,14 +58,21 @@ public class ProductDAO {
         }
     }
 
+    /** Dùng cho customer-facing (luôn lọc active = true). */
     public long countFiltered(Long categoryId, Long minPrice, Long maxPrice,
                               Integer minRating, String keyword) {
+        return countFiltered(categoryId, minPrice, maxPrice, minRating, keyword, Boolean.TRUE);
+    }
+
+    /** Dùng cho admin — active: true/false/null (= tất cả). */
+    public long countFiltered(Long categoryId, Long minPrice, Long maxPrice,
+                              Integer minRating, String keyword, Boolean active) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
-            String where = buildWhere(categoryId, minPrice, maxPrice, minRating, keyword);
+            String where = buildWhere(categoryId, minPrice, maxPrice, minRating, keyword, active);
             TypedQuery<Long> q = em.createQuery(
                     "SELECT COUNT(p) FROM Product p " + where, Long.class);
-            setFilterParams(q, categoryId, minPrice, maxPrice, minRating, keyword);
+            setFilterParams(q, categoryId, minPrice, maxPrice, minRating, keyword, active);
             return q.getSingleResult();
         } finally {
             em.close();
@@ -313,8 +329,9 @@ public class ProductDAO {
     }
 
     private String buildWhere(Long categoryId, Long minPrice, Long maxPrice,
-                              Integer minRating, String keyword) {
-        StringBuilder sb = new StringBuilder("WHERE p.active = true");
+                              Integer minRating, String keyword, Boolean active) {
+        StringBuilder sb = new StringBuilder("WHERE 1=1");
+        if (active     != null) sb.append(" AND p.active = :active");
         if (categoryId != null) sb.append(" AND p.category.id = :catId");
         if (minPrice   != null) sb.append(" AND p.price >= :minPrice");
         if (maxPrice   != null) sb.append(" AND p.price <= :maxPrice");
@@ -326,7 +343,8 @@ public class ProductDAO {
     }
 
     private void setFilterParams(Query query, Long categoryId, Long minPrice,
-                                 Long maxPrice, Integer minRating, String keyword) {
+                                 Long maxPrice, Integer minRating, String keyword, Boolean active) {
+        if (active     != null) query.setParameter("active", active);
         if (categoryId != null) query.setParameter("catId", categoryId);
         if (minPrice   != null) query.setParameter("minPrice", minPrice);
         if (maxPrice   != null) query.setParameter("maxPrice", maxPrice);

@@ -72,8 +72,8 @@
                         <div class="stat-card">
                             <div class="stat-number">
                                 <c:choose>
-                                    <c:when test="${totalOrderCount > 0}">
-                                        <fmt:formatNumber value="${totalRevenue / totalOrderCount}" pattern="#,###"/>₫
+                                    <c:when test="${nonCancelledCount > 0}">
+                                        <fmt:formatNumber value="${totalRevenue / nonCancelledCount}" pattern="#,###"/>₫
                                     </c:when>
                                     <c:otherwise>—</c:otherwise>
                                 </c:choose>
@@ -180,19 +180,25 @@
                 <div class="row g-3 mb-3">
                     <div class="col-md-4">
                         <div class="stat-card">
-                            <div class="stat-number">3.127</div>
+                            <div class="stat-number">
+                                <fmt:formatNumber value="${totalCustomers}" pattern="#,###"/>
+                            </div>
                             <div class="stat-label"><i class="bi bi-people me-1"></i>Tổng khách hàng</div>
                         </div>
                     </div>
                     <div class="col-md-4">
                         <div class="stat-card">
-                            <div class="stat-number" style="color:#2E7D32;">+148</div>
+                            <div class="stat-number" style="color:#2E7D32;">
+                                +<fmt:formatNumber value="${newCustomersMonth}" pattern="#,###"/>
+                            </div>
                             <div class="stat-label"><i class="bi bi-person-plus me-1"></i>Mới tháng này</div>
                         </div>
                     </div>
                     <div class="col-md-4">
                         <div class="stat-card">
-                            <div class="stat-number">1.142</div>
+                            <div class="stat-number">
+                                <fmt:formatNumber value="${customersWithOrders}" pattern="#,###"/>
+                            </div>
                             <div class="stat-label"><i class="bi bi-bag me-1"></i>Khách có đơn hàng</div>
                         </div>
                     </div>

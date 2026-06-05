@@ -21,7 +21,10 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @WebServlet("/admin/products")
-@MultipartConfig(maxFileSize = 10485760)
+@MultipartConfig(
+    maxFileSize    = 10 * 1024 * 1024,   // 10 MB mỗi file
+    maxRequestSize = 50 * 1024 * 1024    // 50 MB toàn request (5 ảnh x 10MB)
+)
 public class AdminProductServlet extends HttpServlet {
 
     private ProductDAO  productDAO  = new ProductDAO();
@@ -40,10 +43,15 @@ public class AdminProductServlet extends HttpServlet {
         Long categoryId    = null;
         try { categoryId = Long.parseLong(catParam); } catch (Exception ignored) {}
 
+        // null = all, true = active only, false = inactive only
+        Boolean activeFilter = null;
+        if ("active".equals(statusParam))   activeFilter = Boolean.TRUE;
+        if ("inactive".equals(statusParam)) activeFilter = Boolean.FALSE;
+
         int pageSize = 10;
         List<Product> products    = productDAO.findFiltered(categoryId, null, null, null,
-                                                            null, keyword, page, pageSize);
-        long total                = productDAO.countFiltered(categoryId, null, null, null, keyword);
+                                                            null, keyword, page, pageSize, activeFilter);
+        long total                = productDAO.countFiltered(categoryId, null, null, null, keyword, activeFilter);
         int totalPages            = (int) Math.ceil((double) total / pageSize);
         List<Category> categories = categoryDAO.findAll();
 
