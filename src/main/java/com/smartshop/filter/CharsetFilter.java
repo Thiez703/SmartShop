@@ -1,5 +1,5 @@
 package com.smartshop.filter;
-
+// ĐÃ ĐỌC
 import javax.servlet.*;
 import java.io.IOException;
 
@@ -29,8 +29,4 @@ public class CharsetFilter implements Filter {
         chain.doFilter(request, response);
     }
 
-    @Override
-    public void destroy() {
-        // Không cần giải phóng tài nguyên
-    }
 }

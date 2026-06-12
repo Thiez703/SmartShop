@@ -1,5 +1,5 @@
 package com.smartshop.controller;
-
+// ĐÃ ĐỌC
 import com.smartshop.dao.UserDAO;
 import com.smartshop.entity.User;
 import com.smartshop.util.EmailUtil;
@@ -29,7 +29,6 @@ public class ForgotPasswordServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        req.setCharacterEncoding("UTF-8");
 
         String email = req.getParameter("email");
 

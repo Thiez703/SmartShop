@@ -88,6 +88,14 @@
             <version>0.4</version>
         </dependency>
 
+        <!-- ==================== LOGGING ==================== -->
+        <!-- SLF4J binding cho Hibernate — loại bỏ warning "Failed to load StaticLoggerBinder" -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-simple</artifactId>
+            <version>1.7.36</version>
+        </dependency>
+
         <!-- ==================== TESTING ==================== -->
         <dependency>
             <groupId>junit</groupId>

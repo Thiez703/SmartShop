@@ -1,5 +1,5 @@
 package com.smartshop.dao;
-
+// Đã đọc
 import com.smartshop.entity.Category;
 import com.smartshop.util.JPAUtil;
 
@@ -8,6 +8,7 @@ import java.util.List;
 
 public class CategoryDAO {
 
+        // đã hiểu
     public List<Category> findAll() {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -18,6 +19,7 @@ public class CategoryDAO {
         }
     }
 
+    // đã hiểu
     public Category findById(long id) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -27,6 +29,7 @@ public class CategoryDAO {
         }
     }
 
+    // đã hiểu
     public void save(Category category) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -41,6 +44,7 @@ public class CategoryDAO {
         }
     }
 
+    // đã hiểu
     public void update(Category category) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -55,6 +59,7 @@ public class CategoryDAO {
         }
     }
 
+    // đã hiểu
     public void deleteById(long id) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -70,6 +75,7 @@ public class CategoryDAO {
         }
     }
 
+ // Kiểm tra danh mục có sản phẩm không
     public boolean hasProducts(long categoryId) {
         EntityManager em = JPAUtil.getEntityManager();
         try {

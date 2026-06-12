@@ -1,5 +1,5 @@
 package com.smartshop.entity;
-
+// ĐÃ ĐỌC
 import lombok.*;
 
 import javax.persistence.*;
@@ -11,6 +11,10 @@ import java.util.List;
  * UNIQUE(order_id, product_id): mỗi đơn hàng chỉ được đánh giá 1 lần / sản phẩm.
  */
 @Entity
+/**
+ * Trong bảng reviews, kết hợp order_id và product_id phải là duy nhất
+ * không có 2 dòng nào được có cùng order_id và product_id giống nhau
+ */
 @Table(
     name = "reviews",
     uniqueConstraints = @UniqueConstraint(
@@ -30,7 +34,9 @@ public class Review {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /** Đơn hàng tương ứng (phải DELIVERED) */
+    /**
+     * Mỗi Review thuộc về 1 đơn hàng, lưu bằng cột order_id trong DB, không được để trống
+     */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "order_id", nullable = false)
     private Order order;

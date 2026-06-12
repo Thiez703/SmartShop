@@ -1,5 +1,5 @@
 package com.smartshop.entity;
-
+// ĐÃ ĐỌC
 import lombok.*;
 
 import javax.persistence.*;
@@ -64,14 +64,6 @@ public class User {
         if (createdAt == null) {
             createdAt = LocalDateTime.now();
         }
-        // Ensure defaults for boolean fields if needed.
-    }
-
-    public String getFormattedCreatedAt() {
-        if (createdAt != null) {
-            return createdAt.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"));
-        }
-        return "";
     }
 }
 

@@ -47,12 +47,6 @@
                 </div>
                 </c:if>
 
-                <ul class="nav nav-tabs" id="profileTabs">
-                    <li class="nav-item"><a class="nav-link ${'info'     eq tab ? 'active' : ''}" href="?tab=info">Thông tin</a></li>
-                    <li class="nav-item"><a class="nav-link ${'password' eq tab ? 'active' : ''}" href="?tab=password">Đổi mật khẩu</a></li>
-                    <li class="nav-item"><a class="nav-link ${'address'  eq tab ? 'active' : ''}" href="?tab=address">Địa chỉ</a></li>
-                </ul>
-
                 <div class="tab-content">
 
                     <!-- ── Tab Thông tin ── -->

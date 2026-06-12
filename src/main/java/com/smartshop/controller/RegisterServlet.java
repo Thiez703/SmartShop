@@ -1,5 +1,5 @@
 package com.smartshop.controller;
-
+// ĐÃ ĐỌC
 import com.smartshop.dao.UserDAO;
 import com.smartshop.entity.User;
 import com.smartshop.util.EmailUtil;

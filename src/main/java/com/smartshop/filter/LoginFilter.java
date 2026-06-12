@@ -1,5 +1,5 @@
 package com.smartshop.filter;
-
+// ĐÃ ĐỌC
 import com.smartshop.entity.User;
 
 import javax.servlet.*;
@@ -21,9 +21,6 @@ import java.net.URLEncoder;
         "/logout"
 })
 public class LoginFilter implements Filter {
-
-    @Override
-    public void init(FilterConfig filterConfig) throws ServletException {}
 
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
@@ -50,6 +47,4 @@ public class LoginFilter implements Filter {
         chain.doFilter(request, response);
     }
 
-    @Override
-    public void destroy() {}
 }

@@ -1,5 +1,5 @@
 package com.smartshop.entity;
-
+// ĐÃ ĐỌC
 /**
  * Trạng thái đơn hàng — ánh xạ với cột ENUM trong bảng orders.
  * PENDING    : Chờ xác nhận

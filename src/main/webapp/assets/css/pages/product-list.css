@@ -83,32 +83,17 @@
     height: 15px;
 }
 
-.price-inputs {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    margin-bottom: 10px;
-}
-
-.price-inputs input {
-    flex: 1;
-    min-width: 0;
-    width: 0;
-    box-sizing: border-box;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 7px 10px;
-    font-size: 13px;
-    outline: none;
-}
-
-.price-inputs input:focus {
-    border-color: var(--primary);
-}
-
-.price-sep {
-    color: var(--text-muted);
+.price-range-label {
     font-size: 12px;
+    font-weight: 600;
+    color: var(--primary);
+    margin-bottom: 8px;
+}
+
+.price-slider {
+    accent-color: var(--primary);
+    width: 100%;
+    cursor: pointer;
 }
 
 .star-filter {

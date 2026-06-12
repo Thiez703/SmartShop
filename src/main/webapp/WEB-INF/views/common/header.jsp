@@ -74,6 +74,12 @@
             <!-- Right actions -->
             <div class="nav-actions ms-auto">
 
+                <!-- Trang chủ -->
+                <a href="${pageContext.request.contextPath}/home"
+                   class="nav-icon-btn" title="Trang chủ">
+                    <i class="bi bi-house-door"></i>
+                </a>
+
                 <!-- Danh mục (mobile menu) -->
                 <div class="d-none d-lg-block">
                     <div class="dropdown">
@@ -187,7 +193,7 @@
                 <c:if test="${not empty sessionUser}">
                 <div style="position:relative;">
                     <button class="nav-icon-btn" id="notifBtn"
-                            style="background:none;border:none;cursor:pointer;position:relative;">
+                            style="cursor:pointer;position:relative;">
                         <i class="bi bi-bell"></i>
                         <span class="nav-badge ${unreadNotifCount > 0 ? '' : 'd-none'}"
                               id="notifBadge">${not empty unreadNotifCount ? unreadNotifCount : 0}</span>

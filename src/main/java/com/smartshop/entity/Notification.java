@@ -44,6 +44,9 @@ public class Notification {
     @Column(name = "is_read", nullable = false, columnDefinition = "TINYINT")
     private boolean isRead;
 
+    /**
+     * updatable = false để đảm bảo giá trị createdAt không bị thay đổi sau khi bản ghi đã được tạo.
+     */
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 

@@ -13,6 +13,12 @@ public class CategoryServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        req.getRequestDispatcher("/WEB-INF/views/customer/product-list.jsp").forward(req, resp);
+        String id = req.getParameter("id");
+        String base = req.getContextPath() + "/products";
+        if (id != null && !id.isEmpty()) {
+            resp.sendRedirect(base + "?categoryId=" + id);
+        } else {
+            resp.sendRedirect(base);
+        }
     }
 }

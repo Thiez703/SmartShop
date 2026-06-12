@@ -3,6 +3,7 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <c:set var="pageTitle" value="Đăng nhập — SmartShop" scope="request"/>
 <c:set var="extraCss" value="/assets/css/auth/login.css" scope="request"/>
+
 <jsp:include page="/WEB-INF/views/common/header.jsp"/>
 
 <div class="auth-page">

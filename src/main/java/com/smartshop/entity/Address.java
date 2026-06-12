@@ -1,5 +1,5 @@
 package com.smartshop.entity;
-
+// ĐÃ ĐỌC
 import lombok.*;
 
 import javax.persistence.*;

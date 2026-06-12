@@ -1,5 +1,5 @@
 package com.smartshop.entity;
-
+// ĐÃ ĐỌC
 import lombok.*;
 
 import javax.persistence.*;
@@ -63,7 +63,9 @@ public class Product {
     @OneToMany(mappedBy = "product", fetch = FetchType.LAZY)
     private List<Review> reviews;
 
-    /** Trả về URL ảnh chính (isMain=true), fallback về ảnh đầu tiên, fallback về default. */
+    /**
+     * Trả về URL ảnh chính (isMain=true), fallback về ảnh đầu tiên, fallback về default.
+     */
     public String getMainImageUrl() {
         if (images == null || images.isEmpty())
             return "/assets/images/no-image.png";
@@ -71,7 +73,8 @@ public class Product {
                 .filter(ProductImage::isMain)
                 .findFirst()
                 .map(ProductImage::getImageUrl)
-                .orElse(images.get(0).getImageUrl());
+                .orElse(images.get(0).getImageUrl()); // Nếu không tìm được ảnh isMain = true
+                                                        // lấy ảnh đầu tiên trong danh sách
     }
 
     @PrePersist

@@ -1,12 +1,11 @@
 package com.smartshop.entity;
-
+// ĐÃ ĐỌC
 import lombok.*;
 
 import javax.persistence.*;
 
 /**
  * Entity ánh xạ bảng `cart_items` — chi tiết sản phẩm trong giỏ hàng.
- * Bảng carts đã bị loại bỏ; cart_items dùng trực tiếp user_id.
  */
 @Entity
 @Table(

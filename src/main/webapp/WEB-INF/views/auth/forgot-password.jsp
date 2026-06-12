@@ -2,6 +2,7 @@
 <%@ taglib prefix="c"   uri="http://java.sun.com/jsp/jstl/core" %>
 <c:set var="pageTitle" value="Quên mật khẩu — SmartShop" scope="request"/>
 <c:set var="extraCss" value="/assets/css/auth/forgot-password.css" scope="request"/>
+
 <jsp:include page="/WEB-INF/views/common/header.jsp"/>
 
 <div class="auth-page">

@@ -1,6 +1,7 @@
 package com.smartshop.filter;
-
+//ĐÃ ĐỌC
 import com.smartshop.dao.CartDAO;
+import com.smartshop.dao.CategoryDAO;
 import com.smartshop.dao.NotificationDAO;
 import com.smartshop.entity.User;
 
@@ -17,11 +18,9 @@ import java.io.IOException;
 @WebFilter(filterName = "BadgeFilter", urlPatterns = "/*")
 public class BadgeFilter implements Filter {
 
-    private final CartDAO         cartDAO  = new CartDAO();
-    private final NotificationDAO notifDAO = new NotificationDAO();
-
-    @Override
-    public void init(FilterConfig filterConfig) throws ServletException {}
+    private final CartDAO         cartDAO     = new CartDAO();
+    private final NotificationDAO notifDAO    = new NotificationDAO();
+    private final CategoryDAO     categoryDAO = new CategoryDAO();
 
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
@@ -29,12 +28,21 @@ public class BadgeFilter implements Filter {
 
         HttpServletRequest req = (HttpServletRequest) request;
 
-        // Bỏ qua static resources — không cần badge cho CSS/JS/ảnh
+        // /assets/* → file CSS, JS → bỏ qua
+        // /uploads/* → file ảnh   → bỏ qua
         String uri = req.getRequestURI();
         String ctx = req.getContextPath();
         if (uri.startsWith(ctx + "/assets/") || uri.startsWith(ctx + "/uploads/")) {
             chain.doFilter(request, response);
             return;
+        }
+
+
+        // Set categories cho header dropdown trên mọi trang
+        try {
+            request.setAttribute("categories", categoryDAO.findAll());
+        } catch (Exception e) {
+            // bỏ qua, header sẽ dùng fallback
         }
 
         HttpSession session = req.getSession(false);
@@ -59,6 +67,4 @@ public class BadgeFilter implements Filter {
         chain.doFilter(request, response);
     }
 
-    @Override
-    public void destroy() {}
 }

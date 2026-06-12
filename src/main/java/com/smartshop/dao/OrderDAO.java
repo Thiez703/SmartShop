@@ -10,53 +10,70 @@ import java.util.stream.Collectors;
 
 public class OrderDAO {
 
+    // đã hiểu nhưng cần đọc lại
+    //Lấy danh sách đơn hàng của user, có thể lọc theo trạng thái, có phân trang
     public List<Order> findByUserId(Long userId, OrderStatus status, int page, int pageSize) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
+
+            // ── BƯỚC 1: Xây câu WHERE động ─────────────────────
             String where = buildWhere(status);
 
+            // ── BƯỚC 2: Lấy danh sách id theo phân trang ───────
             TypedQuery<Long> idQuery = em.createQuery(
-                    "SELECT o.id FROM Order o " + where + " ORDER BY o.createdAt DESC", Long.class);
+                    "SELECT o.id FROM Order o " + where + " ORDER BY o.createdAt DESC",
+                    Long.class);
             idQuery.setParameter("uid", userId);
             if (status != null) idQuery.setParameter("status", status);
+
             idQuery.setFirstResult((page - 1) * pageSize);
             idQuery.setMaxResults(pageSize);
             List<Long> ids = idQuery.getResultList();
 
+            // ── BƯỚC 3: Không có kết quả → trả về rỗng ─────────
             if (ids.isEmpty()) return Collections.emptyList();
 
+            // ── BƯỚC 4: Lấy Order đầy đủ theo id ───────────────
             List<Order> orders = em.createQuery(
-                    "SELECT DISTINCT o FROM Order o " +
-                    "LEFT JOIN FETCH o.address " +
-                    "LEFT JOIN FETCH o.orderDetails od " +
-                    "JOIN FETCH od.product " +
-                    "WHERE o.id IN :ids ORDER BY o.createdAt DESC",
-                    Order.class)
+                            "SELECT DISTINCT o FROM Order o " +
+                                    "LEFT JOIN FETCH o.address " +
+                                    "LEFT JOIN FETCH o.orderDetails od " +
+                                    "JOIN FETCH od.product " +
+                                    "WHERE o.id IN :ids " +
+                                    "ORDER BY o.createdAt DESC",
+                            Order.class)
                     .setParameter("ids", ids)
                     .getResultList();
 
+            // ── BƯỚC 5: Load ảnh cho từng sản phẩm ─────────────
             loadImagesForOrders(em, orders);
 
             return orders;
+
         } finally {
             em.close();
         }
     }
 
+    //Đã hiểu
+    //Đếm tổng số đơn hàng của user, có thể lọc theo trạng thái
     public long countByUserId(Long userId, OrderStatus status) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
             String where = buildWhere(status);
-            TypedQuery<Long> q = em.createQuery(
-                    "SELECT COUNT(o) FROM Order o " + where, Long.class);
+            TypedQuery<Long> q = em.createQuery("SELECT COUNT(o) FROM Order o " + where, Long.class);
+
             q.setParameter("uid", userId);
             if (status != null) q.setParameter("status", status);
+
             return q.getSingleResult();
         } finally {
             em.close();
         }
     }
 
+    // đã hiểu nhung cần đọc lại
+    //Tìm 1 đơn hàng cụ thể
     public Optional<Order> findByIdForUser(Long orderId, Long userId) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -65,8 +82,7 @@ public class OrderDAO {
                     "LEFT JOIN FETCH o.address " +
                     "LEFT JOIN FETCH o.orderDetails od " +
                     "JOIN FETCH od.product " +
-                    "WHERE o.id = :oid AND o.user.id = :uid",
-                    Order.class)
+                    "WHERE o.id = :oid AND o.user.id = :uid", Order.class)
                     .setParameter("oid", orderId)
                     .setParameter("uid", userId)
                     .getResultList();
@@ -80,17 +96,21 @@ public class OrderDAO {
         }
     }
 
+    // đã hiểu
     private String buildWhere(OrderStatus status) {
         String where = "WHERE o.user.id = :uid";
         if (status != null) where += " AND o.status = :status";
         return where;
     }
 
+        // đã hiểu nhưng cần xem lại
     private void loadImagesForOrders(EntityManager em, List<Order> orders) {
+
+        // ── BƯỚC 1: Lấy tất cả product_id từ các đơn hàng ──────
         Set<Long> productIds = orders.stream()
-                .flatMap(o -> o.getOrderDetails().stream())
-                .map(od -> od.getProduct().getId())
-                .collect(Collectors.toSet());
+                .flatMap(o -> o.getOrderDetails().stream()) // Với mỗi o thì lấy od của nó
+                .map(od -> od.getProduct().getId())          // lấy product_id
+                .collect(Collectors.toSet());                // gom vào Set (không trùng)
 
         if (productIds.isEmpty()) return;
 
@@ -100,40 +120,61 @@ public class OrderDAO {
                 .setParameter("pids", productIds)
                 .getResultList();
 
+        //  Nhóm ảnh theo productId
         Map<Long, List<ProductImage>> imagesByProductId = images.stream()
                 .collect(Collectors.groupingBy(pi -> pi.getProduct().getId()));
 
+        //Gắn ảnh vào đúng SP
         orders.stream()
                 .flatMap(o -> o.getOrderDetails().stream())
                 .forEach(od -> od.getProduct().setImages(
                         imagesByProductId.getOrDefault(od.getProduct().getId(), Collections.emptyList())
+                        // getOrDefault tìm trong imagesByProductId xem có id nào trùng với od.getProduct().getId() không
+                        // , nếu có thì trả về list ảnh đó, nếu không có thì trả về list rỗng
                 ));
     }
 
+    //
     public Order save(Order order) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
             em.getTransaction().begin();
+
+            // ── BƯỚC 1: Gắn proxy User và Address ──────────────
             order.setUser(em.getReference(User.class, order.getUser().getId()));
             if (order.getAddress() != null) {
                 order.setAddress(em.getReference(Address.class, order.getAddress().getId()));
             }
+
+            // ── BƯỚC 2: Xử lý từng SP trong đơn hàng ──────────
             for (OrderDetail d : order.getOrderDetails()) {
+
+                // Lấy SP từ DB để quản lý bởi EntityManager
                 Product managed = em.find(Product.class, d.getProduct().getId());
                 d.setProduct(managed);
+
+                // Lưu snapshot tên SP tại thời điểm đặt hàng
                 if (d.getProductName() == null || d.getProductName().isEmpty()) {
                     d.setProductName(managed.getName());
                 }
+
+                // Trừ tồn kho
                 int newStock = managed.getStockQuantity() - d.getQuantity();
                 if (newStock < 0) newStock = 0;
                 managed.setStockQuantity(newStock);
             }
+
+            // ── BƯỚC 3: Lưu đơn hàng ───────────────────────────
             em.persist(order);
+
+            // ── BƯỚC 4: Xóa giỏ hàng sau khi đặt ──────────────
             em.createQuery("DELETE FROM CartItem ci WHERE ci.user.id = :uid")
-              .setParameter("uid", order.getUser().getId())
-              .executeUpdate();
+                    .setParameter("uid", order.getUser().getId())
+                    .executeUpdate();
+
             em.getTransaction().commit();
             return order;
+
         } catch (Exception e) {
             if (em.getTransaction().isActive()) em.getTransaction().rollback();
             throw e;
@@ -237,6 +278,7 @@ public class OrderDAO {
         }
     }
 
+    // Đã hiểu
     public long countAll(OrderStatus status) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -249,7 +291,7 @@ public class OrderDAO {
             em.close();
         }
     }
-
+    // Đã hiểu
     public long countAll(OrderStatus status, String keyword) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -264,6 +306,7 @@ public class OrderDAO {
         }
     }
 
+    // Đã hiểu
     private String buildAdminWhere(OrderStatus status, String keyword) {
         List<String> conditions = new ArrayList<>();
         if (status != null) conditions.add("o.status = :status");
@@ -273,6 +316,7 @@ public class OrderDAO {
         return conditions.isEmpty() ? "" : "WHERE " + String.join(" AND ", conditions);
     }
 
+    // Đã hiểu
     public Optional<Order> findById(Long id) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -296,6 +340,7 @@ public class OrderDAO {
         }
     }
 
+    // Đã hiểu nhưng cần coi lại
     public void updateStatus(Long id, OrderStatus status) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -313,6 +358,7 @@ public class OrderDAO {
         }
     }
 
+    // đã hiểu nhưng cần coi lại
     public void updateStatus(Long id, OrderStatus status, String cancelReason) {
         EntityManager em = JPAUtil.getEntityManager();
         try {

@@ -1,3 +1,25 @@
+// Category filter — "Tất cả" loại trừ các danh mục cụ thể và ngược lại
+function initCatFilter(selector) {
+    var checkboxes = document.querySelectorAll(selector);
+    checkboxes.forEach(function(cb) {
+        cb.addEventListener('change', function() {
+            if (this.value === '') {
+                // Chọn "Tất cả" → bỏ chọn tất cả danh mục khác
+                checkboxes.forEach(function(c) {
+                    if (c.value !== '') c.checked = false;
+                });
+            } else {
+                // Chọn danh mục cụ thể → bỏ chọn "Tất cả"
+                checkboxes.forEach(function(c) {
+                    if (c.value === '') c.checked = false;
+                });
+            }
+        });
+    });
+}
+initCatFilter('.cat-filter');
+initCatFilter('.cat-filter-m');
+
 // Star filter toggle
 document.querySelectorAll('.star-option').forEach(function (opt) {
     opt.addEventListener('click', function () {
@@ -33,11 +55,10 @@ function applyFilters(catFilterClass, minPriceId, maxPriceId) {
     var minEl = document.getElementById(minPriceId);
     var maxEl = document.getElementById(maxPriceId);
     var minVal = minEl ? parseInt(minEl.value) : 0;
-    var maxVal = maxEl ? parseInt(maxEl.value) : 50000000;
-    // Range slider: 0 = "không giới hạn min", 50000000 = "không giới hạn max"
+    var maxVal = maxEl ? parseInt(maxEl.value) : 10000000;
     if (minVal > 0) url.searchParams.set('minPrice', minVal);
     else url.searchParams.delete('minPrice');
-    if (maxVal < 50000000) url.searchParams.set('maxPrice', maxVal);
+    if (maxVal < 10000000) url.searchParams.set('maxPrice', maxVal);
     else url.searchParams.delete('maxPrice');
 
     var starActive = document.querySelector('.star-option.active');

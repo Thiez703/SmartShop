@@ -30,14 +30,14 @@ public class OrderDetail {
     @JoinColumn(name = "product_id", nullable = false)
     private Product product;
 
-    /** Snapshot tên sản phẩm tại thời điểm đặt hàng */
+    /** Luu tên sản phẩm tại thời điểm đặt hàng , để tránh sau này sp bị đổi ten */
     @Column(name = "product_name", nullable = false, length = 255)
     private String productName;
 
     @Column(name = "quantity", nullable = false)
     private int quantity;
 
-    /** Giá tại thời điểm đặt hàng (INT UNSIGNED, VND) — snapshot */
+    /**  Luu giá sản phẩm tại thời điểm đặt hàng , để tránh sau này sp bị đổi ten */
     @Column(name = "price", nullable = false)
     private long price;
 }

@@ -1,5 +1,5 @@
 package com.smartshop.dao;
-
+// ĐÃ ĐỌC
 import com.smartshop.entity.User;
 import com.smartshop.util.JPAUtil;
 
@@ -12,7 +12,13 @@ import java.util.Optional;
 
 public class UserDAO {
 
+    /** Đã hiểu
+     * ofNullable(user) sẽ trả về một Optional chứa user nếu user không null, hoặc một Optional rỗng nếu user là null.
+     * Điều này giúp tránh NullPointerException khi truy cập vào user sau này.
+     */
     public Optional<User> findById(Long id) {
+
+        //Lấy một EntityManager từ pool để dùng cho thao tác DB
         EntityManager em = JPAUtil.getEntityManager();
         try {
             User user = em.find(User.class, id);
@@ -22,18 +28,19 @@ public class UserDAO {
         }
     }
 
+    //đã hiểu
     public Optional<User> findByEmail(String email) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
             String jpql = "SELECT u FROM User u WHERE u.email = :email";
-            TypedQuery<User> query = em.createQuery(jpql, User.class);
+            TypedQuery<User> query = em.createQuery(jpql, User.class); // Tạo 1 câu truy vấn từ chuỗi jpql và trả về user
             query.setParameter("email", email);
             return query.getResultList().stream().findFirst();
         } finally {
             em.close();
         }
     }
-
+    //đã hiểu
     public void save(User user) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -49,7 +56,7 @@ public class UserDAO {
             em.close();
         }
     }
-
+    //đã hiểu
     public void update(User user) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -65,11 +72,11 @@ public class UserDAO {
             em.close();
         }
     }
-
+    //Đã hểu
     public List<User> findAll(int page, int pageSize) {
         return findAll(null, null, null, page, pageSize);
     }
-
+    //đã hểu
     public List<User> findAll(String keyword, Boolean isAdmin, Boolean isActive, int page, int pageSize) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -84,11 +91,7 @@ public class UserDAO {
             em.close();
         }
     }
-
-    public long countAll() {
-        return countAll(null, null, null);
-    }
-
+    //đã hiểu
     public long countAll(String keyword, Boolean isAdmin, Boolean isActive) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -102,30 +105,42 @@ public class UserDAO {
         }
     }
 
+    //đã hiểu
     private String buildWhere(String keyword, Boolean isAdmin, Boolean isActive) {
-        List<String> conds = new ArrayList<>();
-        if (keyword != null && !keyword.isEmpty())
-            conds.add("LOWER(u.email) LIKE :kw");
-        if (isAdmin != null)
-            conds.add("u.isAdmin = :isAdmin");
-        if (isActive != null)
-            conds.add("u.active = :isActive");
-        return conds.isEmpty() ? "" : "WHERE " + String.join(" AND ", conds);
-    }
+        List<String> conditions = new ArrayList<>();
 
+        if (keyword != null && !keyword.isEmpty())
+            conditions.add("LOWER(u.email) LIKE :keyWord"); // tìm kiếm email ko phan biệt hoa thường
+
+        if (isAdmin != null)
+            conditions.add("u.isAdmin = :isAdmin");
+
+        if (isActive != null)
+            conditions.add("u.active = :isActive");
+
+        return conditions.isEmpty() ? "" : "WHERE " + String.join(" AND ", conditions);
+    }                                    //String.join() là hàm ghép các phần tử trong danh sách lại với
+                                        // nhau bằng một ký tự phân cách
+
+
+    //Hàm dùng để gán giá trị thật vào các tham số.
+    // đã hiểu
     private void bindParams(TypedQuery<?> query, String keyword, Boolean isAdmin, Boolean isActive) {
         if (keyword != null && !keyword.isEmpty())
-            query.setParameter("kw", "%" + keyword.toLowerCase() + "%");
+            query.setParameter("keyWord", "%" + keyword.toLowerCase() + "%");
+
         if (isAdmin != null)
             query.setParameter("isAdmin", isAdmin);
+
         if (isActive != null)
             query.setParameter("isActive", isActive);
     }
 
+    // đã hiểu
     public long countCustomers() {
         return countAll(null, false, null);
     }
-
+//đã hiểu
     public long countNewCustomersThisMonth() {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -141,6 +156,8 @@ public class UserDAO {
         }
     }
 
+    //Đếm số lượng user khác nhau đã có ít nhất 1 đơn hàng
+    //Đã hiểu
     public long countCustomersWithOrders() {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -152,7 +169,7 @@ public class UserDAO {
             em.close();
         }
     }
-
+// đã hiểu
     public List<User> findAdmins() {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -163,7 +180,7 @@ public class UserDAO {
             em.close();
         }
     }
-
+//đã hiểu
     public void updateInfo(Long id, String fullname, String email, boolean isAdmin) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -184,7 +201,7 @@ public class UserDAO {
             em.close();
         }
     }
-
+//đã hiểu
     public void updateStatus(Long id, boolean active) {
         EntityManager em = JPAUtil.getEntityManager();
         try {

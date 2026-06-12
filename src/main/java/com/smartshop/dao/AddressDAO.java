@@ -9,6 +9,7 @@ import java.util.List;
 
 public class AddressDAO {
 
+    // đã hiểu
     public List<Address> findByUserId(Long userId) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
@@ -22,15 +23,19 @@ public class AddressDAO {
         }
     }
 
+    // đã hiểu
     public void deleteById(Long addressId, Long userId) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
             em.getTransaction().begin();
+
             em.createQuery("DELETE FROM Address a WHERE a.id = :id AND a.user.id = :uid")
                     .setParameter("id", addressId)
                     .setParameter("uid", userId)
                     .executeUpdate();
+
             em.getTransaction().commit();
+
         } catch (Exception e) {
             if (em.getTransaction().isActive()) em.getTransaction().rollback();
             throw e;
@@ -39,16 +44,24 @@ public class AddressDAO {
         }
     }
 
+
+    // set địa chỉ mặc định cho user
+    //nếu mà user bấm vô nút đổi địa chỉ mặc định á thì hàm này sẽ set tất cả là false hết
+    // sau đó sẽ sửa lại địa chỉ mặt định
+    //đã hiểu
     public void setDefault(Long addressId, Long userId) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
             em.getTransaction().begin();
+
             em.createQuery("UPDATE Address a SET a.isDefault = false WHERE a.user.id = :uid")
                     .setParameter("uid", userId).executeUpdate();
+
             em.createQuery("UPDATE Address a SET a.isDefault = true WHERE a.id = :id AND a.user.id = :uid")
                     .setParameter("id", addressId)
                     .setParameter("uid", userId).executeUpdate();
             em.getTransaction().commit();
+
         } catch (Exception e) {
             if (em.getTransaction().isActive()) em.getTransaction().rollback();
             throw e;
@@ -57,12 +70,13 @@ public class AddressDAO {
         }
     }
 
+        // đã hieeur
     public Address save(Address address) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
             em.getTransaction().begin();
             address.setUser(em.getReference(User.class, address.getUser().getId()));
-            em.persist(address);
+            em.persist(address); // các trường khác đã nam ben trong roi
             em.getTransaction().commit();
             return address;
         } catch (Exception e) {

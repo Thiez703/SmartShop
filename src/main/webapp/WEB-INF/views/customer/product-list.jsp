@@ -50,16 +50,16 @@
                 <!-- Giá -->
                 <div class="filter-section">
                     <div class="filter-section-title">Khoảng giá</div>
-                    <div class="price-range-label" style="font-size:12px;color:var(--text);margin-bottom:8px;font-weight:500;">
+                    <div class="price-range-label">
                         <span id="priceLabel">Đang tải...</span>
                     </div>
-                    <input type="range" id="minPrice" class="w-100" style="accent-color:var(--primary);"
-                           min="0" max="50000000" step="100000"
+                    <input type="range" id="minPrice" class="w-100 price-slider"
+                           min="0" max="10000000" step="100000"
                            value="${not empty minPrice ? minPrice : 0}"
                            oninput="updatePriceLabel()">
-                    <input type="range" id="maxPrice" class="w-100" style="accent-color:var(--primary);"
-                           min="0" max="50000000" step="100000"
-                           value="${not empty maxPrice ? maxPrice : 50000000}"
+                    <input type="range" id="maxPrice" class="w-100 price-slider"
+                           min="0" max="10000000" step="100000"
+                           value="${not empty maxPrice ? maxPrice : 10000000}"
                            oninput="updatePriceLabel()">
                 </div>
 
@@ -250,16 +250,16 @@
             </div>
             <div class="filter-section">
                 <div class="filter-section-title">Khoảng giá</div>
-                <div class="price-range-label" style="font-size:12px;color:var(--text);margin-bottom:8px;font-weight:500;">
+                <div class="price-range-label">
                     <span id="priceLabelMobile">Đang tải...</span>
                 </div>
-                <input type="range" id="minPriceMobile" class="w-100" style="accent-color:var(--primary);"
-                       min="0" max="50000000" step="100000"
+                <input type="range" id="minPriceMobile" class="w-100 price-slider"
+                       min="0" max="10000000" step="100000"
                        value="${not empty minPrice ? minPrice : 0}"
                        oninput="updatePriceLabelMobile()">
-                <input type="range" id="maxPriceMobile" class="w-100" style="accent-color:var(--primary);"
-                       min="0" max="50000000" step="100000"
-                       value="${not empty maxPrice ? maxPrice : 50000000}"
+                <input type="range" id="maxPriceMobile" class="w-100 price-slider"
+                       min="0" max="10000000" step="100000"
+                       value="${not empty maxPrice ? maxPrice : 10000000}"
                        oninput="updatePriceLabelMobile()">
             </div>
             <div class="filter-section">
@@ -300,15 +300,18 @@ function updatePriceLabel() {
     var min = document.getElementById('minPrice');
     var max = document.getElementById('maxPrice');
     if (!min || !max) return;
-    document.getElementById('priceLabel').textContent = fmtPrice(min.value) + ' — ' + fmtPrice(max.value);
+    if (parseInt(min.value) > parseInt(max.value)) max.value = min.value;
+    document.getElementById('priceLabel').textContent =
+        fmtPrice(min.value) + ' — ' + fmtPrice(max.value);
 }
 function updatePriceLabelMobile() {
     var min = document.getElementById('minPriceMobile');
     var max = document.getElementById('maxPriceMobile');
     if (!min || !max) return;
-    document.getElementById('priceLabelMobile').textContent = fmtPrice(min.value) + ' — ' + fmtPrice(max.value);
+    if (parseInt(min.value) > parseInt(max.value)) max.value = min.value;
+    document.getElementById('priceLabelMobile').textContent =
+        fmtPrice(min.value) + ' — ' + fmtPrice(max.value);
 }
-// Khởi tạo labels khi trang load
 document.addEventListener('DOMContentLoaded', function() {
     updatePriceLabel();
     updatePriceLabelMobile();
