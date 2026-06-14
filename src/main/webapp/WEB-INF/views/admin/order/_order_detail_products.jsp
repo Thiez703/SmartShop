@@ -21,16 +21,9 @@
                     <td>
                         <div class="prod-cell">
                             <div class="prod-thumb">
-                                <c:choose>
-                                    <c:when test="${not empty detail.product.images}">
-                                        <img src="${ctx}${detail.product.images[0].imageUrl}"
-                                             alt="${detail.productName}"
-                                             onerror="this.src='${ctx}/assets/images/no-image.png'">
-                                    </c:when>
-                                    <c:otherwise>
-                                        <img src="${ctx}/assets/images/no-image.png" alt="${detail.productName}">
-                                    </c:otherwise>
-                                </c:choose>
+                                <img src="${ctx}${detail.product.mainImageUrl}"
+                                     alt="${detail.productName}"
+                                     onerror="this.src='${ctx}/assets/images/no-image.svg'">
                             </div>
                             <span style="font-size:13px;font-weight:500;">${detail.productName}</span>
                         </div>

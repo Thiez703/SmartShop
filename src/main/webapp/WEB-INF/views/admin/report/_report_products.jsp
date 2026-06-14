@@ -37,8 +37,9 @@
                         </td>
                         <td>
                             <div class="prod-thumb-sm">
-                                <img src="${pageContext.request.contextPath}${not empty p.images ? p.images[0].imageUrl : '/assets/images/no-image.svg'}"
-                                     alt="${p.name}">
+                                <img src="${pageContext.request.contextPath}${p.mainImageUrl}"
+                                     alt="${p.name}"
+                                     onerror="this.src='${pageContext.request.contextPath}/assets/images/no-image.svg'">
                             </div>
                         </td>
                         <td style="font-weight:500;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">

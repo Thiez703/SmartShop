@@ -10,18 +10,11 @@
                 <c:forEach var="product" items="${products}">
                     <div class="col-6 col-md-4">
                         <div class="product-card" onclick="location.href='${ctx}/product?id=${product.id}'">
-                            <div class="product-img-wrap">
-                                <c:choose>
-                                    <c:when test="${not empty product.images}">
-                                        <img src="${ctx}${product.images[0].imageUrl}"
-                                             alt="${product.name}" loading="lazy"
-                                             onerror="this.onerror=null;this.src='${noImg}'">
-                                    </c:when>
-                                    <c:otherwise>
-                                        <img src="${noImg}" alt="${product.name}" loading="lazy">
-                                    </c:otherwise>
-                                </c:choose>
-                                <span class="badge-new">Mới</span>
+                        <div class="product-img-wrap">
+                            <img src="${ctx}${product.mainImageUrl}"
+                                 alt="${product.name}" loading="lazy"
+                                 onerror="this.onerror=null;this.src='${noImg}'">
+                            <span class="badge-new">Mới</span>
                                 <button class="btn-wishlist" onclick="event.stopPropagation()" aria-label="Yêu thích">
                                     <i class="bi bi-heart"></i>
                                 </button>

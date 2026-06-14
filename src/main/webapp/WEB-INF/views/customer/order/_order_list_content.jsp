@@ -36,16 +36,9 @@
                 <c:forEach var="detail" items="${order.orderDetails}" varStatus="ds">
                     <c:if test="${ds.index < 3}">
                     <div class="order-product-img">
-                        <c:choose>
-                            <c:when test="${not empty detail.product.images}">
-                                <img src="${pageContext.request.contextPath}${detail.product.images[0].imageUrl}"
-                                     alt="${detail.product.name}"
-                                     onerror="this.onerror=null;this.src='${noImg}'">
-                            </c:when>
-                            <c:otherwise>
-                                <img src="${noImg}" alt="${detail.product.name}">
-                            </c:otherwise>
-                        </c:choose>
+                        <img src="${pageContext.request.contextPath}${detail.product.mainImageUrl}"
+                             alt="${detail.product.name}"
+                             onerror="this.onerror=null;this.src='${noImg}'">
                     </div>
                     </c:if>
                 </c:forEach>

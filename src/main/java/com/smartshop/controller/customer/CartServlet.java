@@ -47,7 +47,7 @@ public class CartServlet extends HttpServlet {
                 CartItem ci = items.get(i);
                 if (i > 0) json.append(",");
                 String img = ci.getProduct().getMainImageUrl();
-                if (img == null) img = "/assets/images/no-image.png";
+                if (img == null) img = "/assets/images/no-image.svg";
                 json.append("{\"id\":").append(ci.getId())
                     .append(",\"productName\":\"")
                     .append(ci.getProduct().getName().replace("\"", "\\\""))

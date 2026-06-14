@@ -46,17 +46,9 @@
                                  onclick="location.href='${pageContext.request.contextPath}/product?id=${product.id}'">
 
                                 <div class="product-img-wrap">
-                                    <c:choose>
-                                        <c:when test="${not empty product.images}">
-                                            <img src="${pageContext.request.contextPath}${product.images[0].imageUrl}"
-                                                 alt="${product.name}" loading="lazy"
-                                                 onerror="this.onerror=null;this.src='${pageContext.request.contextPath}/assets/images/no-image.svg'">
-                                        </c:when>
-                                        <c:otherwise>
-                                            <img src="${pageContext.request.contextPath}/assets/images/no-image.svg"
-                                                 alt="${product.name}" loading="lazy">
-                                        </c:otherwise>
-                                    </c:choose>
+                                    <img src="${pageContext.request.contextPath}${product.mainImageUrl}"
+                                         alt="${product.name}" loading="lazy"
+                                         onerror="this.onerror=null;this.src='${pageContext.request.contextPath}/assets/images/no-image.svg'">
                                     <span class="badge-new">Mới</span>
                                     <c:choose>
                                         <c:when test="${empty sessionScope.sessionUser}">

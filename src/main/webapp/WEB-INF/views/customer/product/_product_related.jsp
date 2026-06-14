@@ -11,15 +11,8 @@
         <div class="col-6 col-md-3">
             <div class="related-card" onclick="location.href='${ctx}/product?id=${related.id}'">
                 <div class="related-img">
-                    <c:choose>
-                        <c:when test="${not empty related.images}">
-                            <img src="${ctx}${related.images[0].imageUrl}" alt="${related.name}" loading="lazy"
-                                 onerror="this.onerror=null;this.src='${noImg}'">
-                        </c:when>
-                        <c:otherwise>
-                            <img src="${noImg}" alt="${related.name}" loading="lazy">
-                        </c:otherwise>
-                    </c:choose>
+                    <img src="${ctx}${related.mainImageUrl}" alt="${related.name}" loading="lazy"
+                         onerror="this.onerror=null;this.src='${noImg}'">
                 </div>
                 <div class="related-info">
                     <div class="related-name">${related.name}</div>

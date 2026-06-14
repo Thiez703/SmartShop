@@ -21,16 +21,9 @@
                     <td>
                         <div class="prod-cell">
                             <div class="prod-thumb">
-                                <c:choose>
-                                    <c:when test="${not empty detail.product.images}">
-                                        <img src="${pageContext.request.contextPath}${detail.product.images[0].imageUrl}"
-                                             alt="${detail.product.name}"
-                                             onerror="this.onerror=null;this.src='${noImg}'">
-                                    </c:when>
-                                    <c:otherwise>
-                                        <img src="${noImg}" alt="${detail.product.name}">
-                                    </c:otherwise>
-                                </c:choose>
+                                <img src="${pageContext.request.contextPath}${detail.product.mainImageUrl}"
+                                     alt="${detail.product.name}"
+                                     onerror="this.onerror=null;this.src='${noImg}'">
                             </div>
                             <div class="prod-name">${detail.productName}</div>
                             <c:if test="${order.status == 'DELIVERED'}">

@@ -9,8 +9,9 @@
         <c:forEach var="p" items="${topProducts}" varStatus="loop">
         <div class="top-prod-item">
             <div class="top-prod-img">
-                <img src="${pageContext.request.contextPath}${not empty p.images ? p.images[0].imageUrl : '/assets/images/no-image.svg'}" 
-                     alt="${p.name}">
+                <img src="${pageContext.request.contextPath}${p.mainImageUrl}" 
+                     alt="${p.name}"
+                     onerror="this.src='${pageContext.request.contextPath}/assets/images/no-image.svg'">
             </div>
             <div style="flex:1;min-width:0;">
                 <div class="top-prod-name"><c:out value="${p.name}"/></div>

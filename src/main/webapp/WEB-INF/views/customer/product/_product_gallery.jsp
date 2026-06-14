@@ -3,16 +3,8 @@
 <!-- Gallery (col 5) -->
 <div class="col-lg-5">
     <div class="gallery-main" id="galleryMain">
-        <%-- Ảnh chính --%>
-        <c:choose>
-            <c:when test="${not empty product.images}">
-                <img id="mainImg" src="${ctx}${product.images[0].imageUrl}" alt="${product.name}"
-                     onerror="this.onerror=null;this.src='${noImg}'">
-            </c:when>
-            <c:otherwise>
-                <img id="mainImg" src="${noImg}" alt="${product.name}">
-            </c:otherwise>
-        </c:choose>
+        <img id="mainImg" src="${ctx}${product.mainImageUrl}" alt="${product.name}"
+             onerror="this.onerror=null;this.src='${noImg}'">
         <button class="gallery-nav prev" onclick="changeImg(-1)" aria-label="Ảnh trước"><i class="bi bi-chevron-left"></i></button>
         <button class="gallery-nav next" onclick="changeImg(1)"  aria-label="Ảnh tiếp"><i class="bi bi-chevron-right"></i></button>
     </div>

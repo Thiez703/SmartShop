@@ -4,15 +4,8 @@
 <!-- Thông tin sản phẩm được đánh giá -->
 <div class="review-product">
     <div class="review-product-img">
-        <c:choose>
-            <c:when test="${not empty product.images}">
-                <img src="${pageContext.request.contextPath}${product.images[0].imageUrl}" alt="${product.name}"
-                     onerror="this.onerror=null;this.src='${noImg}'">
-            </c:when>
-            <c:otherwise>
-                <img src="${noImg}" alt="${not empty product ? product.name : 'Sản phẩm'}">
-            </c:otherwise>
-        </c:choose>
+        <img src="${pageContext.request.contextPath}${product.mainImageUrl}" alt="${product.name}"
+             onerror="this.onerror=null;this.src='${noImg}'">
     </div>
     <div>
         <div class="review-product-name">${product.name}</div>

@@ -68,7 +68,7 @@ public class Product {
      */
     public String getMainImageUrl() {
         if (images == null || images.isEmpty())
-            return "/assets/images/no-image.png";
+            return "/assets/images/no-image.svg";
         return images.stream()
                 .filter(ProductImage::isMain)
                 .findFirst()

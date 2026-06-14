@@ -24,16 +24,9 @@
                     </td>
                     <td>
                         <div class="prod-img-sm">
-                            <c:choose>
-                                <c:when test="${not empty p.images}">
-                                    <img src="${pageContext.request.contextPath}${p.images[0].imageUrl}"
-                                         alt="${p.name}">
-                                </c:when>
-                                <c:otherwise>
-                                    <img src="https://placehold.co/40x40/F5F7FA/999?text=SP"
-                                         alt="no-img">
-                                </c:otherwise>
-                            </c:choose>
+                            <img src="${pageContext.request.contextPath}${p.mainImageUrl}"
+                                 alt="${p.name}"
+                                 onerror="this.src='${pageContext.request.contextPath}/assets/images/no-image.svg'">
                         </div>
                     </td>
                     <td>
