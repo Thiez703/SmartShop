@@ -39,7 +39,11 @@ function changeQty(delta) {
         var qty = parseInt((document.getElementById('qtyInput') || {}).value || '1');
 
         CartAPI.addItem(productId, qty).then(function (r) {
-            if (r && r.redirected) return;
+            if (!r || r.redirected) return;
+            if (!r.ok) {
+                showToast(r.error || 'Không thể thêm vào giỏ hàng', '❌');
+                return;
+            }
             var btn = cartForm.querySelector('.btn-add-to-cart');
             if (btn) {
                 var orig = btn.innerHTML;

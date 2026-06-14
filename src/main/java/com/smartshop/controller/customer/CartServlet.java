@@ -110,8 +110,18 @@ public class CartServlet extends HttpServlet {
         if (productId != null && quantity > 0) {
             Product product = productDAO.findById(productId);
             if (product != null && product.getStockQuantity() < quantity) {
-                req.getSession().setAttribute("flashError",
-                    "Sản phẩm \"" + product.getName() + "\" chỉ còn " + product.getStockQuantity() + " sản phẩm trong kho!");
+                String msg = "Sản phẩm \"" + product.getName()
+                    + "\" chỉ còn " + product.getStockQuantity() + " sản phẩm trong kho!";
+                if ("XMLHttpRequest".equals(req.getHeader("X-Requested-With"))) {
+                    resp.setStatus(HttpServletResponse.SC_CONFLICT);
+                    resp.setContentType("application/json;charset=UTF-8");
+                    resp.getWriter().write("{\"error\":\"" + escapeJson(msg) + "\"}");
+                } else {
+                    req.getSession().setAttribute("flashError", msg);
+                    String referer = req.getHeader("Referer");
+                    resp.sendRedirect(referer != null ? referer : req.getContextPath() + "/cart");
+                }
+                return;
             } else if (product != null) {
                 cartDAO.addItem(user.getId(), productId, quantity);
             }
@@ -125,6 +135,10 @@ public class CartServlet extends HttpServlet {
         }
         String referer = req.getHeader("Referer");
         resp.sendRedirect(referer != null ? referer : req.getContextPath() + "/cart");
+    }
+
+    private String escapeJson(String s) {
+        return s == null ? "" : s.replace("\\", "\\\\").replace("\"", "\\\"");
     }
 
     // Cập nhật số lượng → trả về 200 OK (AJAX)

@@ -11,7 +11,10 @@ var CartAPI = (function () {
     function post(params) {
         return fetch(ctx + '/cart', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
             body: new URLSearchParams(params).toString()
         });
     }
@@ -39,10 +42,17 @@ var CartAPI = (function () {
             .then(function (r) {
                 if (r.redirected) {
                     window.location.href = r.url;
-                    return r;
+                    return { ok: false, redirected: true };
                 }
-                if (r.ok) refreshBadge();
-                return r;
+                if (r.ok) {
+                    refreshBadge();
+                    return { ok: true };
+                }
+                return r.json().then(function (data) {
+                    return { ok: false, error: data.error || 'Không thể thêm vào giỏ hàng' };
+                }).catch(function () {
+                    return { ok: false, error: 'Không thể thêm vào giỏ hàng' };
+                });
             });
     }
 

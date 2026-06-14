@@ -115,11 +115,11 @@ document.addEventListener('click', function (e) {
 /* ──────────────────────────────────────────────
    6. THÊM VÀO GIỎ HÀNG + TOAST
    ────────────────────────────────────────────── */
-function showToast(msg) {
+function showToast(msg, icon) {
     const container = document.getElementById('toast-container');
     const toast = document.createElement('div');
     toast.className = 'toast-item';
-    toast.innerHTML = '✅ ' + msg;
+    toast.innerHTML = (icon || '✅') + ' ' + msg;
     container.appendChild(toast);
     requestAnimationFrame(() => {
         requestAnimationFrame(() => toast.classList.add('show'));
@@ -138,7 +138,11 @@ function addToCart(e, btn) {
     const productName = btn.dataset.name || 'Sản phẩm';
     if (!productId) return;
     CartAPI.addItem(productId, 1).then(function (r) {
-        if (r && r.redirected) return;
+        if (!r || r.redirected) return;
+        if (!r.ok) {
+            showToast(r.error || 'Không thể thêm vào giỏ hàng', '❌');
+            return;
+        }
         showToast(productName + ' đã được thêm vào giỏ!');
     });
 }
