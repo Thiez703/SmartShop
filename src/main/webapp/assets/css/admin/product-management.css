@@ -442,6 +442,13 @@ body {
     display: none;
 }
 
+.img-del-label {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    cursor: pointer;
+}
+
 /* Toggle switch */
 .form-switch-custom {
     display: flex;

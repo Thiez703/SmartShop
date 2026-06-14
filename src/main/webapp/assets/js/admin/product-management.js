@@ -34,7 +34,7 @@
                     div.className = 'img-preview-item';
                     div.innerHTML =
                         '<img src="' + url + '" alt="">' +
-                        '<label style="position:absolute;top:-6px;right:-6px;cursor:pointer;" title="Đánh dấu xóa">' +
+                        '<label class="img-del-label" title="Đánh dấu xóa">' +
                         '  <input type="checkbox" name="deleteImages[]" value="' + id + '" class="d-none" onchange="toggleDelImg(this)">' +
                         '  <span class="img-remove"><i class="bi bi-x"></i></span>' +
                         '</label>';

@@ -93,9 +93,7 @@
         btn.addEventListener('click', function () {
             tabBtns.forEach(b => b.classList.remove('active'));
             this.classList.add('active');
-            // Gửi request lọc (Sprint 2+) — hiện tại chỉ đổi active tab
             const filter = this.dataset.filter;
-            console.log('[SmartShop] Tab filter:', filter);
         });
     });
 })();

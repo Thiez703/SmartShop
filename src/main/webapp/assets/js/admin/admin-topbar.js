@@ -40,37 +40,35 @@
     setInterval(updateBadgeCount, 60000); // Cập nhật mỗi phút
 
     function loadNotifications() {
-        list.innerHTML = '<div style="text-align:center; padding:30px; color:#999; font-size:13px;">Đang tải...</div>';
+        list.innerHTML = '<div class="notif-item-status">Đang tải...</div>';
         fetch(ctx + '/notifications?action=list')
             .then(function(r) { return r.json(); })
             .then(function(data) {
                 renderList(data.notifications);
             })
             .catch(function() {
-                list.innerHTML = '<div style="text-align:center; padding:30px; color:#999; font-size:13px;">Lỗi tải thông báo.</div>';
+                list.innerHTML = '<div class="notif-item-status">Lỗi tải thông báo.</div>';
             });
     }
 
     function renderList(items) {
         if (!items || items.length === 0) {
-            list.innerHTML = '<div style="text-align:center; padding:40px 20px; color:#999;">' +
-                '<i class="bi bi-bell-slash d-block mb-2" style="font-size:24px;"></i>' +
-                '<span style="font-size:13px;">Chưa có thông báo nào</span></div>';
+            list.innerHTML = '<div class="notif-item-empty">' +
+                '<i class="bi bi-bell-slash"></i>' +
+                '<span>Chưa có thông báo nào</span></div>';
             return;
         }
         var html = '';
         items.forEach(function(n) {
-            var icon = getIcon(n.type);
-            var bg = n.isRead ? '#fff' : '#f8f9ff';
-            var dot = n.isRead ? '' : '<span style="width:8px; height:8px; border-radius:50%; background:#F37021; margin-top:6px; flex-shrink:0;"></span>';
-            
-            html += '<div class="notif-item" data-id="' + n.id + '" data-link="' + n.link + '" ' +
-                'style="display:flex; gap:12px; padding:12px 16px; cursor:pointer; border-bottom:1px solid #f8f8f8; background:' + bg + ';">' +
-                '<div style="width:36px; height:36px; border-radius:50%; background:#eef2ff; display:flex; align-items:center; justify-content:center; flex-shrink:0;">' + icon + '</div>' +
-                '<div style="flex:1; min-width:0;">' +
-                '<div style="font-size:13px; font-weight:' + (n.isRead ? '500' : '700') + '; color:#333; margin-bottom:2px;">' + n.title + '</div>' +
-                '<div style="font-size:12px; color:#666; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + n.message + '</div>' +
-                '<div style="font-size:11px; color:#999; margin-top:4px;">' + formatTime(n.createdAt) + '</div>' +
+            var icon      = getIcon(n.type);
+            var unreadCls = n.isRead ? '' : ' unread';
+            var dot       = n.isRead ? '' : '<span class="notif-item-dot"></span>';
+            html += '<div class="notif-item' + unreadCls + '" data-id="' + n.id + '" data-link="' + n.link + '">' +
+                '<div class="notif-item-icon">' + icon + '</div>' +
+                '<div class="notif-item-body">' +
+                '<div class="notif-item-title">' + escHtml(n.title) + '</div>' +
+                '<div class="notif-item-msg">' + escHtml(n.message) + '</div>' +
+                '<div class="notif-item-time">' + formatTime(n.createdAt) + '</div>' +
                 '</div>' + dot + '</div>';
         });
         list.innerHTML = html;
@@ -102,6 +100,11 @@
                 badge.classList.add('d-none');
             });
         });
+    }
+
+    function escHtml(s) {
+        if (!s) return '';
+        return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     }
 
     function getIcon(type) {

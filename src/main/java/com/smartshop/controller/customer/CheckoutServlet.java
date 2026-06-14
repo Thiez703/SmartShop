@@ -108,7 +108,7 @@ public class CheckoutServlet extends HttpServlet {
         }
 
         // Bước 4: Lưu đơn hàng (trừ stock + xóa cart trong cùng transaction)
-        Order saved;
+        Order saved; // khai báo biến dùng để tham chiếu đôí tượng Oder đã lưu, mục đích để thong báo
         try {
             saved = orderDAO.save(order, selectedCartItemIds);
         } catch (IllegalStateException e) {

@@ -87,43 +87,147 @@
     font-size: 12px;
     font-weight: 600;
     color: var(--primary);
+    margin-bottom: 12px;
+}
+
+/* ── Dual-handle range slider ── */
+.dual-range-wrap {
+    position: relative;
+    height: 40px;
+    margin: 4px 0 12px;
+}
+
+.dual-range-track {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 6px;
+    border-radius: 3px;
+    background: #e2e8f0;
+}
+
+.dual-range-fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-radius: 3px;
+    background: var(--primary);
+}
+
+.dual-range-wrap input[type="range"] {
+    position: absolute;
+    width: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    margin: 0;
+    padding: 0;
+    height: 6px;
+    background: transparent;
+    appearance: none;
+    -webkit-appearance: none;
+    pointer-events: none;
+    outline: none;
+    border: none;
+}
+
+/* Webkit thumb */
+.dual-range-wrap input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    pointer-events: auto;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    border: 3px solid var(--primary);
+    box-shadow: 0 2px 6px rgba(243, 112, 33, 0.3);
+    cursor: pointer;
+    transition: box-shadow .15s;
+}
+.dual-range-wrap input[type="range"]::-webkit-slider-thumb:hover {
+    box-shadow: 0 2px 10px rgba(243, 112, 33, 0.5);
+}
+
+/* Webkit track — transparent, drawn by .dual-range-track */
+.dual-range-wrap input[type="range"]::-webkit-slider-runnable-track {
+    background: transparent;
+    height: 6px;
+}
+
+/* Firefox thumb */
+.dual-range-wrap input[type="range"]::-moz-range-thumb {
+    pointer-events: auto;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    border: 3px solid var(--primary);
+    box-shadow: 0 2px 6px rgba(243, 112, 33, 0.3);
+    cursor: pointer;
+}
+
+/* Firefox track */
+.dual-range-wrap input[type="range"]::-moz-range-track {
+    background: transparent;
+    height: 6px;
+}
+
+/* Star filter — interactive (like review selector) */
+.star-filter-row {
+    display: flex;
+    align-items: center;
+    gap: 2px;
     margin-bottom: 8px;
 }
 
-.price-slider {
-    accent-color: var(--primary);
-    width: 100%;
+.filter-star-btn {
+    background: none;
+    border: none;
+    padding: 3px;
     cursor: pointer;
+    font-size: 24px;
+    color: #d0d0d0;
+    line-height: 1;
+    transition: color .1s, transform .12s;
 }
-
-.star-filter {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.star-option {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    cursor: pointer;
-    padding: 6px 8px;
-    border-radius: 8px;
-    transition: var(--transition);
-}
-
-.star-option:hover, .star-option.active {
-    background: #FFF3E0;
-}
-
-.star-option .bi-star-fill {
+.filter-star-btn:hover,
+.filter-star-btn.lit {
     color: #FFA726;
-    font-size: 14px;
+}
+.filter-star-btn:hover {
+    transform: scale(1.2);
+}
+.filter-star-btn.lit {
+    text-shadow: 0 1px 4px rgba(255,167,38,.4);
 }
 
-.star-option span {
-    font-size: 13px;
+.filter-star-label {
+    font-size: 12px;
     color: var(--text-muted);
+    margin-left: 6px;
+    white-space: nowrap;
+    min-width: 80px;
+}
+
+.filter-star-reset {
+    display: none;
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3px 12px;
+    font-size: 12px;
+    color: var(--text-muted);
+    cursor: pointer;
+    margin-top: 2px;
+    transition: border-color .15s, color .15s;
+}
+.filter-star-reset:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+.filter-star-reset.visible {
+    display: inline-block;
 }
 
 /* Sort bar */

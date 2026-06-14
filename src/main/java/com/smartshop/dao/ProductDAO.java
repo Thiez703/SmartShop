@@ -16,27 +16,27 @@ public class ProductDAO {
 
     //đã hiểu
     // customer gọi hàm này để luôn lọc active = true
-    public List<Product> findFiltered(Long categoryId, Long minPrice, Long maxPrice, Integer minRating, String sortBy,
+    public List<Product> findFiltered(List<Long> categoryIds, Long minPrice, Long maxPrice, Integer minRating, String sortBy,
                                       String keyword, int page, int pageSize) {
 
-        return findFiltered(categoryId, minPrice, maxPrice, minRating, sortBy, keyword,
+        return findFiltered(categoryIds, minPrice, maxPrice, minRating, sortBy, keyword,
                 page, pageSize, Boolean.TRUE);
     }
     //đã hiểu
     // admin gọi hàm này để có thể lọc được tất ca điều kiện
-    public List<Product> findFiltered(Long categoryId, Long minPrice, Long maxPrice, Integer minRating, String sortBy,
+    public List<Product> findFiltered(List<Long> categoryIds, Long minPrice, Long maxPrice, Integer minRating, String sortBy,
                                       String keyword, int page, int pageSize, Boolean active) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
 
             // ── BƯỚC 1: Xây câu query ──────────────────────────
-            String where = buildWhere(categoryId, minPrice, maxPrice, minRating, keyword, active);
+            String where = buildWhere(categoryIds, minPrice, maxPrice, minRating, keyword, active);
             String orderBy = buildOrderBy(sortBy);
 
             // ── BƯỚC 2: Lấy danh sách id theo phân trang ───────
             TypedQuery<Long> idQuery = em.createQuery(
                     "SELECT p.id FROM Product p " + where + " " + orderBy, Long.class);
-            setFilterParams(idQuery, categoryId, minPrice, maxPrice, minRating, keyword, active);
+            setFilterParams(idQuery, categoryIds, minPrice, maxPrice, minRating, keyword, active);
             idQuery.setFirstResult((page - 1) * pageSize); //Tính số dòng phải bỏ , vd page=3 → (3-1) * 12 = 24 → bỏ qua 24 dòng
             idQuery.setMaxResults(pageSize); // số dòng tếp theo can lay
             List<Long> ids = idQuery.getResultList();
@@ -77,22 +77,22 @@ public class ProductDAO {
     /**
      * Dùng cho customer-facing (luôn lọc active = true).đã bỏ 3 thuộc tính của phân trang
      */
-    public long countFiltered(Long categoryId, Long minPrice, Long maxPrice,
+    public long countFiltered(List<Long> categoryIds, Long minPrice, Long maxPrice,
                               Integer minRating, String keyword) {
-        return countFiltered(categoryId, minPrice, maxPrice, minRating, keyword, Boolean.TRUE);
+        return countFiltered(categoryIds, minPrice, maxPrice, minRating, keyword, Boolean.TRUE);
     }
     //đã hiểu
     /**
      * Dùng cho admin — active: true/false/null (= tất cả).đã bỏ 3 thuộc tính của phân trang
      */
-    public long countFiltered(Long categoryId, Long minPrice, Long maxPrice,
+    public long countFiltered(List<Long> categoryIds, Long minPrice, Long maxPrice,
                               Integer minRating, String keyword, Boolean active) {
         EntityManager em = JPAUtil.getEntityManager();
         try {
-            String where = buildWhere(categoryId, minPrice, maxPrice, minRating, keyword, active);
+            String where = buildWhere(categoryIds, minPrice, maxPrice, minRating, keyword, active);
             TypedQuery<Long> q = em.createQuery(
                     "SELECT COUNT(p) FROM Product p " + where, Long.class);
-            setFilterParams(q, categoryId, minPrice, maxPrice, minRating, keyword, active);
+            setFilterParams(q, categoryIds, minPrice, maxPrice, minRating, keyword, active);
             return q.getSingleResult();
         } finally {
             em.close();
@@ -397,10 +397,10 @@ public class ProductDAO {
     }
 
     //đã hiểu
-    private String buildWhere(Long categoryId, Long minPrice, Long maxPrice, Integer minRating, String keyword, Boolean active) {
+    private String buildWhere(List<Long> categoryIds, Long minPrice, Long maxPrice, Integer minRating, String keyword, Boolean active) {
         StringBuilder sb = new StringBuilder("WHERE 1=1");
         if (active != null) sb.append(" AND p.active = :active");
-        if (categoryId != null) sb.append(" AND p.category.id = :catId");
+        if (categoryIds != null && !categoryIds.isEmpty()) sb.append(" AND p.category.id IN :catIds");
         if (minPrice != null) sb.append(" AND p.price >= :minPrice");
         if (maxPrice != null) sb.append(" AND p.price <= :maxPrice");
         if (minRating != null)
@@ -413,10 +413,10 @@ public class ProductDAO {
     }
 
     //Điền giá trị thật vào các tham số trong câu query
-    private void setFilterParams(Query query, Long categoryId, Long minPrice, Long maxPrice, Integer minRating, String keyword, Boolean active) {
+    private void setFilterParams(Query query, List<Long> categoryIds, Long minPrice, Long maxPrice, Integer minRating, String keyword, Boolean active) {
 
         if (active != null) query.setParameter("active", active);
-        if (categoryId != null) query.setParameter("catId", categoryId);
+        if (categoryIds != null && !categoryIds.isEmpty()) query.setParameter("catIds", categoryIds);
         if (minPrice != null) query.setParameter("minPrice", minPrice);
         if (maxPrice != null) query.setParameter("maxPrice", maxPrice);
         if (minRating != null) query.setParameter("minRating", (double) minRating);

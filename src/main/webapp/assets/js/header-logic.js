@@ -24,24 +24,22 @@
             var html = '';
             data.items.slice(0, 3).forEach(function(item) {
                 html += '<div class="d-flex gap-2 mb-2 align-items-center">' +
-                    '<div style="width:44px;height:44px;border-radius:6px;overflow:hidden;background:#f0f0f0;flex-shrink:0">' +
+                    '<div class="mc-item-thumb">' +
                     '<img src="' + ctx + item.imageUrl + '" ' +
                     'onerror="this.src=\'' + ctx + '/assets/images/no-image.png\'" ' +
-                    'alt="" style="width:100%;height:100%;object-fit:cover"></div>' +
+                    'alt="" class="mc-item-img"></div>' +
                     '<div class="flex-grow-1 overflow-hidden">' +
-                    '<div style="font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + item.productName + '</div>' +
-                    '<div style="font-size:11px;color:#F37021;font-weight:700">x' + item.quantity +
+                    '<div class="mc-item-name">' + item.productName + '</div>' +
+                    '<div class="mc-item-meta">x' + item.quantity +
                     ' · ' + item.price.toLocaleString('vi-VN') + ' ₫</div>' +
                     '</div></div>';
             });
             if (data.items.length > 3) {
-                html += '<p style="font-size:12px;color:#757575;text-align:center;margin:4px 0">+' +
-                    (data.items.length - 3) + ' sản phẩm khác</p>';
+                html += '<p class="mc-more">+' + (data.items.length - 3) + ' sản phẩm khác</p>';
             }
-            html += '<div style="border-top:1px solid #eee;margin-top:6px;padding-top:6px;' +
-                'display:flex;justify-content:space-between;font-size:12px">' +
-                '<span style="color:#757575">Tổng cộng</span>' +
-                '<span style="font-weight:700;color:#F37021">' +
+            html += '<div class="mc-footer">' +
+                '<span class="mc-footer-label">Tổng cộng</span>' +
+                '<span class="mc-footer-total">' +
                 data.total.toLocaleString('vi-VN') + ' ₫</span></div>';
             c.innerHTML = html;
         })
@@ -88,7 +86,7 @@
     function loadNotifications() {
         var list = document.getElementById('notifList');
         if (!list) return;
-        list.innerHTML = '<div style="text-align:center;padding:24px;color:#999;font-size:13px;">Đang tải...</div>';
+        list.innerHTML = '<div class="notif-dd-status">Đang tải...</div>';
         
         fetch(ctx + '/notifications?action=list')
             .then(function(r) { return r.json(); })
@@ -97,7 +95,7 @@
                 renderNotifList(data.notifications);
             })
             .catch(function() {
-                list.innerHTML = '<div style="text-align:center;padding:24px;color:#999;font-size:13px;">Không thể tải thông báo.</div>';
+                list.innerHTML = '<div class="notif-dd-status">Không thể tải thông báo.</div>';
             });
     }
 
@@ -106,27 +104,23 @@
         if (!container) return;
         if (!items || items.length === 0) {
             container.innerHTML =
-                '<div style="text-align:center;padding:32px 16px;color:#999;">' +
-                '<i class="bi bi-bell-slash" style="font-size:2rem;display:block;margin-bottom:8px;"></i>' +
-                '<span style="font-size:13px;">Chưa có thông báo nào</span></div>';
+                '<div class="notif-dd-empty">' +
+                '<i class="bi bi-bell-slash notif-dd-empty-icon"></i>' +
+                '<span>Chưa có thông báo nào</span></div>';
             return;
         }
         var html = '';
         items.forEach(function(n) {
-            var icon = getNotifIcon(n.type);
-            var bg   = n.isRead ? '#fff' : '#FFF8F5';
-            var dot  = n.isRead ? '' :
-                '<span style="width:8px;height:8px;border-radius:50%;background:#F37021;flex-shrink:0;margin-top:6px;"></span>';
+            var icon       = getNotifIcon(n.type);
+            var unreadCls  = n.isRead ? '' : ' unread';
+            var dot        = n.isRead ? '' : '<span class="notif-dd-dot"></span>';
             html +=
-                '<div class="notif-item-row" data-id="' + n.id + '" data-link="' + n.link + '" ' +
-                'style="display:flex;gap:10px;padding:12px 16px;cursor:pointer;' +
-                'border-bottom:1px solid #f5f5f5;background:' + bg + ';transition:background .15s;">' +
-                '<div style="width:36px;height:36px;border-radius:50%;background:#FFF0E6;' +
-                'display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px;">' + icon + '</div>' +
-                '<div style="flex:1;min-width:0;">' +
-                '<div style="font-size:13px;font-weight:' + (n.isRead ? '400' : '600') + ';color:#222;margin-bottom:2px;">' + escHtml(n.title) + '</div>' +
-                '<div style="font-size:12px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escHtml(n.message) + '</div>' +
-                '<div style="font-size:11px;color:#999;margin-top:3px;">' + formatNotifTime(n.createdAt) + '</div>' +
+                '<div class="notif-item-row' + unreadCls + '" data-id="' + n.id + '" data-link="' + n.link + '">' +
+                '<div class="notif-dd-icon">' + icon + '</div>' +
+                '<div class="notif-dd-body">' +
+                '<div class="notif-dd-title">' + escHtml(n.title) + '</div>' +
+                '<div class="notif-dd-msg">' + escHtml(n.message) + '</div>' +
+                '<div class="notif-dd-time">' + formatNotifTime(n.createdAt) + '</div>' +
                 '</div>' + dot + '</div>';
         });
         container.innerHTML = html;

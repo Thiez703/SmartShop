@@ -17,6 +17,7 @@ import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.Part;
 import java.io.File;
 import java.io.IOException;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -49,9 +50,10 @@ public class AdminProductServlet extends HttpServlet {
         if ("inactive".equals(statusParam)) activeFilter = Boolean.FALSE;
 
         int pageSize = 10;
-        List<Product> products    = productDAO.findFiltered(categoryId, null, null, null,
+        List<Long> catIds = categoryId != null ? Collections.singletonList(categoryId) : null;
+        List<Product> products    = productDAO.findFiltered(catIds, null, null, null,
                                                             null, keyword, page, pageSize, activeFilter);
-        long total                = productDAO.countFiltered(categoryId, null, null, null, keyword, activeFilter);
+        long total                = productDAO.countFiltered(catIds, null, null, null, keyword, activeFilter);
         int totalPages            = (int) Math.ceil((double) total / pageSize);
         List<Category> categories = categoryDAO.findAll();
 

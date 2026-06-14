@@ -10,6 +10,7 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 @WebServlet("/products")
@@ -25,36 +26,46 @@ public class ProductListServlet extends HttpServlet {
             throws ServletException, IOException {
 
         // ── Đọc tham số lọc từ URL ──────────────────────────────────
-        Long       categoryId = parseLong(req.getParameter("categoryId"));
-        Long       minPrice   = parseLong(req.getParameter("minPrice"));
-        Long       maxPrice   = parseLong(req.getParameter("maxPrice"));
-        Integer    minRating  = parseInteger(req.getParameter("minRating"));
-        String     sortBy     = req.getParameter("sortBy");
-        String     keyword    = req.getParameter("keyword");
-        int        page       = parsePageNumber(req.getParameter("page"));
+        List<Long> categoryIds = parseLongList(req.getParameterValues("categoryId"));
+        Long       minPrice    = parseLong(req.getParameter("minPrice"));
+        Long       maxPrice    = parseLong(req.getParameter("maxPrice"));
+        Integer    minRating   = parseInteger(req.getParameter("minRating"));
+        String     sortBy      = req.getParameter("sortBy");
+        String     keyword     = req.getParameter("keyword");
+        int        page        = parsePageNumber(req.getParameter("page"));
 
         // ── Truy vấn qua DAO ─────────────────────────────────────────
-        List<Product> products     = productDAO.findFiltered(categoryId, minPrice, maxPrice, minRating, sortBy, keyword, page, PAGE_SIZE);
-        long          totalElements = productDAO.countFiltered(categoryId, minPrice, maxPrice, minRating, keyword);
-        int           totalPages   = (int) Math.ceil((double) totalElements / PAGE_SIZE);
+        List<Product> products      = productDAO.findFiltered(categoryIds, minPrice, maxPrice, minRating, sortBy, keyword, page, PAGE_SIZE);
+        long          totalElements = productDAO.countFiltered(categoryIds, minPrice, maxPrice, minRating, keyword);
+        int           totalPages    = (int) Math.ceil((double) totalElements / PAGE_SIZE);
 
         // ── Truyền vào request ───────────────────────────────────────
-        req.setAttribute("products",          products);
-        req.setAttribute("categories",        categoryDAO.findAll());
-        req.setAttribute("totalElements",     totalElements);
-        req.setAttribute("currentPage",       page);
-        req.setAttribute("totalPages",        totalPages);
-        req.setAttribute("selectedCategoryId", categoryId);
-        req.setAttribute("minPrice",          minPrice);
-        req.setAttribute("maxPrice",          maxPrice);
-        req.setAttribute("minRating",         minRating);
-        req.setAttribute("sortBy",            sortBy);
-        req.setAttribute("keyword",           keyword);
+        req.setAttribute("products",           products);
+        req.setAttribute("categories",         categoryDAO.findAll());
+        req.setAttribute("totalElements",      totalElements);
+        req.setAttribute("currentPage",        page);
+        req.setAttribute("totalPages",         totalPages);
+        req.setAttribute("selectedCategoryIds", categoryIds);
+        req.setAttribute("minPrice",           minPrice);
+        req.setAttribute("maxPrice",           maxPrice);
+        req.setAttribute("minRating",          minRating);
+        req.setAttribute("sortBy",             sortBy);
+        req.setAttribute("keyword",            keyword);
 
         req.getRequestDispatcher("/WEB-INF/views/customer/product/product-list.jsp").forward(req, resp);
     }
 
     // ── Helpers parse tham số ────────────────────────────────────────
+
+    private List<Long> parseLongList(String[] values) {
+        if (values == null || values.length == 0) return null;
+        List<Long> result = new ArrayList<>();
+        for (String v : values) {
+            try { if (v != null && !v.isEmpty()) result.add(Long.parseLong(v)); }
+            catch (NumberFormatException ignored) {}
+        }
+        return result.isEmpty() ? null : result;
+    }
 
     private Long parseLong(String s) {
         try { return (s != null && !s.isEmpty()) ? Long.parseLong(s) : null; }
