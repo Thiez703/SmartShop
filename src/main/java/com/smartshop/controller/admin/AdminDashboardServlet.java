@@ -30,6 +30,6 @@ public class AdminDashboardServlet extends HttpServlet {
         req.setAttribute("latestOrders",    orderDAO.findAll(null, 1, 5));
         req.setAttribute("topProducts",     productDAO.findTopSelling(5));
 
-        req.getRequestDispatcher("/WEB-INF/views/admin/dashboard.jsp").forward(req, resp);
+        req.getRequestDispatcher("/WEB-INF/views/admin/dashboard/dashboard.jsp").forward(req, resp);
     }
 }

@@ -47,7 +47,7 @@ public class AdminUserServlet extends HttpServlet {
         req.setAttribute("roleFilter",   roleParam   != null ? roleParam   : "");
         req.setAttribute("statusFilter", statusParam != null ? statusParam : "");
 
-        req.getRequestDispatcher("/WEB-INF/views/admin/user-management.jsp").forward(req, resp);
+        req.getRequestDispatcher("/WEB-INF/views/admin/user/user-management.jsp").forward(req, resp);
     }
 
     @Override

@@ -78,7 +78,7 @@ public class ProductDetailServlet extends HttpServlet {
         req.setAttribute("pct1",            pct1);
         req.setAttribute("relatedProducts", relatedProducts);
 
-        req.getRequestDispatcher("/WEB-INF/views/customer/product-detail.jsp").forward(req, resp);
+        req.getRequestDispatcher("/WEB-INF/views/customer/product/product-detail.jsp").forward(req, resp);
     }
 
     private int pct(long count, long total) {

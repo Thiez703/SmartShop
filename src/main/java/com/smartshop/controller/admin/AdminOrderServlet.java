@@ -31,7 +31,7 @@ public class AdminOrderServlet extends HttpServlet {
                 orderDAO.findById(orderId).ifPresentOrElse(order -> {
                     try {
                         req.setAttribute("order", order);
-                        req.getRequestDispatcher("/WEB-INF/views/admin/order-detail.jsp")
+                        req.getRequestDispatcher("/WEB-INF/views/admin/order/order-detail.jsp")
                            .forward(req, resp);
                     } catch (Exception e) { throw new RuntimeException(e); }
                 }, () -> {
@@ -69,7 +69,7 @@ public class AdminOrderServlet extends HttpServlet {
         req.setAttribute("status",      statusParam);
         req.setAttribute("keyword",     keyword);
 
-        req.getRequestDispatcher("/WEB-INF/views/admin/order-management.jsp").forward(req, resp);
+        req.getRequestDispatcher("/WEB-INF/views/admin/order/order-management.jsp").forward(req, resp);
     }
 
     @Override

@@ -51,7 +51,7 @@ public class ProductListServlet extends HttpServlet {
         req.setAttribute("sortBy",            sortBy);
         req.setAttribute("keyword",           keyword);
 
-        req.getRequestDispatcher("/WEB-INF/views/customer/product-list.jsp").forward(req, resp);
+        req.getRequestDispatcher("/WEB-INF/views/customer/product/product-list.jsp").forward(req, resp);
     }
 
     // ── Helpers parse tham số ────────────────────────────────────────

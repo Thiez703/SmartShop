@@ -44,6 +44,6 @@ public class OrderSuccessServlet extends HttpServlet {
         }
 
         req.setAttribute("order", opt.get());
-        req.getRequestDispatcher("/WEB-INF/views/customer/order-success.jsp").forward(req, resp);
+        req.getRequestDispatcher("/WEB-INF/views/customer/checkout/order-success.jsp").forward(req, resp);
     }
 }

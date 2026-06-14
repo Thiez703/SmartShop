@@ -79,7 +79,7 @@ public class CheckoutServlet extends HttpServlet {
             req.setAttribute("addresses",   addresses);
             req.setAttribute("selectedIds", selectedIds);
             req.setAttribute("errorMsg",    "Vui lòng chọn hoặc nhập địa chỉ giao hàng.");
-            req.getRequestDispatcher("/WEB-INF/views/customer/checkout.jsp").forward(req, resp);
+            req.getRequestDispatcher("/WEB-INF/views/customer/checkout/checkout.jsp").forward(req, resp);
             return;
         }
 

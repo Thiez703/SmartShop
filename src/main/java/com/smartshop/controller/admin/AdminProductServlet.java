@@ -62,8 +62,7 @@ public class AdminProductServlet extends HttpServlet {
         req.setAttribute("keyword",     keyword);
         req.setAttribute("categoryId",  categoryId);
         req.setAttribute("status",      statusParam);
-        req.getRequestDispatcher("/WEB-INF/views/admin/product-management.jsp")
-           .forward(req, resp);
+        req.getRequestDispatcher("/WEB-INF/views/admin/product/product-management.jsp").forward(req, resp);
     }
 
     @Override

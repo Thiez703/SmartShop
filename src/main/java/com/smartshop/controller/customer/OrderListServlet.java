@@ -41,7 +41,7 @@ public class OrderListServlet extends HttpServlet {
         req.setAttribute("currentPage",  page);
         req.setAttribute("statusFilter", req.getParameter("status")); // chuỗi gốc để tab active
 
-        req.getRequestDispatcher("/WEB-INF/views/customer/order-list.jsp").forward(req, resp);
+        req.getRequestDispatcher("/WEB-INF/views/customer/order/order-list.jsp").forward(req, resp);
     }
 
     private OrderStatus parseStatus(String s) {

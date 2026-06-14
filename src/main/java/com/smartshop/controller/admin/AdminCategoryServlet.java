@@ -22,8 +22,7 @@ public class AdminCategoryServlet extends HttpServlet {
         req.setCharacterEncoding("UTF-8");
         List<Category> categories = categoryDAO.findAll();
         req.setAttribute("categories", categories);
-        req.getRequestDispatcher("/WEB-INF/views/admin/category-management.jsp")
-           .forward(req, resp);
+        req.getRequestDispatcher("/WEB-INF/views/admin/category/category-management.jsp").forward(req, resp);
     }
 
     @Override

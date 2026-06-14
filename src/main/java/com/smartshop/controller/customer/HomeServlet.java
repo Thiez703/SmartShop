@@ -42,6 +42,6 @@ public class HomeServlet extends HttpServlet {
         req.setAttribute("currentPage",   1);
         req.setAttribute("totalPages",    totalPages);
 
-        req.getRequestDispatcher("/WEB-INF/views/customer/home.jsp").forward(req, resp);
+        req.getRequestDispatcher("/WEB-INF/views/customer/home/home.jsp").forward(req, resp);
     }
 }

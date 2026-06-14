@@ -82,7 +82,7 @@ public class NotificationServlet extends HttpServlet {
         }
         List<Notification> list = notifDAO.findByUserId(sessionUser.getId(), 50);
         req.setAttribute("notifications", list);
-        req.getRequestDispatcher("/WEB-INF/views/customer/notifications.jsp").forward(req, resp);
+        req.getRequestDispatcher("/WEB-INF/views/customer/notifications/notifications.jsp").forward(req, resp);
     }
 
     // ── POST ────────────────────────────────────────────────────────

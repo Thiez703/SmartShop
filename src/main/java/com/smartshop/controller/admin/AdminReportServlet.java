@@ -92,6 +92,6 @@ public class AdminReportServlet extends HttpServlet {
         req.setAttribute("topProducts", topProducts);
         req.setAttribute("soldCounts",  soldCounts);
 
-        req.getRequestDispatcher("/WEB-INF/views/admin/report.jsp").forward(req, resp);
+        req.getRequestDispatcher("/WEB-INF/views/admin/report/report.jsp").forward(req, resp);
     }
 }

@@ -60,7 +60,7 @@ public class OrderDetailServlet extends HttpServlet {
             req.setAttribute("reviewedProductIds", reviewDAO.findReviewedProductIds(orderId));
         }
 
-        req.getRequestDispatcher("/WEB-INF/views/customer/order-detail.jsp").forward(req, resp);
+        req.getRequestDispatcher("/WEB-INF/views/customer/order/order-detail.jsp").forward(req, resp);
     }
 
     @Override

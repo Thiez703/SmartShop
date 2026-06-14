@@ -70,7 +70,7 @@ public class CartServlet extends HttpServlet {
         req.setAttribute("cartItems", cartItems);
         req.setAttribute("cartTotal", cartTotal);
 
-        req.getRequestDispatcher("/WEB-INF/views/customer/cart.jsp").forward(req, resp);
+        req.getRequestDispatcher("/WEB-INF/views/customer/cart/cart.jsp").forward(req, resp);
     }
 
     @Override

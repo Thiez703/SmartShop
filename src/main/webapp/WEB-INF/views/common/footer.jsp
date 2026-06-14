@@ -98,6 +98,9 @@
 <!-- Bootstrap 5 JS Bundle -->
 <script src="${pageContext.request.contextPath}/assets/js/bootstrap.bundle.min.js"></script>
 
+<!-- SmartShop Header Logic (Mini-cart & Notif) -->
+<script src="${pageContext.request.contextPath}/assets/js/header-logic.js"></script>
+
 <!-- Cart API — dùng chung cho mọi trang -->
 <script src="${pageContext.request.contextPath}/assets/js/cartApi.js"></script>
 

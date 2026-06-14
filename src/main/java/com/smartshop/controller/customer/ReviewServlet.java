@@ -69,7 +69,7 @@ public class ReviewServlet extends HttpServlet {
             }
         }
 
-        req.getRequestDispatcher("/WEB-INF/views/customer/review.jsp").forward(req, resp);
+        req.getRequestDispatcher("/WEB-INF/views/customer/review/review.jsp").forward(req, resp);
     }
 
     @Override
