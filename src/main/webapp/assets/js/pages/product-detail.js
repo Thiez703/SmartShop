@@ -38,7 +38,8 @@ function changeQty(delta) {
         var productId = cartForm.querySelector('[name="productId"]').value;
         var qty = parseInt((document.getElementById('qtyInput') || {}).value || '1');
 
-        CartAPI.addItem(productId, qty).then(function () {
+        CartAPI.addItem(productId, qty).then(function (r) {
+            if (r && r.redirected) return;
             var btn = cartForm.querySelector('.btn-add-to-cart');
             if (btn) {
                 var orig = btn.innerHTML;

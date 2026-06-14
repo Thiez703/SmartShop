@@ -58,12 +58,27 @@
                                         </c:otherwise>
                                     </c:choose>
                                     <span class="badge-new">Mới</span>
-                                    <button class="btn-add-cart"
-                                            data-id="${product.id}"
-                                            data-name="${product.name}"
-                                            onclick="addToCart(event, this)">
-                                        <i class="bi bi-cart-plus me-1"></i> Thêm vào giỏ
-                                    </button>
+                                    <c:choose>
+                                        <c:when test="${empty sessionScope.sessionUser}">
+                                            <c:url var="loginUrl" value="/login">
+                                                <c:param name="redirect" value="/product?id=${product.id}"/>
+                                            </c:url>
+                                            <a href="${loginUrl}" class="btn-add-cart" onclick="event.stopPropagation()">
+                                                <i class="bi bi-cart-plus me-1"></i> Thêm vào giỏ
+                                            </a>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <form method="post" action="${pageContext.request.contextPath}/cart"
+                                                  style="display:contents" onclick="event.stopPropagation()">
+                                                <input type="hidden" name="action" value="add">
+                                                <input type="hidden" name="productId" value="${product.id}">
+                                                <input type="hidden" name="quantity" value="1">
+                                                <button type="submit" class="btn-add-cart">
+                                                    <i class="bi bi-cart-plus me-1"></i> Thêm vào giỏ
+                                                </button>
+                                            </form>
+                                        </c:otherwise>
+                                    </c:choose>
                                 </div>
 
                                 <div class="product-info">

@@ -145,11 +145,27 @@
                                             <button class="btn-wishlist" onclick="event.stopPropagation()" aria-label="Yêu thích">
                                                 <i class="bi bi-heart"></i>
                                             </button>
-                                            <button class="btn-add-cart" data-id="${product.id}"
-                                                    data-name="${product.name}"
-                                                    onclick="event.stopPropagation()">
-                                                <i class="bi bi-cart-plus me-1"></i> Thêm vào giỏ
-                                            </button>
+                                            <c:choose>
+                                                <c:when test="${empty sessionScope.sessionUser}">
+                                                    <c:url var="loginUrl" value="/login">
+                                                        <c:param name="redirect" value="/product?id=${product.id}"/>
+                                                    </c:url>
+                                                    <a href="${loginUrl}" class="btn-add-cart" onclick="event.stopPropagation()">
+                                                        <i class="bi bi-cart-plus me-1"></i> Thêm vào giỏ
+                                                    </a>
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <form method="post" action="${ctx}/cart"
+                                                          style="display:contents" onclick="event.stopPropagation()">
+                                                        <input type="hidden" name="action" value="add">
+                                                        <input type="hidden" name="productId" value="${product.id}">
+                                                        <input type="hidden" name="quantity" value="1">
+                                                        <button type="submit" class="btn-add-cart">
+                                                            <i class="bi bi-cart-plus me-1"></i> Thêm vào giỏ
+                                                        </button>
+                                                    </form>
+                                                </c:otherwise>
+                                            </c:choose>
                                         </div>
                                         <div class="product-info">
                                             <span class="product-category">
@@ -270,7 +286,8 @@
                         <span>5 sao</span>
                     </div>
                     <div class="star-option ${minRating == 4 ? 'active' : ''}" data-rating="4">
-                        <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star"></i>
                         <span>4 sao trở lên</span>
                     </div>
                 </div>

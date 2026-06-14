@@ -37,7 +37,11 @@ var CartAPI = (function () {
     function addItem(productId, quantity) {
         return post({ action: 'add', productId: productId, quantity: quantity || 1 })
             .then(function (r) {
-                if (r.ok || r.redirected) refreshBadge();
+                if (r.redirected) {
+                    window.location.href = r.url;
+                    return r;
+                }
+                if (r.ok) refreshBadge();
                 return r;
             });
     }
@@ -46,6 +50,10 @@ var CartAPI = (function () {
     function updateItem(cartItemId, quantity) {
         return post({ action: 'update', cartItemId: cartItemId, quantity: quantity })
             .then(function (r) {
+                if (r.redirected) {
+                    window.location.href = r.url;
+                    return r;
+                }
                 if (r.ok) refreshBadge();
                 return r;
             });
@@ -55,6 +63,10 @@ var CartAPI = (function () {
     function removeItem(cartItemId) {
         return post({ action: 'remove', cartItemId: cartItemId })
             .then(function (r) {
+                if (r.redirected) {
+                    window.location.href = r.url;
+                    return r;
+                }
                 if (r.ok) refreshBadge();
                 return r;
             });

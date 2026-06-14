@@ -6,10 +6,20 @@ import com.smartshop.util.JPAUtil;
 
 import javax.persistence.EntityManager;
 import java.util.List;
+import java.util.Optional;
 
 public class AddressDAO {
 
-    // đã hiểu
+    public Optional<Address> findById(Long id) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            Address address = em.find(Address.class, id);
+            return Optional.ofNullable(address);
+        } finally {
+            em.close();
+        }
+    }
+    
     public List<Address> findByUserId(Long userId) {
         EntityManager em = JPAUtil.getEntityManager();
         try {

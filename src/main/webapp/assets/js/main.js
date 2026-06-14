@@ -137,7 +137,8 @@ function addToCart(e, btn) {
     const productId   = btn.dataset.id;
     const productName = btn.dataset.name || 'Sản phẩm';
     if (!productId) return;
-    CartAPI.addItem(productId, 1).then(function () {
+    CartAPI.addItem(productId, 1).then(function (r) {
+        if (r && r.redirected) return;
         showToast(productName + ' đã được thêm vào giỏ!');
     });
 }

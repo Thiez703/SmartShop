@@ -4,6 +4,7 @@ import lombok.*;
 
 import javax.persistence.*;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
@@ -64,6 +65,13 @@ public class User {
         if (createdAt == null) {
             createdAt = LocalDateTime.now();
         }
+    }
+
+    // Reusable formatter for displaying createdAt in "dd/MM/yyyy" format
+    private static final DateTimeFormatter SHORT_DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+    public String getFormattedCreatedAt() {
+        return createdAt == null ? "" : createdAt.format(SHORT_DATE_FORMATTER);
     }
 }
 

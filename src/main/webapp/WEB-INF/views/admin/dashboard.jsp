@@ -26,18 +26,9 @@
     <!-- Main -->
     <div class="admin-main">
         <!-- Topbar -->
-        <div class="admin-topbar">
-            <div class="topbar-title"><i class="bi bi-speedometer2 me-2 text-primary"></i>Dashboard</div>
-            <div class="topbar-actions">
-                <span class="topbar-date"><i class="bi bi-calendar3 me-1"></i>
-                    <jsp:useBean id="now" class="java.util.Date" />
-                    <fmt:formatDate value="${now}" pattern="dd/MM/yyyy" />
-                </span>
-                <a href="${pageContext.request.contextPath}/admin/orders?status=PENDING" class="btn-notif" title="Đơn chờ xác nhận">
-                    <i class="bi bi-bell"></i>
-                </a>
-            </div>
-        </div>
+        <c:set var="topbarTitle" value="Dashboard" scope="request"/>
+        <c:set var="topbarIcon"  value="bi bi-speedometer2" scope="request"/>
+        <jsp:include page="/WEB-INF/views/admin/layout/admin-topbar.jsp"/>
 
         <!-- Content -->
         <div class="admin-content">

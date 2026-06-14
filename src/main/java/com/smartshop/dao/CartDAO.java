@@ -9,14 +9,18 @@ import javax.persistence.EntityManager;
 import java.util.List;
 
 public class CartDAO {
-    // đã hiểu nhưng cần coi lại
+
     //Lấy tất cả sản phẩm trong giỏ hàng của user, kèm theo thông tin sản phẩm, danh mục và ảnh
     public List<CartItem> findCartItemsByUserId(Long userId) {
         EntityManager em = JPAUtil.getEntityManager();
-        try {               /* Lấy tất cả cartitem của user*/ /*Lấy info của sản phẩm kèm theo*/ /*lấy doanhmuc*/
-            String jpql = "SELECT DISTINCT ci FROM CartItem ci JOIN FETCH ci.product p LEFT JOIN FETCH p.category " +
-                    "LEFT JOIN FETCH p.images WHERE ci.user.id = :uid ORDER BY ci.id DESC";
-                        /* lấy ảnh*/                 /*Tim theo iduser*/
+        try {
+            String jpql = "SELECT DISTINCT ci FROM CartItem ci " +
+                    "JOIN FETCH ci.product p " +
+                    "LEFT JOIN FETCH p.category " +
+                    "LEFT JOIN FETCH p.images " +
+                    "WHERE ci.user.id = :uid " +
+                    "ORDER BY ci.id DESC";
+
             return em.createQuery(jpql, CartItem.class)
                     .setHint("hibernate.query.passDistinctThrough", false)
                     /*DISTINCT  → nói với Hibernate: "hãy gộp object trùng!"

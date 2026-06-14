@@ -19,9 +19,10 @@
 <div class="admin-layout">
     <jsp:include page="/WEB-INF/views/admin/layout/admin-sidebar.jsp"/>
     <div class="admin-main">
-        <div class="admin-topbar">
-            <div class="topbar-title"><i class="bi bi-receipt me-2 text-primary"></i>Quản lý đơn hàng</div>
-        </div>
+        <c:set var="topbarTitle" value="Quản lý đơn hàng" scope="request"/>
+        <c:set var="topbarIcon"  value="bi bi-receipt" scope="request"/>
+        <jsp:include page="/WEB-INF/views/admin/layout/admin-topbar.jsp"/>
+        
         <div class="admin-content">
             <!-- Filter -->
             <form method="GET" action="${pageContext.request.contextPath}/admin/orders" class="filter-bar">

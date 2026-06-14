@@ -25,14 +25,14 @@
     <jsp:include page="/WEB-INF/views/admin/layout/admin-sidebar.jsp"/>
 
     <div class="admin-main">
-        <div class="admin-topbar">
-            <div class="topbar-title">
-                <i class="bi bi-box-seam me-2 text-primary"></i>Quản lý sản phẩm
-            </div>
+        <c:set var="topbarTitle" value="Quản lý sản phẩm" scope="request"/>
+        <c:set var="topbarIcon"  value="bi bi-box-seam" scope="request"/>
+        <c:set var="topbarExtra" scope="request">
             <button class="btn-add" data-bs-toggle="modal" data-bs-target="#addModal">
                 <i class="bi bi-plus-lg me-1"></i>Thêm sản phẩm
             </button>
-        </div>
+        </c:set>
+        <jsp:include page="/WEB-INF/views/admin/layout/admin-topbar.jsp"/>
 
         <div class="admin-content">
 

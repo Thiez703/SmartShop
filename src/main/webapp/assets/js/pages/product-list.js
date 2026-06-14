@@ -96,7 +96,8 @@ document.querySelectorAll('.btn-add-cart').forEach(function (btn) {
         var productName = btn.dataset.name || 'Sản phẩm';
         if (!productId) return;
 
-        CartAPI.addItem(productId, 1).then(function () {
+        CartAPI.addItem(productId, 1).then(function (r) {
+            if (r && r.redirected) return;
             if (typeof showToast === 'function') showToast(productName + ' đã được thêm vào giỏ!');
             var orig = btn.innerHTML;
             btn.innerHTML = '<i class="bi bi-check-lg me-1"></i> Đã thêm';

@@ -14,10 +14,7 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @WebServlet("/checkout")
@@ -67,7 +64,7 @@ public class CheckoutServlet extends HttpServlet {
         List<CartItem> allItems  = cartDAO.findCartItemsByUserId(sessionUser.getId());
         List<CartItem> cartItems = filterSelected(allItems, selectedIds);
         List<Long> selectedCartItemIds = cartItems.stream()
-                .map(CartItem::getId).collect(Collectors.toList());
+                .map(cartItem -> cartItem.getId()).collect(Collectors.toList());
         if (cartItems.isEmpty()) {
             resp.sendRedirect(req.getContextPath() + "/cart");
             return;
@@ -89,23 +86,26 @@ public class CheckoutServlet extends HttpServlet {
         // Bước 3: Tạo Order + OrderDetails
         long totalPrice = calcTotal(cartItems);
 
-        Order order = new Order();
-        order.setUser(sessionUser);
-        order.setAddress(address);
-        order.setTotalPrice(totalPrice);
-        order.setStatus(OrderStatus.PENDING);
-
         List<OrderDetail> details = new ArrayList<>();
+
+        Order order = Order.builder()
+                .user(sessionUser)
+                .address(address)
+                .totalPrice(totalPrice)
+                .status(OrderStatus.PENDING)
+                .orderDetails(details)
+                .build();
+
         for (CartItem ci : cartItems) {
-            OrderDetail d = new OrderDetail();
-            d.setOrder(order);
-            d.setProduct(ci.getProduct());
-            d.setProductName(ci.getProduct().getName()); // snapshot tên SP
-            d.setQuantity(ci.getQuantity());
-            d.setPrice(ci.getProduct().getPrice());      // snapshot giá tại thời điểm đặt
+            OrderDetail d = OrderDetail.builder()
+                    .order(order)
+                    .product(ci.getProduct())
+                    .productName(ci.getProduct().getName()) // snapshot tên SP
+                    .quantity(ci.getQuantity())
+                    .price(ci.getProduct().getPrice())      // snapshot giá tại thời điểm đặt
+                    .build();
             details.add(d);
         }
-        order.setOrderDetails(details);
 
         // Bước 4: Lưu đơn hàng (trừ stock + xóa cart trong cùng transaction)
         Order saved = orderDAO.save(order, selectedCartItemIds);
@@ -140,9 +140,13 @@ public class CheckoutServlet extends HttpServlet {
     // ── Helpers ──────────────────────────────────────────────────────
 
     private long calcTotal(List<CartItem> items) {
-        return items.stream()
-                .mapToLong(ci -> ci.getProduct().getPrice() * ci.getQuantity())
-                .sum();
+        long total = 0;
+
+        for (CartItem ci : items) {
+            total += ci.getProduct().getPrice() * ci.getQuantity();
+        }
+
+        return total;
     }
 
     /** Lọc cart items theo selectedIds; nếu không chọn gì thì trả về tất cả (fallback Mua ngay). */
@@ -156,18 +160,16 @@ public class CheckoutServlet extends HttpServlet {
                 .collect(Collectors.toList());
     }
 
-    /**
-     * Trả về Address entity để gắn vào đơn hàng.
-     * Ưu tiên địa chỉ đã có (addressId), nếu không thì tạo mới từ form.
-     */
     private Address resolveAddress(HttpServletRequest req, User user) {
         String addressIdParam = req.getParameter("addressId");
         if (addressIdParam != null && !addressIdParam.isEmpty()) {
             try {
-                Address stub = new Address();
-                stub.setId(Long.parseLong(addressIdParam));
-                stub.setUser(user);
-                return stub;
+                Long id = Long.parseLong(addressIdParam);
+                Optional<Address> opt = addressDAO.findById(id);
+                // Tìm thấy trong DB và thuộc về đúng user đang đăng nhập
+                if (opt.isPresent() && opt.get().getUser().getId().equals(user.getId())) {
+                    return opt.get();
+                }
             } catch (NumberFormatException ignored) { }
         }
 
