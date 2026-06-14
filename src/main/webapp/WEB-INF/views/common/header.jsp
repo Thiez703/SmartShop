@@ -205,3 +205,14 @@
     </div><!-- /container -->
 </nav>
 <!-- END NAVBAR -->
+
+<%-- Flash error (tồn kho, v.v.) set từ session --%>
+<c:if test="${not empty sessionScope.flashError}">
+    <div style="position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:9999;min-width:300px;max-width:480px;width:90%;">
+        <div class="alert alert-danger alert-dismissible mb-0 shadow" role="alert" style="border-radius:12px;font-size:14px;">
+            <i class="bi bi-exclamation-circle me-1"></i>${sessionScope.flashError}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    </div>
+    <c:remove var="flashError" scope="session"/>
+</c:if>

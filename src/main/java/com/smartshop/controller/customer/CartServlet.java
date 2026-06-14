@@ -1,7 +1,9 @@
 package com.smartshop.controller.customer;
 
 import com.smartshop.dao.CartDAO;
+import com.smartshop.dao.ProductDAO;
 import com.smartshop.entity.CartItem;
+import com.smartshop.entity.Product;
 import com.smartshop.entity.User;
 
 import javax.servlet.ServletException;
@@ -15,7 +17,8 @@ import java.util.List;
 @WebServlet("/cart")
 public class CartServlet extends HttpServlet {
 
-    private final CartDAO cartDAO = new CartDAO();
+    private final CartDAO    cartDAO    = new CartDAO();
+    private final ProductDAO productDAO = new ProductDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
@@ -105,7 +108,13 @@ public class CartServlet extends HttpServlet {
         int quantity   = parseIntOrDefault(req.getParameter("quantity"), 1);
 
         if (productId != null && quantity > 0) {
-            cartDAO.addItem(user.getId(), productId, quantity);
+            Product product = productDAO.findById(productId);
+            if (product != null && product.getStockQuantity() < quantity) {
+                req.getSession().setAttribute("flashError",
+                    "Sản phẩm \"" + product.getName() + "\" chỉ còn " + product.getStockQuantity() + " sản phẩm trong kho!");
+            } else if (product != null) {
+                cartDAO.addItem(user.getId(), productId, quantity);
+            }
         }
 
         // Nếu có param "redirect" hợp lệ (phải bắt đầu bằng /) → dùng nó (vd: /checkout)

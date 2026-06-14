@@ -7,6 +7,7 @@
 <c:set var="extraJs"   value="/assets/js/pages/cart.js" scope="request"/>
 <jsp:include page="/WEB-INF/views/common/header.jsp"/>
 
+<%-- Biến tiện ích --%>
 <c:set var="ctx"       value="${pageContext.request.contextPath}" scope="request"/>
 <c:set var="noImg"     value="${ctx}/assets/images/no-image.svg" scope="request"/>
 <c:set var="itemCount" value="${fn:length(cartItems)}"/>
@@ -25,9 +26,11 @@
             <div class="cart-box">
                 <c:choose>
                     <c:when test="${not empty cartItems}">
+                        <!-- Gọi file hiển thị danh sách các sản phẩm đang có trong giỏ hàng -->
                         <jsp:include page="_cart_items.jsp"/>
                     </c:when>
                     <c:otherwise>
+                        <!-- Gọi file hiển thị giao diện khi giỏ hàng chưa có sản phẩm nào -->
                         <jsp:include page="_cart_empty.jsp"/>
                     </c:otherwise>
                 </c:choose>
@@ -44,13 +47,6 @@
         <div class="col-lg-4">
             <!-- Gọi file hiển thị tóm tắt đơn hàng (tạm tính, phí ship, tổng cộng) và nút thanh toán -->
             <jsp:include page="_cart_summary.jsp"/>
-        </div>
-
-    </div>
-</div>
-</main>
-
-<jsp:include page="/WEB-INF/views/common/footer.jsp"/>
         </div>
 
     </div>

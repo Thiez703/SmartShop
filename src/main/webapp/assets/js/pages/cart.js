@@ -113,11 +113,14 @@ function doCheckout() {
         alert('Vui lòng chọn ít nhất 1 sản phẩm để thanh toán.');
         return;
     }
-    // Lấy context path từ meta tag
-    var ctx = (document.querySelector('meta[name="ctx"]') || {}).content || '';
+    
+    // Lấy context path từ meta tag hoặc từ biến ctx cục bộ (nếu có)
+    var ctxPath = (document.querySelector('meta[name="ctx"]') || {}).content || '';
+    
     var form = document.createElement('form');
     form.method = 'GET';
-    form.action = ctx + '/checkout';
+    form.action = ctxPath + '/checkout';
+    
     checked.forEach(function(cb) {
         var inp = document.createElement('input');
         inp.type  = 'hidden';
@@ -125,6 +128,7 @@ function doCheckout() {
         inp.value = cb.value;
         form.appendChild(inp);
     });
+    
     document.body.appendChild(form);
     form.submit();
 }

@@ -48,7 +48,7 @@ public class CheckoutServlet extends HttpServlet {
         req.setAttribute("cartTotal",   cartTotal);
         req.setAttribute("addresses",   addresses);
         req.setAttribute("selectedIds", selectedIds);
-        req.getRequestDispatcher("/WEB-INF/views/customer/checkout.jsp").forward(req, resp);
+        req.getRequestDispatcher("/WEB-INF/views/customer/checkout/checkout.jsp").forward(req, resp);
     }
 
     // ── POST: đặt hàng ───────────────────────────────────────────────
@@ -108,7 +108,19 @@ public class CheckoutServlet extends HttpServlet {
         }
 
         // Bước 4: Lưu đơn hàng (trừ stock + xóa cart trong cùng transaction)
-        Order saved = orderDAO.save(order, selectedCartItemIds);
+        Order saved;
+        try {
+            saved = orderDAO.save(order, selectedCartItemIds);
+        } catch (IllegalStateException e) {
+            List<Address> addresses = addressDAO.findByUserId(sessionUser.getId());
+            req.setAttribute("cartItems",   cartItems);
+            req.setAttribute("cartTotal",   calcTotal(cartItems));
+            req.setAttribute("addresses",   addresses);
+            req.setAttribute("selectedIds", selectedIds);
+            req.setAttribute("errorMsg",    e.getMessage());
+            req.getRequestDispatcher("/WEB-INF/views/customer/checkout/checkout.jsp").forward(req, resp);
+            return;
+        }
 
         // Bước 5: Gửi email xác nhận đặt hàng (async)
         EmailUtil.sendOrderPlaced(
@@ -160,38 +172,56 @@ public class CheckoutServlet extends HttpServlet {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * Hàm xác định địa chỉ giao hàng: Ưu tiên chọn địa chỉ cũ, nếu không sẽ tạo địa chỉ mới.
+     * @param req  Đối tượng HttpServletRequest để lấy dữ liệu từ form
+     * @param user Người dùng đang thực hiện đặt hàng
+     * @return Đối tượng Address hoàn chỉnh hoặc null nếu thông tin không hợp lệ
+     */
     private Address resolveAddress(HttpServletRequest req, User user) {
+
+        // --- BƯỚC 1: XỬ LÝ TRƯỜNG HỢP CHỌN ĐỊA CHỈ ĐÃ CÓ ---
         String addressIdParam = req.getParameter("addressId");
+
         if (addressIdParam != null && !addressIdParam.isEmpty()) {
             try {
                 Long id = Long.parseLong(addressIdParam);
                 Optional<Address> opt = addressDAO.findById(id);
-                // Tìm thấy trong DB và thuộc về đúng user đang đăng nhập
+
+                // Kiểm tra bảo mật: Địa chỉ phải tồn tại trong DB và thuộc về đúng User đang đăng nhập
                 if (opt.isPresent() && opt.get().getUser().getId().equals(user.getId())) {
-                    return opt.get();
+                    return opt.get(); // Trả về địa chỉ cũ hợp lệ
                 }
-            } catch (NumberFormatException ignored) { }
+            } catch (NumberFormatException ignored) {
+                // Nếu ID gửi lên không phải là số hợp lệ, bỏ qua để xuống Bước 2
+            }
         }
 
-        String fullname  = req.getParameter("newFullname");
-        String phone     = req.getParameter("newPhone");
-        String province  = req.getParameter("newProvince");
-        String district  = req.getParameter("newDistrict");
-        String detail    = req.getParameter("newDetail");
+        // --- BƯỚC 2: XỬ LÝ TRƯỜNG HỢP NHẬP ĐỊA CHỈ MỚI ---
+        // Thu thập dữ liệu từ các ô nhập liệu "Thêm địa chỉ mới"
+        String fullname = req.getParameter("newFullname");
+        String phone    = req.getParameter("newPhone");
+        String province = req.getParameter("newProvince");
+        String district = req.getParameter("newDistrict");
+        String detail   = req.getParameter("newDetail");
 
+        // Kiểm tra tính đầy đủ: Nếu bất kỳ trường nào bị để trống, trả về null (báo lỗi)
         if (isBlank(fullname) || isBlank(phone) || isBlank(province)
                 || isBlank(district) || isBlank(detail)) {
             return null;
         }
 
+        // --- BƯỚC 3: TẠO MỚI VÀ LƯU ĐỊA CHỈ VÀO DATABASE ---
         Address newAddr = new Address();
-        newAddr.setUser(user);
-        newAddr.setFullname(fullname.trim());
+        newAddr.setUser(user);                      // Gán chủ sở hữu địa chỉ
+        newAddr.setFullname(fullname.trim());       // Xóa khoảng trắng thừa ở hai đầu
         newAddr.setPhone(phone.trim());
         newAddr.setProvince(province.trim());
         newAddr.setDistrict(district.trim());
         newAddr.setDetail(detail.trim());
-        newAddr.setDefault(false);
+        newAddr.setDefault(false);                  // Địa chỉ mới thêm lúc checkout không đặt là mặc định ngay
+
+        // Thực hiện lưu xuống DB và trả về đối tượng Address đã có ID (do DB sinh ra)
         return addressDAO.save(newAddr);
     }
 

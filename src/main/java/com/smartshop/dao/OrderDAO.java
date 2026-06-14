@@ -158,10 +158,12 @@ public class OrderDAO {
                     d.setProductName(managed.getName());
                 }
 
-                // Trừ tồn kho
-                int newStock = managed.getStockQuantity() - d.getQuantity();
-                if (newStock < 0) newStock = 0;
-                managed.setStockQuantity(newStock);
+                // Kiểm tra và trừ tồn kho
+                if (managed.getStockQuantity() < d.getQuantity()) {
+                    throw new IllegalStateException(
+                        "Sản phẩm \"" + managed.getName() + "\" chỉ còn " + managed.getStockQuantity() + " sản phẩm trong kho!");
+                }
+                managed.setStockQuantity(managed.getStockQuantity() - d.getQuantity());
             }
 
             // ── BƯỚC 3: Lưu đơn hàng ───────────────────────────
@@ -197,9 +199,11 @@ public class OrderDAO {
                 if (d.getProductName() == null || d.getProductName().isEmpty()) {
                     d.setProductName(managed.getName());
                 }
-                int newStock = managed.getStockQuantity() - d.getQuantity();
-                if (newStock < 0) newStock = 0;
-                managed.setStockQuantity(newStock);
+                if (managed.getStockQuantity() < d.getQuantity()) {
+                    throw new IllegalStateException(
+                        "Sản phẩm \"" + managed.getName() + "\" chỉ còn " + managed.getStockQuantity() + " sản phẩm trong kho!");
+                }
+                managed.setStockQuantity(managed.getStockQuantity() - d.getQuantity());
             }
             em.persist(order);
             em.createQuery("DELETE FROM CartItem ci WHERE ci.id IN :ids")
