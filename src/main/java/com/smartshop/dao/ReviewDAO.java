@@ -9,8 +9,11 @@ import com.smartshop.util.JPAUtil;
 
 import javax.persistence.EntityManager;
 import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -40,6 +43,29 @@ public class ReviewDAO {
                     .setParameter("pid", productId)
                     .getSingleResult();
             return avg != null ? avg : 0.0;
+        } finally {
+            em.close();
+        }
+    }
+
+    /**
+     * Batch: trả về Map<productId, avgRating> cho danh sách sản phẩm, dùng 1 query tránh N+1.
+     */
+    public Map<Long, Double> getAvgRatingBatch(List<Long> productIds) {
+        if (productIds == null || productIds.isEmpty()) return Collections.emptyMap();
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            List<Object[]> rows = em.createQuery(
+                    "SELECT r.product.id, AVG(CAST(r.rating AS double)) " +
+                    "FROM Review r WHERE r.product.id IN :pids GROUP BY r.product.id",
+                    Object[].class)
+                    .setParameter("pids", productIds)
+                    .getResultList();
+            Map<Long, Double> map = new HashMap<>();
+            for (Object[] row : rows) {
+                map.put((Long) row[0], row[1] != null ? (Double) row[1] : 0.0);
+            }
+            return map;
         } finally {
             em.close();
         }

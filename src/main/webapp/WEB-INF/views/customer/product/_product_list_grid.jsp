@@ -43,10 +43,14 @@
                                 </span>
                                 <div class="product-name">${product.name}</div>
                                 <div class="product-rating">
-                                    <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
-                                    <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
-                                    <i class="bi bi-star-half"></i>
-                                    <span>(0)</span>
+                                    <c:set var="avgRating" value="${avgRatingMap[product.id] != null ? avgRatingMap[product.id] : 0}"/>
+                                    <c:forEach begin="1" end="5" var="star">
+                                        <c:choose>
+                                            <c:when test="${star <= avgRating}"><i class="bi bi-star-fill"></i></c:when>
+                                            <c:when test="${star - 0.5 <= avgRating}"><i class="bi bi-star-half"></i></c:when>
+                                            <c:otherwise><i class="bi bi-star"></i></c:otherwise>
+                                        </c:choose>
+                                    </c:forEach>
                                 </div>
                                 <div class="product-price-wrap">
                                     <span class="price-sale">

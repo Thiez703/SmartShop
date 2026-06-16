@@ -1091,9 +1091,20 @@ ul {
     gap: 4px;
 }
 
+.product-rating .bi-star-fill,
+.product-rating .bi-star-half {
+    color: #FFA726;
+    font-size: 12px;
+}
+
+.product-rating .bi-star {
+    color: #ddd;
+    font-size: 12px;
+}
+
 .stars {
     color: #FFA726;
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .product-sold {

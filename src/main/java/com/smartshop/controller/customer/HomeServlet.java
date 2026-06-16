@@ -2,6 +2,7 @@ package com.smartshop.controller.customer;
 
 import com.smartshop.dao.CategoryDAO;
 import com.smartshop.dao.ProductDAO;
+import com.smartshop.dao.ReviewDAO;
 import com.smartshop.entity.Product;
 
 import javax.servlet.ServletException;
@@ -11,6 +12,8 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @WebServlet(name = "HomeServlet", urlPatterns = {"/home"})
 public class HomeServlet extends HttpServlet {
@@ -20,6 +23,7 @@ public class HomeServlet extends HttpServlet {
 
     private final ProductDAO  productDAO  = new ProductDAO();
     private final CategoryDAO categoryDAO = new CategoryDAO();
+    private final ReviewDAO   reviewDAO   = new ReviewDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
@@ -36,8 +40,12 @@ public class HomeServlet extends HttpServlet {
         long totalElements = productDAO.countFiltered(null, null, null, null, null);
         int  totalPages    = (int) Math.ceil((double) totalElements / FEATURED_SIZE);
 
+        List<Long> productIds = products.stream().map(Product::getId).collect(Collectors.toList());
+        Map<Long, Double> avgRatingMap = reviewDAO.getAvgRatingBatch(productIds);
+
         req.setAttribute("products",      products);
         req.setAttribute("saleProducts",  saleProducts);
+        req.setAttribute("avgRatingMap",  avgRatingMap);
         req.setAttribute("categories",    categoryDAO.findAll());
         req.setAttribute("currentPage",   1);
         req.setAttribute("totalPages",    totalPages);
