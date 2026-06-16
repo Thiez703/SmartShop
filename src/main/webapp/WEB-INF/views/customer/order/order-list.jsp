@@ -6,8 +6,8 @@
 <c:set var="extraCss" value="/assets/css/pages/order-list.css" scope="request"/>
 <jsp:include page="/WEB-INF/views/common/header.jsp"/>
 
-<c:set var="ctx"   value="${pageContext.request.contextPath}"/>
-<c:set var="noImg" value="${ctx}/assets/images/no-image.svg"/>
+<c:set var="ctx"   value="${pageContext.request.contextPath}" scope="request"/>
+<c:set var="noImg" value="${ctx}/assets/images/no-image.svg" scope="request"/>
 
 <main class="page-wrapper">
 <div class="container" style="max-width:800px;">

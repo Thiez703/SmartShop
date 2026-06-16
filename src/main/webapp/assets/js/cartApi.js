@@ -1,6 +1,6 @@
 /**
  * cartApi.js — API giỏ hàng dùng chung cho toàn bộ app
- * Include vào footer.jsp trước main.js; sẵn sàng dùng trên mọi trang.
+ * Include vào footer.jsp trước home.js; sẵn sàng dùng trên mọi trang.
  */
 var CartAPI = (function () {
     'use strict';
@@ -20,20 +20,33 @@ var CartAPI = (function () {
     }
 
     /* ── Cập nhật badge giỏ hàng từ server ─────────────────────── */
-    function refreshBadge() {
-        fetch(ctx + '/cart?action=count')
-            .then(function (r) { return r.json(); })
-            .then(function (data) {
-                var badge = document.getElementById('cartCount');
-                if (!badge) return;
-                if (data.count > 0) {
-                    badge.textContent = data.count;
-                    badge.style.display = '';
-                } else {
-                    badge.style.display = 'none';
-                }
-            })
-            .catch(function () {});
+    async function refreshBadge() {
+        try {
+            // Gửi request lấy số lượng sản phẩm
+            const response = await fetch(ctx + "/cart?action=count");
+
+            // Chuyển dữ liệu JSON thành object JavaScript
+            const data = await response.json();
+
+            // Lấy thẻ hiển thị số lượng
+            const badge = document.getElementById("cartCount");
+
+            // Nếu không tìm thấy thẻ thì kết thúc
+            if (badge == null) {
+                return;
+            }
+
+            // Nếu có sản phẩm trong giỏ hàng
+            if (data.count > 0) {
+                badge.textContent = data.count;
+                badge.style.display = "inline";
+            } else {
+                // Nếu không có sản phẩm thì ẩn badge
+                badge.style.display = "none";
+            }
+        } catch (error) {
+            console.error("Lỗi khi cập nhật giỏ hàng:", error);
+        }
     }
 
     /* ── Thêm sản phẩm vào giỏ ─────────────────────────────────── */

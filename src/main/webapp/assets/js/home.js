@@ -85,33 +85,7 @@
 })();
 
 /* ──────────────────────────────────────────────
-   4. PRODUCT TABS (Tất cả / Mới nhất / Bán chạy / Giá tốt)
-   ────────────────────────────────────────────── */
-(function () {
-    const tabBtns = document.querySelectorAll('.tab-btn');
-    tabBtns.forEach(btn => {
-        btn.addEventListener('click', function () {
-            tabBtns.forEach(b => b.classList.remove('active'));
-            this.classList.add('active');
-            const filter = this.dataset.filter;
-        });
-    });
-})();
-
-/* ──────────────────────────────────────────────
-   5. WISHLIST TOGGLE (❤️)
-   ────────────────────────────────────────────── */
-document.addEventListener('click', function (e) {
-    const btn = e.target.closest('.btn-wishlist');
-    if (!btn) return;
-    btn.classList.toggle('active');
-    btn.innerHTML = btn.classList.contains('active')
-        ? '<i class="bi bi-heart-fill"></i>'
-        : '<i class="bi bi-heart"></i>';
-});
-
-/* ──────────────────────────────────────────────
-   6. THÊM VÀO GIỎ HÀNG + TOAST
+   4. THÊM VÀO GIỎ HÀNG + TOAST
    ────────────────────────────────────────────── */
 function showToast(msg, icon) {
     const container = document.getElementById('toast-container');
@@ -146,7 +120,7 @@ function addToCart(e, btn) {
 }
 
 /* ──────────────────────────────────────────────
-   7. BACK TO TOP BUTTON
+   5. BACK TO TOP BUTTON
    ────────────────────────────────────────────── */
 (function () {
     const btn = document.getElementById('backToTop');
@@ -160,7 +134,7 @@ function addToCart(e, btn) {
 })();
 
 /* ──────────────────────────────────────────────
-   8. SKELETON → ẨN sau khi nội dung sẵn sàng
+   6. SKELETON → ẨN sau khi nội dung sẵn sàng
    ────────────────────────────────────────────── */
 (function () {
     const skeletons = document.querySelectorAll('.skeleton-grid');

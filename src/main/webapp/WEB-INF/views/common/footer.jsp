@@ -58,15 +58,15 @@
                 <ul class="footer-links" style="gap:10px;">
                     <li style="display:flex;gap:8px;align-items:flex-start;">
                         <i class="bi bi-geo-alt-fill" style="margin-top:2px;flex-shrink:0;"></i>
-                        <span>FPT Polytechnic, 17 Duy Tân, Hà Nội</span>
+                        <span>FPT Polytechnic, Cái Răng, Cần Thơ</span>
                     </li>
                     <li style="display:flex;gap:8px;align-items:center;">
                         <i class="bi bi-telephone-fill" style="flex-shrink:0;"></i>
-                        <a href="tel:1900xxxx">1900 xxxx</a>
+                        <a href="tel:1900xxxx">0865809287</a>
                     </li>
                     <li style="display:flex;gap:8px;align-items:center;">
                         <i class="bi bi-envelope-fill" style="flex-shrink:0;"></i>
-                        <a href="mailto:support@smartshop.vn">support@smartshop.vn</a>
+                        <a href="mailto:support@smartshop.vn">huynhchithien151@gmail.com</a>
                     </li>
                     <li style="display:flex;gap:8px;align-items:center;">
                         <i class="bi bi-clock-fill" style="flex-shrink:0;"></i>
@@ -81,7 +81,7 @@
     <hr class="footer-divider">
 
     <div class="footer-bottom">
-        &copy; 2024 SmartShop — Mua sắm thông minh &nbsp;|&nbsp;
+        &copy; 2026 SmartShop — Mua sắm thông minh &nbsp;|&nbsp;
         Được xây dựng bởi nhóm sinh viên FPT Polytechnic
     </div>
 </footer>
@@ -104,8 +104,8 @@
 <!-- Cart API — dùng chung cho mọi trang -->
 <script src="${pageContext.request.contextPath}/assets/js/cartApi.js"></script>
 
-<!-- ==================== SMARTSHOP GLOBAL JS ==================== -->
-<script src="${pageContext.request.contextPath}/assets/js/main.js"></script>
+<!-- ==================== HOME PAGE UI JS ==================== -->
+<script src="${pageContext.request.contextPath}/assets/js/home.js"></script>
 
 <!-- Page-specific JS (optional, set by including page) -->
 <c:if test="${not empty extraJs}">

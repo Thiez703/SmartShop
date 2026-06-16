@@ -31,11 +31,10 @@ public class ProductDAO {
 
             // ── BƯỚC 1: Xây câu query ──────────────────────────
             String where = buildWhere(categoryIds, minPrice, maxPrice, minRating, keyword, active);
-            String orderBy = buildOrderBy(sortBy);
 
             // ── BƯỚC 2: Lấy danh sách id theo phân trang ───────
             TypedQuery<Long> idQuery = em.createQuery(
-                    "SELECT p.id FROM Product p " + where + " " + orderBy, Long.class);
+                    buildIdQuery(where, sortBy), Long.class);
             setFilterParams(idQuery, categoryIds, minPrice, maxPrice, minRating, keyword, active);
             idQuery.setFirstResult((page - 1) * pageSize); //Tính số dòng phải bỏ , vd page=3 → (3-1) * 12 = 24 → bỏ qua 24 dòng
             idQuery.setMaxResults(pageSize); // số dòng tếp theo can lay
@@ -424,6 +423,25 @@ public class ProductDAO {
             query.setParameter("keyword", "%" + keyword.toLowerCase() + "%");
     }
 
+    // Hibernate 5 HQL không cho phép subquery trong ORDER BY.
+    // Với "sold" và "rating" phải dùng LEFT JOIN + GROUP BY thay thế.
+    private String buildIdQuery(String where, String sortBy) {
+        if (sortBy == null) sortBy = "";
+        switch (sortBy) {
+            case "sold":
+            case "popular":
+                // LEFT JOIN p.orderDetails, đếm số lượng đơn hàng
+                return "SELECT p.id FROM Product p LEFT JOIN p.orderDetails od "
+                        + where + " GROUP BY p.id ORDER BY COUNT(od) DESC";
+            case "rating":
+                // LEFT JOIN p.reviews (alias rv tránh trùng alias r trong WHERE subquery)
+                return "SELECT p.id FROM Product p LEFT JOIN p.reviews rv "
+                        + where + " GROUP BY p.id ORDER BY COALESCE(AVG(CAST(rv.rating AS double)), 0.0) DESC";
+            default:
+                return "SELECT p.id FROM Product p " + where + " " + buildOrderBy(sortBy);
+        }
+    }
+
     // đã hiểu
     private String buildOrderBy(String sortBy) {
         if (sortBy == null) return "ORDER BY p.createdAt DESC";
@@ -436,13 +454,6 @@ public class ProductDAO {
             case "price_desc":
             case "price-desc":
                 return "ORDER BY p.price DESC";
-            case "rating":
-                return "ORDER BY (SELECT COALESCE(AVG(CAST(r.rating AS double)), 0.0) " +
-                        "FROM Review r WHERE r.product.id = p.id) DESC";
-            case "sold":
-            case "popular":
-                return "ORDER BY (SELECT COUNT(od) FROM OrderDetail od " +
-                        "WHERE od.product.id = p.id) DESC";
             case "name":
                 return "ORDER BY p.name ASC";
             default:

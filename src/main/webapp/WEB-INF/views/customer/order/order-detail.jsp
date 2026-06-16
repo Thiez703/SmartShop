@@ -5,8 +5,8 @@
 <c:set var="extraCss" value="/assets/css/pages/order-detail.css" scope="request"/>
 <jsp:include page="/WEB-INF/views/common/header.jsp"/>
 
-<c:set var="ctx"   value="${pageContext.request.contextPath}"/>
-<c:set var="noImg" value="${ctx}/assets/images/no-image.svg"/>
+<c:set var="ctx"   value="${pageContext.request.contextPath}" scope="request"/>
+<c:set var="noImg" value="${ctx}/assets/images/no-image.svg" scope="request"/>
 <c:set var="s"     value="${order.status}"/>
 
 <%-- Tính class cho từng bước của stepper dựa trên trạng thái đơn hàng --%>

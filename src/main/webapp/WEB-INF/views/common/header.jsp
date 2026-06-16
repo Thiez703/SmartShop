@@ -52,18 +52,18 @@
 
             <!-- Search bar (desktop) -->
             <div class="nav-search-wrap d-none d-lg-block">
-                <form class="nav-search" action="${pageContext.request.contextPath}/search" method="get">
-                    <input type="text" name="q" placeholder="Tìm kiếm sản phẩm..."
-                           value="${param.q}" autocomplete="off">
+                <form class="nav-search" action="${pageContext.request.contextPath}/products" method="get">
+                    <input type="text" name="keyword" placeholder="Tìm kiếm sản phẩm..."
+                           value="${param.keyword}" autocomplete="off">
                     <button type="submit" class="nav-search-btn" aria-label="Tìm kiếm"><i class="bi bi-search"></i></button>
                 </form>
             </div>
 
             <!-- Search bar (mobile only — inside collapse) -->
             <div class="nav-search-mobile d-block d-lg-none">
-                <form class="nav-search" action="${pageContext.request.contextPath}/search" method="get">
-                    <input type="text" name="q" placeholder="Tìm kiếm sản phẩm..."
-                           value="${param.q}" autocomplete="off">
+                <form class="nav-search" action="${pageContext.request.contextPath}/products" method="get">
+                    <input type="text" name="keyword" placeholder="Tìm kiếm sản phẩm..."
+                           value="${param.keyword}" autocomplete="off">
                     <button type="submit" class="nav-search-btn" aria-label="Tìm kiếm"><i class="bi bi-search"></i></button>
                 </form>
             </div>
