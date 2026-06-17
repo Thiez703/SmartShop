@@ -34,12 +34,15 @@ public class CartServlet extends HttpServlet {
 
         switch (action) {
             case "count":
+                // Lấy số lượng sản phẩm trong giỏ hàng
                 handleGetCount(resp, sessionUser);
                 break;
             case "preview":
+                // Lấy thông tin xem trước nhanh giỏ hàng
                 handleGetPreview(resp, sessionUser);
                 break;
             default:
+                // Hiển thị trang giỏ hàng chi tiết
                 renderCartPage(req, resp, sessionUser);
                 break;
         }
@@ -55,16 +58,16 @@ public class CartServlet extends HttpServlet {
         if (action == null) action = "";
 
         switch (action) {
-            case "add":
+            case "add": // Thêm sản phẩm vào giỏ hàng
                 handleAdd(req, resp, sessionUser);
                 break;
-            case "update":
+            case "update": // Cập nhật số lượng sản phẩm trong giỏ
                 handleUpdate(req, resp, sessionUser);
                 break;
-            case "remove":
+            case "remove": // Xóa sản phẩm khỏi giỏ hàng
                 handleRemove(req, resp, sessionUser);
                 break;
-            default:
+            default: // Chuyển hướng về trang giỏ hàng nếu action không hợp lệ
                 resp.sendRedirect(req.getContextPath() + "/cart");
         }
     }
@@ -153,7 +156,7 @@ public class CartServlet extends HttpServlet {
 
         if (productId != null && quantity > 0) {
             Product product = productDAO.findById(productId);
-            
+
             // Kiểm tra tồn kho
             if (product != null && product.getStockQuantity() < quantity) {
                 sendAddError(req, resp, product);
@@ -163,7 +166,13 @@ public class CartServlet extends HttpServlet {
             }
         }
 
-        handlePostRedirect(req, resp);
+        // AJAX (cartApi.js addItem) → trả 200 để JS gọi refreshBadge
+        // Non-AJAX (buyNow form submit) → redirect theo param hoặc Referer
+        if ("XMLHttpRequest".equals(req.getHeader("X-Requested-With"))) {
+            resp.setStatus(HttpServletResponse.SC_OK);
+        } else {
+            handlePostRedirect(req, resp);
+        }
     }
 
     /**

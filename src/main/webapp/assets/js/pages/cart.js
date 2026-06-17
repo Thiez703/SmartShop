@@ -107,12 +107,12 @@ document.querySelectorAll('.btn-delete').forEach(function(btn) {
 });
 
 // ── Checkout: tạo GET form với danh sách selectedItems đã tick ────
-function doCheckout() {
-    var checked = document.querySelectorAll('input[name="selectedItems"]:checked');
-    if (checked.length === 0) {
-        alert('Vui lòng chọn ít nhất 1 sản phẩm để thanh toán.');
-        return;
-    }
+    function doCheckout() {
+        var checked = document.querySelectorAll('input[name="selectedItems"]:checked');
+        if (checked.length === 0) {
+            alert('Vui lòng chọn ít nhất 1 sản phẩm để thanh toán.');
+            return;
+        }
     
     // Lấy context path từ meta tag hoặc từ biến ctx cục bộ (nếu có)
     var ctxPath = (document.querySelector('meta[name="ctx"]') || {}).content || '';

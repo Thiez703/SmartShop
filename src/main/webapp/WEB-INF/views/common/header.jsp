@@ -116,10 +116,8 @@
                     <a href="${pageContext.request.contextPath}/cart"
                        class="nav-icon-btn" title="Giỏ hàng">
                         <i class="bi bi-cart3"></i>
-                        <span class="nav-badge" id="cartCount"
-                              style="${cartItemCount > 0 ? '' : 'display:none'}">
-                            ${not empty cartItemCount ? cartItemCount : 0}
-                        </span>
+                        <span class="nav-badge ${cartItemCount > 0 ? '' : 'd-none'}"
+                              id="cartCount">${not empty cartItemCount ? cartItemCount : 0}</span>
                     </a>
 
                     <div class="mini-cart-dropdown" id="miniCartDropdown">
