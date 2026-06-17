@@ -2,7 +2,7 @@
 <%@ taglib prefix="c"   uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fn"  uri="http://java.sun.com/jsp/jstl/functions" %>
 <div class="card-box">
-    <div style="overflow-x:auto;">
+    <div class="table-responsive">
         <table class="admin-table">
             <thead><tr><th>#</th><th>Avatar</th><th>Họ và tên</th><th>Email</th><th>Vai trò</th><th>Trạng thái</th><th>Ngày tạo</th><th>Hành động</th></tr></thead>
             <tbody>

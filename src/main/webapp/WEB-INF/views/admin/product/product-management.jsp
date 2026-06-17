@@ -12,8 +12,9 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/style.css">
-<link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/admin/admin-sidebar.css">
-<link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/admin/product-management.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/admin/admin-sidebar.css?v=2">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/admin/admin-global.css?v=2">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/admin/product-management.css?v=2">
 </head>
 <body>
 <div class="admin-layout">
@@ -54,3 +55,4 @@
 <script src="${pageContext.request.contextPath}/assets/js/admin/product-management.js"></script>
 </body>
 </html>
+

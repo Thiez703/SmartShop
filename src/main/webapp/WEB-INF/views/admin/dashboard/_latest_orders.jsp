@@ -6,7 +6,7 @@
         <div class="section-heading mb-0"><i class="bi bi-receipt text-primary"></i>Đơn hàng mới nhất</div>
         <a href="${pageContext.request.contextPath}/admin/orders" class="btn-view-all">Xem tất cả <i class="bi bi-arrow-right"></i></a>
     </div>
-    <div style="overflow-x:auto;">
+    <div class="table-responsive">
         <table class="admin-table">
             <thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Tổng tiền</th><th>Trạng thái</th><th>Hành động</th></tr></thead>
             <tbody>

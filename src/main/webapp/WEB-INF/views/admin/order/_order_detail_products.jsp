@@ -5,7 +5,7 @@
     <div class="detail-section-title">
         <i class="bi bi-box-seam text-primary"></i>Sản phẩm đặt hàng
     </div>
-    <div style="overflow-x:auto;">
+    <div class="table-responsive">
         <table class="admin-table">
             <thead>
                 <tr>

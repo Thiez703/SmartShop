@@ -5,7 +5,7 @@
         <div class="section-heading mb-0"><i class="bi bi-trophy text-primary"></i>Top bán chạy</div>
         <a href="${pageContext.request.contextPath}/admin/reports" class="btn-view-all">Chi tiết</a>
     </div>
-    <div style="padding:16px 20px;">
+    <div class="top-products-list">
         <c:forEach var="p" items="${topProducts}" varStatus="loop">
         <div class="top-prod-item">
             <div class="top-prod-img">

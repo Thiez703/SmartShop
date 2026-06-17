@@ -29,9 +29,7 @@ public class AdminReportServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
-        String tab = req.getParameter("tab");
-        if (tab == null || tab.isEmpty()) tab = "revenue";
-        req.setAttribute("tab", tab);
+
 
         // ── Năm lọc ──────────────────────────────────────
         int year = LocalDate.now().getYear();
