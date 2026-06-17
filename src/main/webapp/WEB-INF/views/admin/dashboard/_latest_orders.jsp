@@ -27,7 +27,7 @@
                         </c:choose>
                     </td>
                     <td>
-                        <a href="${pageContext.request.contextPath}/admin/orders?action=view&id=${o.id}" class="btn-icon text-secondary" title="Xem">
+                        <a href="${pageContext.request.contextPath}/admin/orders?id=${o.id}" class="btn-icon text-secondary" title="Xem">
                             <i class="bi bi-eye"></i>
                         </a>
                     </td>

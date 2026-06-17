@@ -1,6 +1,6 @@
 (function() {
     'use strict';
-    var ctx = (document.querySelector('meta[name="ctx"]') || {content: ''}).content;
+    var ctx = window.__adminCtx || (document.querySelector('meta[name="ctx"]') || {content: ''}).content;
     var btn = document.getElementById('adminNotifBtn');
     var dropdown = document.getElementById('adminNotifDropdown');
     var badge = document.getElementById('adminNotifBadge');

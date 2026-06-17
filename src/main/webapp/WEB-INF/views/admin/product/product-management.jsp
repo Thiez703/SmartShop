@@ -19,7 +19,7 @@
 <div class="admin-layout">
     <button class="admin-sidebar-toggle"
             onclick="document.getElementById('adminSidebar').classList.toggle('open')"
-            style="display:none;position:fixed;top:14px;left:14px;z-index:1100;background:#1a1a2e;color:#fff;border:none;border-radius:8px;width:38px;height:38px;align-items:center;justify-content:center;font-size:18px;cursor:pointer;">
+            aria-label="Menu">
         <i class="bi bi-list"></i>
     </button>
     <jsp:include page="/WEB-INF/views/admin/layout/admin-sidebar.jsp"/>
@@ -50,6 +50,7 @@
 <!-- Gọi file chứa mã nguồn của các Modal Thêm mới và Chỉnh sửa sản phẩm -->
 <jsp:include page="_product_modals.jsp"/>
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="${pageContext.request.contextPath}/assets/js/admin/product-management.js"></script>
 </body>
 </html>

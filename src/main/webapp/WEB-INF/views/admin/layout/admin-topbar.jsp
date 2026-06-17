@@ -50,4 +50,5 @@
     </div>
 </div>
 
+<script>var __adminCtx = '${pageContext.request.contextPath}';</script>
 <script src="${pageContext.request.contextPath}/assets/js/admin/admin-topbar.js"></script>

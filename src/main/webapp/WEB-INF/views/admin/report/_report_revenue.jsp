@@ -39,7 +39,7 @@
                         <c:when test="${nonCancelledCount > 0}">
                             <fmt:formatNumber value="${totalRevenue / nonCancelledCount}" pattern="#,###"/>₫
                         </c:when>
-                        <otherwise>—</c:otherwise>
+                        <c:otherwise>—</c:otherwise>
                     </c:choose>
                 </div>
                 <div class="stat-label"><i class="bi bi-calculator me-1"></i>Trung bình/đơn</div>
