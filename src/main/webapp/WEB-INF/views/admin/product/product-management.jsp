@@ -29,9 +29,9 @@
         <c:set var="topbarTitle" value="Quản lý sản phẩm" scope="request"/>
         <c:set var="topbarIcon"  value="bi bi-box-seam" scope="request"/>
         <c:set var="topbarExtra" scope="request">
-            <button class="btn-add" data-bs-toggle="modal" data-bs-target="#addModal">
+            <a href="${pageContext.request.contextPath}/admin/products?action=add" class="btn-add" style="text-decoration:none;display:inline-flex;align-items:center;">
                 <i class="bi bi-plus-lg me-1"></i>Thêm sản phẩm
-            </button>
+            </a>
         </c:set>
         <jsp:include page="/WEB-INF/views/admin/layout/admin-topbar.jsp"/>
 
@@ -48,11 +48,7 @@
     </div>
 </div>
 
-<!-- Gọi file chứa mã nguồn của các Modal Thêm mới và Chỉnh sửa sản phẩm -->
-<jsp:include page="_product_modals.jsp"/>
-
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="${pageContext.request.contextPath}/assets/js/admin/product-management.js"></script>
 </body>
 </html>
 

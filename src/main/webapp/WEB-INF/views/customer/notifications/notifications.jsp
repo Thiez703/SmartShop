@@ -2,13 +2,13 @@
 <%@ taglib prefix="c"   uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fn"  uri="http://java.sun.com/jsp/jstl/functions" %>
 <c:set var="pageTitle" value="Thông báo — SmartShop" scope="request"/>
-<c:set var="extraCss"  value="/assets/css/pages/notifications.css" scope="request"/>
-<c:set var="extraJs"   value="/assets/js/pages/notifications.js"  scope="request"/>
+<c:set var="extraCss"  value="/assets/css/pages/notifications.css?v=2.0" scope="request"/>
+<c:set var="extraJs"   value="/assets/js/pages/notifications.js?v=2.0"  scope="request"/>
 <jsp:include page="/WEB-INF/views/common/header.jsp"/>
 
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 
-<main class="page-wrapper" style="background:#f8f9fc; padding-top: 30px; padding-bottom: 50px; min-height: 80vh;">
+<main class="page-wrapper" style="background: radial-gradient(circle at top, #ffffff, #f8f9fc); padding-top: 30px; padding-bottom: 50px; min-height: 80vh;">
 <div class="container" style="max-width:760px;">
 
     <div class="d-flex align-items-center justify-content-between mb-4">
@@ -77,7 +77,7 @@
             </c:when>
             <c:otherwise>
                 <div class="text-center py-5" style="background:#fff; border-radius:16px; box-shadow:0 4px 15px rgba(0,0,0,0.02); padding: 60px 20px;">
-                    <i class="bi bi-bell-slash" style="font-size:64px;color:#cbd5e1;display:block;margin-bottom:16px;"></i>
+                    <i class="bi bi-bell-slash empty-bell-icon" style="font-size:64px;color:#cbd5e1;display:block;margin-bottom:16px;"></i>
                     <h4 style="font-weight:700;color:#1e293b;margin-bottom:8px;">Chưa có thông báo nào</h4>
                     <p style="color:#64748b;margin-bottom:24px;font-size:15px;">Các cập nhật về đơn hàng và ưu đãi sẽ xuất hiện tại đây.</p>
                     <a href="${ctx}/products" class="btn btn-primary"

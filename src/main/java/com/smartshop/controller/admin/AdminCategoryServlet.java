@@ -20,6 +20,25 @@ public class AdminCategoryServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         req.setCharacterEncoding("UTF-8");
+        String action = req.getParameter("action");
+        
+        if ("edit".equals(action)) {
+            try {
+                long id = Long.parseLong(req.getParameter("id"));
+                Category category = categoryDAO.findById(id);
+                if (category == null) {
+                    resp.sendRedirect(req.getContextPath() + "/admin/categories?error=not_found");
+                    return;
+                }
+                req.setAttribute("category", category);
+                req.getRequestDispatcher("/WEB-INF/views/admin/category/edit-category.jsp").forward(req, resp);
+                return;
+            } catch (Exception e) {
+                resp.sendRedirect(req.getContextPath() + "/admin/categories?error=server_error");
+                return;
+            }
+        }
+
         List<Category> categories = categoryDAO.findAll();
         req.setAttribute("categories", categories);
         req.getRequestDispatcher("/WEB-INF/views/admin/category/category-management.jsp").forward(req, resp);

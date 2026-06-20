@@ -1,133 +1,208 @@
 "use strict";
 
 /* ──────────────────────────────────────────────
-   1. NAVBAR SHADOW KHI SCROLL
+   1. ĐỔ BÓNG THANH MENU KHI CUỘN TRANG
    ────────────────────────────────────────────── */
 (function () {
-    const nav = document.getElementById('mainNav');
+    let nav = document.getElementById('mainNav');
     if (!nav) return;
-    const onScroll = () => {
-        nav.classList.toggle('scrolled', window.scrollY > 10);
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
+    
+    // Bắt sự kiện cuộn chuột
+    window.addEventListener('scroll', function() {
+        // Nếu cuộn xuống quá 10px thì thêm class 'scrolled' để đổ bóng
+        if (window.scrollY > 10) {
+            nav.classList.add('scrolled');
+        } else {
+            nav.classList.remove('scrolled');
+        }
+    });
 })();
 
 /* ──────────────────────────────────────────────
-   2. HERO SLIDER — tự động 3 giây, prev/next, dots
+   2. TRÌNH CHIẾU ẢNH CHẠY TỰ ĐỘNG (HERO SLIDER)
    ────────────────────────────────────────────── */
 (function () {
-    const slides = document.querySelectorAll('.slide');
-    const dots   = document.querySelectorAll('.dot');
-    if (!slides.length) return;
+    let slides = document.querySelectorAll('.slide');
+    let dots = document.querySelectorAll('.dot');
+    if (slides.length === 0) return;
 
-    let current   = 0;
-    let autoTimer = null;
+    let current = 0; // Vị trí ảnh hiện tại
+    let autoTimer = null; // Bộ đếm thời gian
 
-    function goTo(n) {
+    // Hàm chuyển đến một ảnh cụ thể
+    function goTo(index) {
+        // Tắt ảnh cũ
         slides[current].classList.remove('active');
         dots[current].classList.remove('active');
-        current = (n + slides.length) % slides.length;
+        
+        // Tính toán vị trí ảnh mới (xoay vòng nếu quá giới hạn)
+        current = (index + slides.length) % slides.length;
+        
+        // Bật ảnh mới
         slides[current].classList.add('active');
         dots[current].classList.add('active');
     }
 
+    // Tự động chuyển ảnh sau mỗi 3 giây
     function startAuto() {
-        autoTimer = setInterval(() => goTo(current + 1), 3000);
+        autoTimer = setInterval(function() {
+            goTo(current + 1);
+        }, 3000);
     }
+
+    // Khi người dùng tự bấm thì đặt lại thời gian để không bị chuyển ảnh ngay lập tức
     function resetAuto() {
         clearInterval(autoTimer);
         startAuto();
     }
 
-    // Nút prev / next
-    const btnPrev = document.querySelector('.slider-prev');
-    const btnNext = document.querySelector('.slider-next');
-    if (btnPrev) btnPrev.addEventListener('click', () => { goTo(current - 1); resetAuto(); });
-    if (btnNext) btnNext.addEventListener('click', () => { goTo(current + 1); resetAuto(); });
+    // Sự kiện Nút bấm Trái / Phải
+    let btnPrev = document.querySelector('.slider-prev');
+    let btnNext = document.querySelector('.slider-next');
+    
+    if (btnPrev) {
+        btnPrev.addEventListener('click', function() {
+            goTo(current - 1);
+            resetAuto();
+        });
+    }
+    
+    if (btnNext) {
+        btnNext.addEventListener('click', function() {
+            goTo(current + 1);
+            resetAuto();
+        });
+    }
 
-    // Dots
-    dots.forEach((dot, i) => {
-        dot.addEventListener('click', () => { goTo(i); resetAuto(); });
+    // Sự kiện khi bấm vào các dấu chấm tròn bên dưới
+    dots.forEach(function(dot, i) {
+        dot.addEventListener('click', function() {
+            goTo(i);
+            resetAuto();
+        });
     });
 
-    // Khởi động
+    // Khởi động chạy lần đầu tiên
     goTo(0);
     startAuto();
 })();
 
 /* ──────────────────────────────────────────────
-   3. FLASH SALE — COUNTDOWN TIMER
+   3. ĐỒNG HỒ ĐẾM NGƯỢC (FLASH SALE)
    ────────────────────────────────────────────── */
 (function () {
-    const elH = document.getElementById('cd-h');
-    const elM = document.getElementById('cd-m');
-    const elS = document.getElementById('cd-s');
+    let elH = document.getElementById('cd-h'); // Giờ
+    let elM = document.getElementById('cd-m'); // Phút
+    let elS = document.getElementById('cd-s'); // Giây
     if (!elH) return;
 
-    // Kết thúc vào 23:59:59 hôm nay
-    const end = new Date();
+    // Đặt thời gian kết thúc là 23:59:59 đêm nay
+    let end = new Date();
     end.setHours(23, 59, 59, 999);
 
-    function pad(n) { return String(n).padStart(2, '0'); }
+    // Thêm số 0 vào trước nếu số < 10 (ví dụ: 9 -> 09)
+    function pad(n) { 
+        return String(n).padStart(2, '0'); 
+    }
 
+    // Hàm đếm ngược chạy mỗi giây
     function tick() {
-        const diff = end - Date.now();
-        if (diff <= 0) { elH.textContent = '00'; elM.textContent = '00'; elS.textContent = '00'; return; }
-        const h = Math.floor(diff / 3_600_000);
-        const m = Math.floor((diff % 3_600_000) / 60_000);
-        const s = Math.floor((diff % 60_000) / 1_000);
+        // Tính khoảng cách giữa thời gian hiện tại và lúc kết thúc (tính bằng mili-giây)
+        let diff = end - Date.now();
+        
+        // Nếu đã hết giờ
+        if (diff <= 0) { 
+            elH.textContent = '00'; 
+            elM.textContent = '00'; 
+            elS.textContent = '00'; 
+            return; 
+        }
+        
+        // Chuyển đổi mili-giây sang Giờ, Phút, Giây
+        let h = Math.floor(diff / 3600000);
+        let m = Math.floor((diff % 3600000) / 60000);
+        let s = Math.floor((diff % 60000) / 1000);
+        
+        // Hiển thị ra màn hình
         elH.textContent = pad(h);
         elM.textContent = pad(m);
         elS.textContent = pad(s);
     }
+    
+    // Khởi động đồng hồ
     tick();
     setInterval(tick, 1000);
 })();
 
 /* ──────────────────────────────────────────────
-   4. THÊM VÀO GIỎ HÀNG + TOAST
+   4. THÊM VÀO GIỎ HÀNG VÀ HIỆN THÔNG BÁO (TOAST)
    ────────────────────────────────────────────── */
+
+// Hàm tạo thông báo nhỏ hiện lên ở góc màn hình
 function showToast(msg, icon) {
-    const container = document.getElementById('toast-container');
-    const toast = document.createElement('div');
+    let container = document.getElementById('toast-container');
+    let toast = document.createElement('div');
     toast.className = 'toast-item';
     toast.innerHTML = (icon || '✅') + ' ' + msg;
+    
     container.appendChild(toast);
-    requestAnimationFrame(() => {
-        requestAnimationFrame(() => toast.classList.add('show'));
-    });
-    setTimeout(() => {
+    
+    // Hiện thông báo ra (dùng setTimeout nhỏ để có hiệu ứng trượt)
+    setTimeout(function() {
+        toast.classList.add('show');
+    }, 10);
+    
+    // Tự động tắt thông báo sau 2 giây
+    setTimeout(function() {
         toast.classList.remove('show');
-        setTimeout(() => toast.remove(), 350);
+        // Xóa hoàn toàn khỏi HTML sau khi hiệu ứng mờ kết thúc
+        setTimeout(function() {
+            toast.remove();
+        }, 350);
     }, 2000);
 }
 
-// Dùng cho home.jsp: onclick="addToCart(event, this)"
-function addToCart(e, btn) {
-    if (e) e.stopPropagation();
+// Hàm này được gọi khi bấm nút "Thêm vào giỏ" trên HTML: onclick="addToCart(event, this)"
+function addToCart(event, btn) {
+    // Ngăn chặn sự kiện click lan ra ngoài (ví dụ bấm vào thẻ bao ngoài)
+    if (event) {
+        event.stopPropagation();
+    }
     if (!btn) return;
-    const productId   = btn.dataset.id;
-    const productName = btn.dataset.name || 'Sản phẩm';
+    
+    let productId = btn.dataset.id;
+    let productName = btn.dataset.name || 'Sản phẩm';
+    
     if (!productId) return;
-    CartAPI.addItem(productId, 1).then(function (r) {
-        if (!r || r.redirected) return;
-        if (!r.ok) {
-            showToast(r.error || 'Không thể thêm vào giỏ hàng', '❌');
+    
+    // Gọi API để lưu vào database
+    CartAPI.addItem(productId, 1).then(function (result) {
+        if (!result || result.redirected) return;
+        
+        // Nếu Server báo lỗi
+        if (!result.ok) {
+            showToast(result.error || 'Không thể thêm vào giỏ hàng', '❌');
             return;
         }
+        
+        // Nếu thành công
         showToast(productName + ' đã được thêm vào giỏ!');
     });
 }
 
 /* ──────────────────────────────────────────────
-   6. SKELETON → ẨN sau khi nội dung sẵn sàng
+   5. BỘ XƯƠNG GIẢ (SKELETON) — ẨN KHI ĐÃ TẢI XONG
    ────────────────────────────────────────────── */
 (function () {
-    const skeletons = document.querySelectorAll('.skeleton-grid');
-    const realGrid  = document.querySelector('.real-product-grid');
-    if (!skeletons.length || !realGrid) return;
-    // Nếu server trả về sản phẩm thật → ẩn skeleton ngay
+    let skeletons = document.querySelectorAll('.skeleton-grid');
+    let realGrid = document.querySelector('.real-product-grid');
+    if (skeletons.length === 0 || !realGrid) return;
+    
+    // Nếu server đã trả về được các sản phẩm thật (nhúng sẵn bằng thẻ JSP)
+    // thì ta tiến hành ẩn mấy khung xám xám nhấp nháy đi.
     if (realGrid.children.length > 0) {
-        skeletons.forEach(s => s.style.display = 'none');
+        skeletons.forEach(function(skeleton) {
+            skeleton.style.display = 'none';
+        });
     }
 })();

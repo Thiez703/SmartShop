@@ -14,6 +14,8 @@
 
 <main class="page-wrapper">
 <div class="container">
+    <form id="cartForm" method="GET" action="${ctx}/checkout"
+          onsubmit="if(!this.querySelectorAll('input[name=selectedItems]:checked').length){alert('Vui lòng chọn ít nhất 1 sản phẩm để thanh toán.');return false;}">
     <div class="row g-4">
 
         <!-- CỘT TRÁI (8/12): danh sách sản phẩm -->
@@ -50,6 +52,7 @@
         </div>
 
     </div>
+    </form>
 </div>
 </main>
 

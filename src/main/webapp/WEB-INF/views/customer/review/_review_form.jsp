@@ -1,7 +1,8 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 
-<form id="reviewForm" enctype="multipart/form-data">
+<c:if test="${not reviewSuccess}">
+<form id="reviewForm" method="POST" action="${ctx}/review" enctype="multipart/form-data">
     <!-- Hidden fields -->
     <input type="hidden" name="productId" value="${product.id}">
     <input type="hidden" name="orderId"   value="${orderId}">
@@ -59,7 +60,8 @@
     </div>
 
     <!-- Submit -->
-    <button type="button" class="btn-submit" id="btnSubmit" onclick="submitReview()">
+    <button type="submit" class="btn-submit" id="btnSubmit">
         <i class="bi bi-send me-1"></i>Gửi đánh giá
     </button>
 </form>
+</c:if>

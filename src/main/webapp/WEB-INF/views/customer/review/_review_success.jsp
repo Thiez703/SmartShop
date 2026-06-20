@@ -2,7 +2,7 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 
 <!-- Success state -->
-<div id="successState" style="display:none;text-align:center;padding:32px 0 8px;">
+<div id="successState" style="text-align:center;padding:32px 0 8px;${reviewSuccess ? '' : 'display:none;'}">
     <div style="font-size:52px;margin-bottom:16px;">✅</div>
     <div style="font-size:18px;font-weight:700;color:var(--text);margin-bottom:8px;">
         Đánh giá của bạn đã được gửi thành công!

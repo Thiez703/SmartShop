@@ -50,19 +50,9 @@
                         </c:choose>
                     </td>
                     <td style="white-space:nowrap;">
-                        <button class="btn-icon-edit"
-                                data-bs-toggle="modal"
-                                data-bs-target="#editModal"
-                                data-id="${p.id}"
-                                data-name="${p.name}"
-                                data-price="${p.price}"
-                                data-stock="${p.stockQuantity}"
-                                data-category="${p.category.id}"
-                                data-active="${p.active}"
-                                onclick="fillEditProduct(this, ${p.id})"
-                                title="Sửa">
+                        <a href="${pageContext.request.contextPath}/admin/products?action=edit&id=${p.id}" class="btn-icon-edit" title="Sửa" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;">
                             <i class="bi bi-pencil-square"></i>
-                        </button>
+                        </a>
                         <form method="post"
                                 action="${pageContext.request.contextPath}/admin/products"
                                 accept-charset="UTF-8"

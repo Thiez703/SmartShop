@@ -1,175 +1,219 @@
 (function() {
     'use strict';
 
-    // Chuyển trang (Phân trang)
-    window.goPage = (p) => {
-        const url = new URL(window.location.href);
-        url.searchParams.set('page', p);
+    // 1. Hàm giúp đổi trang (Phân trang)
+    // Khi bấm vào số trang, nó sẽ đổi địa chỉ URL và tải lại trang web
+    window.goPage = function(pageNumber) {
+        // Lấy đường link hiện tại của trình duyệt
+        let url = new URL(window.location.href);
+        // Thay đổi hoặc thêm tham số 'page' vào link
+        url.searchParams.set('page', pageNumber);
+        // Chuyển hướng sang link mới
         window.location.href = url.toString();
     };
 
-    // Định dạng tiền tệ
-    window.fmtPrice = (val) => parseInt(val).toLocaleString('vi-VN') + ' ₫';
+    // 2. Hàm định dạng tiền tệ sang chuẩn Việt Nam (ví dụ: 10000 -> 10.000 ₫)
+    window.fmtPrice = function(value) {
+        return parseInt(value).toLocaleString('vi-VN') + ' ₫';
+    };
 
-    // Đồng bộ 2 thanh kéo giá (min/max) và hiển thị thanh màu
+    // 3. Hàm đồng bộ thanh trượt giá (Dual Range Slider)
     function syncDualRange(minId, maxId, labelId, fillId) {
-        const min = document.getElementById(minId);
-        const max = document.getElementById(maxId);
-        const label = document.getElementById(labelId);
-        const fill = document.getElementById(fillId);
-        
-        if (!min || !max) return;
+        let minInput = document.getElementById(minId);
+        let maxInput = document.getElementById(maxId);
+        let label = document.getElementById(labelId);
+        let fill = document.getElementById(fillId);
 
-        let minVal = parseInt(min.value);
-        let maxVal = parseInt(max.value);
-        const maxAllowed = parseInt(min.max);
-
-        if (minVal > maxVal) { 
-            max.value = minVal; 
-            maxVal = minVal; 
+        // Nếu không tìm thấy các thanh kéo trên giao diện thì dừng lại
+        if (!minInput || !maxInput) {
+            return;
         }
 
+        let minVal = parseInt(minInput.value);
+        let maxVal = parseInt(maxInput.value);
+        let maxAllowed = parseInt(minInput.max);
+
+        // Chặn không cho người dùng kéo giá trị Min vượt quá Max
+        if (minVal > maxVal) {
+            maxVal = minVal;
+            maxInput.value = minVal;
+        }
+
+        // Cập nhật dòng chữ hiển thị giá (ví dụ: 0 ₫ - 500.000 ₫)
         if (label) {
-            const maxText = maxVal >= maxAllowed ? `${window.fmtPrice(maxVal)}+` : window.fmtPrice(maxVal);
-            label.textContent = `${window.fmtPrice(minVal)} — ${maxText}`;
+            let maxText = window.fmtPrice(maxVal);
+            // Nếu kéo kịch kim thì thêm dấu + (ví dụ: 5.000.000 ₫+)
+            if (maxVal >= maxAllowed) {
+                maxText = maxText + '+';
+            }
+            label.textContent = window.fmtPrice(minVal) + ' — ' + maxText;
         }
 
+        // Cập nhật thanh màu xanh ở giữa 2 cục kéo
         if (fill) {
-            const pctMin = (minVal / maxAllowed) * 100;
-            const pctMax = (maxVal / maxAllowed) * 100;
-            fill.style.left = `${pctMin}%`;
-            fill.style.width = `${pctMax - pctMin}%`;
+            let percentMin = (minVal / maxAllowed) * 100;
+            let percentMax = (maxVal / maxAllowed) * 100;
+            fill.style.left = percentMin + '%';
+            fill.style.width = (percentMax - percentMin) + '%';
         }
     }
 
-    // Cập nhật khoảng giá giao diện Desktop
-    window.updatePriceLabel = () => syncDualRange('minPrice', 'maxPrice', 'priceLabel', 'priceRangeFill');
+    // Gắn hàm cho giao diện máy tính và điện thoại để gọi dễ dàng ở file HTML (oninput)
+    window.updatePriceLabel = function() {
+        syncDualRange('minPrice', 'maxPrice', 'priceLabel', 'priceRangeFill');
+    };
+    window.updatePriceLabelMobile = function() {
+        syncDualRange('minPriceMobile', 'maxPriceMobile', 'priceLabelMobile', 'priceRangeFillMobile');
+    };
 
-    // Cập nhật khoảng giá giao diện Mobile
-    window.updatePriceLabelMobile = () => syncDualRange('minPriceMobile', 'maxPriceMobile', 'priceLabelMobile', 'priceRangeFillMobile');
-
-    // Thu thập giá trị lọc để xây dựng URL mới
-    function buildFilterUrl(filterCard, minPriceId, maxPriceId) {
-        const url = new URL(window.location.href);
-
-        url.searchParams.delete('categoryId');
-        filterCard.querySelectorAll('input[type="checkbox"]:checked').forEach(cb => {
-            if (cb.value) url.searchParams.append('categoryId', cb.value);
-        });
-
-        const minEl = document.getElementById(minPriceId);
-        const maxEl = document.getElementById(maxPriceId);
-        if (minEl) url.searchParams.set('minPrice', minEl.value);
-        if (maxEl) url.searchParams.set('maxPrice', maxEl.value);
-
-        const starRow = filterCard.querySelector('.star-filter-row');
-        const selectedRating = starRow?.dataset.selected;
-        selectedRating ? url.searchParams.set('minRating', selectedRating) : url.searchParams.delete('minRating');
-        
-        url.searchParams.delete('page');
-        return url.toString();
-    }
-
-    // Xử lý checkbox danh mục (Tất cả / Riêng lẻ)
+    // 4. Hàm xử lý logic cho các ô checkbox danh mục
     function initCatCheckboxes(groupSelector) {
-        const allCb = document.querySelector(`${groupSelector}.cat-all`);
-        const specificCbs = document.querySelectorAll(`${groupSelector}:not(.cat-all)`);
+        let allCb = document.querySelector(groupSelector + '.cat-all');
+        let specificCbs = document.querySelectorAll(groupSelector + ':not(.cat-all)');
+        
         if (!allCb || specificCbs.length === 0) return;
 
+        // Nếu người dùng tích vào ô "Tất cả", tự động bỏ chọn các ô khác
         allCb.addEventListener('change', function() {
-            if (this.checked) specificCbs.forEach(cb => cb.checked = false);
-        });
-
-        specificCbs.forEach(cb => {
-            cb.addEventListener('change', function() {
-                if (this.checked) allCb.checked = false;
-                const anyChecked = Array.from(specificCbs).some(o => o.checked);
-                if (!anyChecked) allCb.checked = true;
-            });
-        });
-    }
-
-    // Đổ màu các ngôi sao đánh giá
-    const renderStarRow = (row, val) => {
-        row.querySelectorAll('.filter-star-btn').forEach(btn => {
-            const n = parseInt(btn.dataset.val);
-            const icon = btn.querySelector('i');
-            const isActive = n <= val;
-            
-            icon.className = isActive ? 'bi bi-star-fill' : 'bi bi-star';
-            btn.classList.toggle('lit', isActive);
-        });
-    };
-
-    // Cập nhật nhãn hiển thị số sao đang chọn
-    const updateStarLabel = (row, val) => {
-        const label = row.querySelector('.filter-star-label');
-        if (!label) return;
-        label.textContent = !val ? 'Tất cả' : (val === 5 ? '5 sao' : `${val} sao trở lên`);
-    };
-
-    document.addEventListener('DOMContentLoaded', () => {
-        window.updatePriceLabel();
-        window.updatePriceLabelMobile();
-
-        initCatCheckboxes('.cat-filter');
-        initCatCheckboxes('.cat-filter-m');
-
-        // Gắn sự kiện cho bộ lọc sao
-        document.querySelectorAll('.star-filter-row').forEach(row => {
-            const init = parseInt(row.dataset.selected) || 0;
-            const resetBtn = row.nextElementSibling;
-            
-            renderStarRow(row, init);
-            updateStarLabel(row, init);
-            if (resetBtn && init) resetBtn.classList.add('visible');
-
-            row.querySelectorAll('.filter-star-btn').forEach(btn => {
-                btn.addEventListener('mouseenter', () => renderStarRow(row, parseInt(btn.dataset.val)));
-                btn.addEventListener('mouseleave', () => renderStarRow(row, parseInt(row.dataset.selected) || 0));
-                
-                btn.addEventListener('click', () => {
-                    const val = parseInt(btn.dataset.val);
-                    const cur = parseInt(row.dataset.selected) || 0;
-                    const next = (val === cur) ? 0 : val;
-                    
-                    row.dataset.selected = next || '';
-                    renderStarRow(row, next);
-                    updateStarLabel(row, next);
-                    if (resetBtn) resetBtn.classList.toggle('visible', !!next);
-                });
-            });
-
-            if (resetBtn) {
-                resetBtn.addEventListener('click', function() {
-                    row.dataset.selected = '';
-                    renderStarRow(row, 0);
-                    updateStarLabel(row, 0);
-                    this.classList.remove('visible');
+            if (allCb.checked) {
+                specificCbs.forEach(function(cb) {
+                    cb.checked = false;
                 });
             }
         });
 
-        // Thiết lập sự kiện click cho các nút Áp dụng
-        const setupApplyBtn = (btnId, minId, maxId) => {
-            const btn = document.getElementById(btnId);
-            if (btn) btn.addEventListener('click', function() {
-                window.location.href = buildFilterUrl(this.closest('.filter-card'), minId, maxId);
+        // Nếu người dùng tích vào một ô riêng lẻ, tự động bỏ chọn ô "Tất cả"
+        specificCbs.forEach(function(cb) {
+            cb.addEventListener('change', function() {
+                if (cb.checked) {
+                    allCb.checked = false;
+                }
+                
+                // Nếu tất cả ô riêng lẻ đều bị bỏ chọn, thì tự động tích lại vào ô "Tất cả"
+                let isAnyChecked = Array.from(specificCbs).some(function(item) {
+                    return item.checked;
+                });
+                
+                if (!isAnyChecked) {
+                    allCb.checked = true;
+                }
             });
-        };
-        setupApplyBtn('applyFilterBtn', 'minPrice', 'maxPrice');
-        setupApplyBtn('applyFilterBtnMobile', 'minPriceMobile', 'maxPriceMobile');
+        });
+    }
 
-        // Sự kiện đổi kiểu Sắp xếp (Sort by)
-        const sortSelect = document.getElementById('sortSelect');
+    // 5. Hàm cập nhật màu sắc và chữ cho bộ lọc Đánh giá (Số sao)
+    function updateStarUI(row, val, resetBtn, persist) {
+        // Lưu lại giá trị nếu cần (khi click)
+        if (persist) {
+            row.dataset.selected = val || '';
+            let form = row.closest('form');
+            if (form) {
+                let hiddenInput = form.querySelector('input[name="minRating"]');
+                if (hiddenInput) {
+                    hiddenInput.value = val || '';
+                }
+            }
+            // Hiện/Ẩn nút "Xóa bộ lọc sao"
+            if (resetBtn) {
+                if (val > 0) {
+                    resetBtn.classList.add('visible');
+                } else {
+                    resetBtn.classList.remove('visible');
+                }
+            }
+        }
+        
+        // Cập nhật màu vàng cho ngôi sao
+        let starButtons = row.querySelectorAll('.filter-star-btn');
+        starButtons.forEach(function(btn, index) {
+            let icon = btn.querySelector('i');
+            if (index < val) {
+                // Sáng sao (từ 1 đến giá trị val)
+                icon.className = 'bi bi-star-fill';
+                btn.classList.add('lit');
+            } else {
+                // Tắt sao
+                icon.className = 'bi bi-star';
+                btn.classList.remove('lit');
+            }
+        });
+
+        // Cập nhật chữ hiển thị (ví dụ: "4 sao trở lên")
+        let label = row.querySelector('.filter-star-label');
+        if (label) {
+            if (!val || val === 0) {
+                label.textContent = 'Tất cả';
+            } else if (val === 5) {
+                label.textContent = '5 sao';
+            } else {
+                label.textContent = val + ' sao trở lên';
+            }
+        }
+    }
+
+    // 6. Chạy các hàm khởi tạo sau khi trang web đã tải xong toàn bộ HTML
+    document.addEventListener('DOMContentLoaded', function() {
+        // Khởi tạo thanh giá
+        window.updatePriceLabel();
+        window.updatePriceLabelMobile();
+
+        // Khởi tạo checkbox danh mục
+        initCatCheckboxes('.cat-filter');
+        initCatCheckboxes('.cat-filter-m');
+
+        // Gắn sự kiện (hover, click) cho từng hàng ngôi sao
+        let starRows = document.querySelectorAll('.star-filter-row');
+        starRows.forEach(function(row) {
+            let initVal = parseInt(row.dataset.selected) || 0;
+            let resetBtn = row.nextElementSibling;
+            
+            // Chạy giao diện mặc định lúc mới tải trang
+            updateStarUI(row, initVal, resetBtn, true);
+
+            let starButtons = row.querySelectorAll('.filter-star-btn');
+            starButtons.forEach(function(btn) {
+                // Sự kiện khi chuột lướt vào ngôi sao
+                btn.addEventListener('mouseenter', function() {
+                    let hoverVal = parseInt(btn.dataset.val);
+                    updateStarUI(row, hoverVal, null, false);
+                });
+
+                // Sự kiện khi chuột rời khỏi ngôi sao (trả lại trạng thái đã chọn)
+                btn.addEventListener('mouseleave', function() {
+                    let currentVal = parseInt(row.dataset.selected) || 0;
+                    updateStarUI(row, currentVal, null, false);
+                });
+
+                // Sự kiện khi bấm chọn ngôi sao
+                btn.addEventListener('click', function() {
+                    let clickVal = parseInt(btn.dataset.val);
+                    let currentVal = parseInt(row.dataset.selected) || 0;
+                    
+                    // Nếu bấm lại vào số sao đang chọn, thì hủy chọn (về 0)
+                    let nextVal = (clickVal === currentVal) ? 0 : clickVal;
+                    
+                    updateStarUI(row, nextVal, resetBtn, true);
+                });
+            });
+
+            // Sự kiện nút Hủy (Xóa bộ lọc sao)
+            if (resetBtn) {
+                resetBtn.addEventListener('click', function() {
+                    updateStarUI(row, 0, resetBtn, true);
+                });
+            }
+        });
+
+        // 7. Gắn sự kiện khi thay đổi khung Sắp xếp (Sort by)
+        let sortSelect = document.getElementById('sortSelect');
         if (sortSelect) {
             sortSelect.addEventListener('change', function() {
-                const url = new URL(window.location.href);
+                // Tải lại trang với tham số sortBy mới
+                let url = new URL(window.location.href);
                 url.searchParams.set('sortBy', this.value);
-                url.searchParams.delete('page');
+                url.searchParams.delete('page'); // Khi sắp xếp lại thì quay về trang 1
                 window.location.href = url.toString();
             });
         }
     });
 })();
-

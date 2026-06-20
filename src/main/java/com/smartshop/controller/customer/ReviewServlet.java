@@ -44,8 +44,15 @@ public class ReviewServlet extends HttpServlet {
             return;
         }
 
-        // Nếu đã review rồi → redirect về chi tiết đơn hàng
-        if (reviewDAO.hasReviewed(orderId, productId)) {
+        // Kiểm tra flash success (sau khi POST redirect)
+        javax.servlet.http.HttpSession session = req.getSession(false);
+        boolean justSubmitted = session != null && Boolean.TRUE.equals(session.getAttribute("reviewSuccess"));
+        if (justSubmitted) {
+            session.removeAttribute("reviewSuccess");
+        }
+
+        // Nếu đã review rồi (và không phải vừa submit) → redirect về chi tiết đơn hàng
+        if (!justSubmitted && reviewDAO.hasReviewed(orderId, productId)) {
             resp.sendRedirect(req.getContextPath() + "/orders/detail?id=" + orderId);
             return;
         }
@@ -59,8 +66,8 @@ public class ReviewServlet extends HttpServlet {
 
         req.setAttribute("product", productOpt.get());
         req.setAttribute("orderId", orderId);
+        req.setAttribute("reviewSuccess", justSubmitted);
 
-        javax.servlet.http.HttpSession session = req.getSession(false);
         if (session != null) {
             String err = (String) session.getAttribute("reviewError");
             if (err != null) {
@@ -86,32 +93,34 @@ public class ReviewServlet extends HttpServlet {
             return;
         }
 
-        // AJAX: trả plain text
-        resp.setContentType("text/plain;charset=UTF-8");
-
         Long    orderId   = parseLong(req.getParameter("orderId"));
         Long    productId = parseLong(req.getParameter("productId"));
         Integer rating    = parseInteger(req.getParameter("rating"));
         String  comment   = req.getParameter("comment");
 
+        String reviewBase = req.getContextPath() + "/review?orderId=" + orderId + "&productId=" + productId;
+
         if (orderId == null || productId == null) {
-            resp.getWriter().write("ERROR: Thông tin đơn hàng không hợp lệ.");
+            resp.sendRedirect(req.getContextPath() + "/orders");
             return;
         }
 
         Optional<OrderStatus> statusOpt = orderDAO.findStatusByIdAndUser(orderId, sessionUser.getId());
         if (!statusOpt.isPresent() || statusOpt.get() != OrderStatus.DELIVERED) {
-            resp.getWriter().write("ERROR: Chỉ có thể đánh giá sản phẩm trong đơn hàng đã giao thành công.");
+            setFlashError(req, "Chỉ có thể đánh giá sản phẩm trong đơn hàng đã giao thành công.");
+            resp.sendRedirect(reviewBase);
             return;
         }
 
         if (rating == null || rating < 1 || rating > 5) {
-            resp.getWriter().write("ERROR: Vui lòng chọn số sao đánh giá.");
+            setFlashError(req, "Vui lòng chọn số sao đánh giá.");
+            resp.sendRedirect(reviewBase);
             return;
         }
 
         if (comment == null || comment.trim().length() < 20) {
-            resp.getWriter().write("ERROR: Nhận xét phải có ít nhất 20 ký tự.");
+            setFlashError(req, "Nhận xét phải có ít nhất 20 ký tự.");
+            resp.sendRedirect(reviewBase);
             return;
         }
 
@@ -122,7 +131,8 @@ public class ReviewServlet extends HttpServlet {
             Review savedReview;
 
             if (existing.isPresent() || reviewDAO.hasReviewed(orderId, productId)) {
-                resp.getWriter().write("ERROR: Bạn đã đánh giá sản phẩm này rồi.");
+                setFlashError(req, "Bạn đã đánh giá sản phẩm này rồi.");
+                resp.sendRedirect(reviewBase);
                 return;
             } else {
                 Review r = new Review();
@@ -146,10 +156,12 @@ public class ReviewServlet extends HttpServlet {
                 }
             }
 
-            resp.getWriter().write("OK");
+            req.getSession().setAttribute("reviewSuccess", true);
+            resp.sendRedirect(reviewBase);
         } catch (Exception e) {
             e.printStackTrace();
-            resp.getWriter().write("ERROR: Có lỗi xảy ra, vui lòng thử lại.");
+            setFlashError(req, "Có lỗi xảy ra, vui lòng thử lại.");
+            resp.sendRedirect(reviewBase);
         }
     }
 

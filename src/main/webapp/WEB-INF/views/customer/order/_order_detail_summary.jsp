@@ -21,9 +21,14 @@
 
     <%-- Xác nhận đã nhận: chỉ khi DELIVERED và chưa xác nhận --%>
     <c:if test="${order.status == 'DELIVERED' and !order.customerConfirmed}">
-    <button class="btn-success-outline" data-order-id="${order.id}">
-        <i class="bi bi-bag-check me-1"></i>Đã nhận hàng
-    </button>
+    <form method="POST" action="${ctx}/orders/detail" style="width:100%">
+        <input type="hidden" name="orderId" value="${order.id}">
+        <input type="hidden" name="action" value="confirm_received">
+        <button type="submit" class="btn-success-outline"
+                onclick="return confirm('Xác nhận bạn đã nhận được hàng?')">
+            <i class="bi bi-bag-check me-1"></i>Đã nhận hàng
+        </button>
+    </form>
     </c:if>
     <c:if test="${order.status == 'DELIVERED' and order.customerConfirmed}">
     <div style="text-align:center;color:#2E7D32;font-size:13px;font-weight:600;padding:8px 0;">

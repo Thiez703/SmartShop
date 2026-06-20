@@ -26,9 +26,8 @@
         </span>
     </div>
 
-    <button type="button"
-            class="btn-checkout ${empty cartItems ? 'disabled' : ''}"
-            onclick="doCheckout()">
+    <button type="submit"
+            class="btn-checkout ${empty cartItems ? 'disabled' : ''}">
         <i class="bi bi-credit-card me-2"></i>Tiến hành thanh toán
     </button>
     <div class="secure-note">

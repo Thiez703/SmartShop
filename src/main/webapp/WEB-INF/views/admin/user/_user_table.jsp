@@ -31,10 +31,9 @@
                     <td><c:out value="${u.formattedCreatedAt}"/></td>
 
                     <td style="white-space:nowrap;">
-                        <button type="button" class="btn-icon edit" title="Chỉnh sửa"
-                                onclick="openEditModal(${u.id}, '${fn:escapeXml(u.fullname)}', '${fn:escapeXml(u.email)}', ${u.admin})">
+                        <a href="${pageContext.request.contextPath}/admin/users?action=edit&id=${u.id}" class="btn-icon edit" title="Chỉnh sửa" style="text-decoration:none;">
                             <i class="bi bi-pencil"></i>
-                        </button>
+                        </a>
                         <form action="${pageContext.request.contextPath}/admin/users" method="POST" style="display:inline;">
                             <input type="hidden" name="action" value="toggleStatus">
                             <input type="hidden" name="id" value="${u.id}">

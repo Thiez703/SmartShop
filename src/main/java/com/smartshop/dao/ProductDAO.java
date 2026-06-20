@@ -146,6 +146,24 @@ public class ProductDAO {
         }
     }
 
+    // dùng cho admin (không lọc active = true, fetch category và images)
+    public Product findByIdForAdmin(long id) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            List<Product> result = em.createQuery(
+                            "SELECT p FROM Product p " +
+                                    "LEFT JOIN FETCH p.images " +
+                                    "LEFT JOIN FETCH p.category " +
+                                    "WHERE p.id = :id",
+                            Product.class)
+                    .setParameter("id", id)
+                    .getResultList();
+            return result.isEmpty() ? null : result.get(0);
+        } finally {
+            em.close();
+        }
+    }
+
     // đã hiểu
     public Product findById(long id) {
         EntityManager em = JPAUtil.getEntityManager();

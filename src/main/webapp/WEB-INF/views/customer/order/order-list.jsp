@@ -37,5 +37,4 @@
 </div>
 </main>
 
-<c:set var="extraJs" value="/assets/js/pages/order-list.js" scope="request"/>
 <jsp:include page="/WEB-INF/views/common/footer.jsp"/>

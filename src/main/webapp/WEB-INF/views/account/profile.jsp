@@ -3,7 +3,7 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <%@ taglib prefix="fn"  uri="http://java.sun.com/jsp/jstl/functions" %>
 <c:set var="pageTitle" value="Tài khoản của tôi — SmartShop" scope="request"/>
-<c:set var="extraCss"  value="/assets/css/pages/profile.css" scope="request"/>
+<c:set var="extraCss"  value="/assets/css/pages/profile.css?v=2.0" scope="request"/>
 <jsp:include page="/WEB-INF/views/common/header.jsp"/>
 
 <c:set var="ctx"      value="${pageContext.request.contextPath}"/>
@@ -12,7 +12,7 @@
 
 <main class="page-wrapper">
 <div class="container">
-    <div class="row g-4">
+    <div class="row justify-content-center g-4">
 
         <!-- ====== Sidebar (3) ====== -->
         <div class="col-lg-3">
@@ -31,8 +31,8 @@
             </div>
         </div>
 
-        <!-- ====== Content (9) ====== -->
-        <div class="col-lg-9">
+        <!-- ====== Content (6) ====== -->
+        <div class="col-lg-6">
             <div class="profile-content content-tabs">
 
                 <%-- Flash messages --%>
@@ -55,19 +55,15 @@
                             <h6 class="fw-700 mb-4" style="font-size:16px;">Thông tin cá nhân</h6>
                             <form method="post" action="${ctx}/profile">
                                 <input type="hidden" name="action" value="updateInfo">
-                                <div class="row g-3 mb-3">
-                                    <div class="col-md-12">
-                                        <label class="form-label-md">Email</label>
-                                        <input type="email" class="form-ctrl" name="email" value="${sessionUser.email}" required>
-                                    </div>
+                                <div class="mb-3">
+                                    <label class="form-label-md">Email</label>
+                                    <input type="email" class="form-ctrl" name="email" value="${sessionUser.email}" required>
                                 </div>
-                                <div class="row g-3 mb-4">
-                                    <div class="col-md-12">
-                                        <label class="form-label-md">Họ và tên</label>
-                                        <input type="text" class="form-ctrl" name="fullname" value="${sessionUser.fullname}" required>
-                                    </div>
+                                <div class="mb-4">
+                                    <label class="form-label-md">Họ và tên</label>
+                                    <input type="text" class="form-ctrl" name="fullname" value="${sessionUser.fullname}" required>
                                 </div>
-                                <button type="submit" class="btn-save">
+                                <button type="submit" class="btn-save w-100 justify-content-center">
                                     <i class="bi bi-check-lg me-1"></i>Cập nhật thông tin
                                 </button>
                             </form>
@@ -78,7 +74,7 @@
                     <div class="tab-pane fade ${'password' eq tab ? 'show active' : ''}" id="tabPassword">
                         <div class="tab-body">
                             <h6 class="fw-700 mb-4" style="font-size:16px;">Đổi mật khẩu</h6>
-                            <form method="post" action="${ctx}/profile" style="max-width:440px;">
+                            <form method="post" action="${ctx}/profile">
                                 <input type="hidden" name="action" value="changePassword">
                                 <div class="mb-3">
                                     <label class="form-label-md">Mật khẩu hiện tại</label>
@@ -103,7 +99,7 @@
                                         <button type="button" class="pwd-toggle" onclick="togglePwd('confirmPwd',this)"><i class="bi bi-eye"></i></button>
                                     </div>
                                 </div>
-                                <button type="submit" class="btn-save">
+                                <button type="submit" class="btn-save w-100 justify-content-center">
                                     <i class="bi bi-shield-lock me-1"></i>Đổi mật khẩu
                                 </button>
                             </form>

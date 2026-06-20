@@ -15,14 +15,7 @@
             <fmt:formatDate value="${now}" pattern="dd/MM/yyyy" />
         </span>
 
-        <!-- Chuông thông báo -->
-        <div style="position:relative;display:inline-block;">
-            <a href="${pageContext.request.contextPath}/notifications" class="btn-notif" id="adminNotifBtn" title="Thông báo" style="display:inline-flex; align-items:center; justify-content:center; text-decoration:none; color:inherit;">
-                <i class="bi bi-bell-fill" style="font-size:17px;"></i>
-                <span class="badge rounded-pill bg-danger d-none" id="adminNotifBadge"
-                      style="position:absolute;top:2px;right:2px;font-size:9px;padding:3px 5px;min-width:17px;line-height:1.2;border:2px solid #fff;">0</span>
-            </a>
-        </div>
+
 
         <!-- Separator -->
         <div style="width:1px;height:24px;background:#e5e7eb;margin:0 4px;"></div>
@@ -54,6 +47,3 @@
         </c:if>
     </div>
 </div>
-
-<script>var __adminCtx = '${pageContext.request.contextPath}';</script>
-<script src="${pageContext.request.contextPath}/assets/js/admin/admin-topbar.js"></script>

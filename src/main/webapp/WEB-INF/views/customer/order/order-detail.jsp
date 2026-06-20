@@ -38,5 +38,4 @@
 <!-- Gọi file chứa mã nguồn Modal để nhập lý do khi người dùng nhấn "Hủy đơn hàng" -->
 <jsp:include page="_order_detail_modal.jsp"/>
 
-<c:set var="extraJs" value="/assets/js/pages/order-detail.js" scope="request"/>
 <jsp:include page="/WEB-INF/views/common/footer.jsp"/>

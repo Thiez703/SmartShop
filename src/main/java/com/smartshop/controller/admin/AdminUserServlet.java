@@ -10,6 +10,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 
 @WebServlet("/admin/users")
 public class AdminUserServlet extends HttpServlet {
@@ -19,6 +20,25 @@ public class AdminUserServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
+        String action = req.getParameter("action");
+        if ("edit".equals(action)) {
+            try {
+                long id = Long.parseLong(req.getParameter("id"));
+                Optional<User> optUser = userDAO.findById(id);
+                if (!optUser.isPresent()) {
+                    resp.sendRedirect(req.getContextPath() + "/admin/users?error=not_found");
+                    return;
+                }
+                User user = optUser.get();
+                req.setAttribute("userEdit", user);
+                req.getRequestDispatcher("/WEB-INF/views/admin/user/edit-user.jsp").forward(req, resp);
+                return;
+            } catch (Exception e) {
+                resp.sendRedirect(req.getContextPath() + "/admin/users?error=server_error");
+                return;
+            }
+        }
+
 
         int page = 1;
         try {

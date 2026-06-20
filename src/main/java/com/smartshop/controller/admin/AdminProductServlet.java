@@ -36,6 +36,29 @@ public class AdminProductServlet extends HttpServlet {
             throws ServletException, IOException {
         req.setCharacterEncoding("UTF-8");
 
+        String action = req.getParameter("action");
+        if ("add".equals(action)) {
+            req.setAttribute("categories", categoryDAO.findAll());
+            req.getRequestDispatcher("/WEB-INF/views/admin/product/add-product.jsp").forward(req, resp);
+            return;
+        } else if ("edit".equals(action)) {
+            try {
+                long id = Long.parseLong(req.getParameter("id"));
+                Product product = productDAO.findByIdForAdmin(id);
+                if (product == null) {
+                    resp.sendRedirect(req.getContextPath() + "/admin/products?error=not_found");
+                    return;
+                }
+                req.setAttribute("productEdit", product);
+                req.setAttribute("categories", categoryDAO.findAll());
+                req.getRequestDispatcher("/WEB-INF/views/admin/product/edit-product.jsp").forward(req, resp);
+                return;
+            } catch (Exception e) {
+                resp.sendRedirect(req.getContextPath() + "/admin/products?error=server_error");
+                return;
+            }
+        }
+
         int page = 1;
         try {
             page = Integer.parseInt(req.getParameter("page"));

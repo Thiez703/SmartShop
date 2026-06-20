@@ -62,14 +62,9 @@
                     
                     <!-- Actions -->
                     <div class="d-flex gap-2 pt-3 mt-auto" style="border-top: 1px solid rgba(0,0,0,0.06);">
-                        <button class="btn btn-sm w-50" style="background: #ffffff; color: var(--info); font-weight: 600; border: 1px solid rgba(0,0,0,0.05); box-shadow: 0 1px 3px rgba(0,0,0,0.02);"
-                                data-bs-toggle="modal"
-                                data-bs-target="#editModal"
-                                data-id="${cat.id}"
-                                data-name="${cat.name}"
-                                onclick="fillEdit(this, ${cat.id})">
+                        <a href="${pageContext.request.contextPath}/admin/categories?action=edit&id=${cat.id}" class="btn btn-sm w-50" style="background: #ffffff; color: var(--info); font-weight: 600; border: 1px solid rgba(0,0,0,0.05); box-shadow: 0 1px 3px rgba(0,0,0,0.02); text-decoration: none; display: inline-flex; align-items: center; justify-content: center;">
                             <i class="bi bi-pencil-square me-1"></i>Sửa
-                        </button>
+                        </a>
                         
                         <a href="${pageContext.request.contextPath}/admin/products?categoryId=${cat.id}" class="btn btn-sm w-50" style="background: #ffffff; color: var(--success); font-weight: 600; border: 1px solid rgba(0,0,0,0.05); box-shadow: 0 1px 3px rgba(0,0,0,0.02); text-decoration: none; display: inline-flex; align-items: center; justify-content: center;">
                             <i class="bi bi-box-seam me-1"></i>Sản phẩm
