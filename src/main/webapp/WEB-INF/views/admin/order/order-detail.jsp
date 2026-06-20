@@ -26,6 +26,9 @@
         <jsp:include page="_order_detail_header.jsp"/>
 
         <div class="admin-content">
+            <!-- Gọi file hiển thị thanh tiến trình đơn hàng và lý do hủy nếu có -->
+            <jsp:include page="/WEB-INF/views/customer/order/_order_detail_stepper.jsp"/>
+            
             <div class="row g-4">
                 <!-- Left col -->
                 <div class="col-lg-8">

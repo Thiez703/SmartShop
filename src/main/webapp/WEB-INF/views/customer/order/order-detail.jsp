@@ -7,29 +7,6 @@
 
 <c:set var="ctx"   value="${pageContext.request.contextPath}" scope="request"/>
 <c:set var="noImg" value="${ctx}/assets/images/no-image.svg" scope="request"/>
-<c:set var="s"     value="${order.status}"/>
-
-<%-- Tính class cho từng bước của stepper dựa trên trạng thái đơn hàng --%>
-<c:set var="step1Class" value="active"/>
-<c:set var="step2Class" value=""/>
-<c:set var="step3Class" value=""/>
-<c:set var="step4Class" value=""/>
-<c:if test="${s == 'CONFIRMED' or s == 'SHIPPING' or s == 'DELIVERED' or s == 'CANCELLED'}">
-    <c:set var="step1Class" value="done"/>
-</c:if>
-<c:if test="${s == 'CONFIRMED'}">
-    <c:set var="step2Class" value="active"/>
-</c:if>
-<c:if test="${s == 'SHIPPING' or s == 'DELIVERED'}">
-    <c:set var="step2Class" value="done"/>
-</c:if>
-<c:if test="${s == 'SHIPPING'}">
-    <c:set var="step3Class" value="active"/>
-</c:if>
-<c:if test="${s == 'DELIVERED'}">
-    <c:set var="step3Class" value="done"/>
-    <c:set var="step4Class" value="done"/>
-</c:if>
 
 <main class="page-wrapper">
 <div class="container">
