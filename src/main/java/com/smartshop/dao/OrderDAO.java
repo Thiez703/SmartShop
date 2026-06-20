@@ -21,7 +21,8 @@ public class OrderDAO {
 
             // ── BƯỚC 2: Lấy danh sách id theo phân trang ───────
             TypedQuery<Long> idQuery = em.createQuery(
-                    "SELECT o.id FROM Order o " + where + " ORDER BY o.createdAt DESC",
+                    "SELECT o.id FROM Order o " + where + 
+                    " ORDER BY CASE WHEN o.status = com.smartshop.entity.OrderStatus.PENDING THEN 0 ELSE 1 END, o.createdAt DESC",
                     Long.class);
             idQuery.setParameter("uid", userId);
             if (status != null) idQuery.setParameter("status", status);
@@ -224,7 +225,8 @@ public class OrderDAO {
         try {
             String where = status != null ? "WHERE o.status = :status" : "";
             TypedQuery<Long> idQuery = em.createQuery(
-                    "SELECT o.id FROM Order o " + where + " ORDER BY o.createdAt DESC", Long.class);
+                    "SELECT o.id FROM Order o " + where + 
+                    " ORDER BY CASE WHEN o.status = com.smartshop.entity.OrderStatus.PENDING THEN 0 ELSE 1 END, o.createdAt DESC", Long.class);
             if (status != null) idQuery.setParameter("status", status);
             idQuery.setFirstResult((page - 1) * pageSize);
             idQuery.setMaxResults(pageSize);
@@ -255,7 +257,8 @@ public class OrderDAO {
         try {
             String where = buildAdminWhere(status, keyword);
             TypedQuery<Long> idQuery = em.createQuery(
-                    "SELECT o.id FROM Order o LEFT JOIN o.user u " + where + " ORDER BY o.createdAt DESC", Long.class);
+                    "SELECT o.id FROM Order o LEFT JOIN o.user u " + where + 
+                    " ORDER BY CASE WHEN o.status = com.smartshop.entity.OrderStatus.PENDING THEN 0 ELSE 1 END, o.createdAt DESC", Long.class);
             if (status != null) idQuery.setParameter("status", status);
             if (keyword != null && !keyword.isEmpty()) idQuery.setParameter("kw", "%" + keyword.toLowerCase() + "%");
             idQuery.setFirstResult((page - 1) * pageSize);

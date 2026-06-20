@@ -17,7 +17,7 @@ import java.util.List;
 @WebServlet("/cart")
 public class CartServlet extends HttpServlet {
 
-    private final CartDAO    cartDAO    = new CartDAO();
+    private final CartDAO cartDAO = new CartDAO();
     private final ProductDAO productDAO = new ProductDAO();
 
     // ========================================================================
@@ -90,7 +90,7 @@ public class CartServlet extends HttpServlet {
      */
     private void handleGetPreview(HttpServletResponse resp, User user) throws IOException {
         resp.setContentType("application/json;charset=UTF-8");
-        
+
         if (user == null) {
             resp.getWriter().write("{\"items\":[],\"total\":0}");
             return;
@@ -105,16 +105,15 @@ public class CartServlet extends HttpServlet {
         for (int i = 0; i < items.size(); i++) {
             CartItem ci = items.get(i);
             if (i > 0) json.append(",");
-            
+
             String img = ci.getProduct().getMainImageUrl();
-            if (img == null) img = "/assets/images/no-image.svg";
 
             json.append("{\"id\":").append(ci.getId())
-                .append(",\"productName\":\"").append(escapeJson(ci.getProduct().getName()))
-                .append("\",\"imageUrl\":\"").append(img)
-                .append("\",\"price\":").append(ci.getProduct().getPrice())
-                .append(",\"quantity\":").append(ci.getQuantity())
-                .append("}");
+                    .append(",\"productName\":\"").append(escapeJson(ci.getProduct().getName()))
+                    .append("\",\"imageUrl\":\"").append(img)
+                    .append("\",\"price\":").append(ci.getProduct().getPrice())
+                    .append(",\"quantity\":").append(ci.getQuantity())
+                    .append("}");
         }
         json.append("],\"total\":").append(total).append("}");
         resp.getWriter().write(json.toString());
@@ -125,7 +124,7 @@ public class CartServlet extends HttpServlet {
      */
     private void renderCartPage(HttpServletRequest req, HttpServletResponse resp, User user)
             throws ServletException, IOException {
-        
+
         if (user == null) {
             resp.sendRedirect(req.getContextPath() + "/login");
             return;
@@ -152,7 +151,7 @@ public class CartServlet extends HttpServlet {
             throws IOException {
 
         Long productId = parseLong(req.getParameter("productId"));
-        int quantity   = parseIntOrDefault(req.getParameter("quantity"), 1);
+        int quantity = parseIntOrDefault(req.getParameter("quantity"), 1);
 
         if (productId != null && quantity > 0) {
             Product product = productDAO.findById(productId);
@@ -181,7 +180,7 @@ public class CartServlet extends HttpServlet {
     private void handleUpdate(HttpServletRequest req, HttpServletResponse resp, User user)
             throws IOException {
         Long cartItemId = parseLong(req.getParameter("cartItemId"));
-        int quantity    = parseIntOrDefault(req.getParameter("quantity"), 1);
+        int quantity = parseIntOrDefault(req.getParameter("quantity"), 1);
 
         if (cartItemId != null && quantity > 0) {
             cartDAO.updateQuantity(cartItemId, user.getId(), quantity);
@@ -207,7 +206,7 @@ public class CartServlet extends HttpServlet {
 
     private void sendAddError(HttpServletRequest req, HttpServletResponse resp, Product product) throws IOException {
         String msg = "Sản phẩm \"" + product.getName() + "\" chỉ còn " + product.getStockQuantity() + " sản phẩm trong kho!";
-        
+
         if ("XMLHttpRequest".equals(req.getHeader("X-Requested-With"))) {
             resp.setStatus(HttpServletResponse.SC_CONFLICT);
             resp.setContentType("application/json;charset=UTF-8");
@@ -234,12 +233,18 @@ public class CartServlet extends HttpServlet {
     }
 
     private Long parseLong(String s) {
-        try { return (s != null && !s.isEmpty()) ? Long.parseLong(s.trim()) : null; }
-        catch (NumberFormatException e) { return null; }
+        try {
+            return (s != null && !s.isEmpty()) ? Long.parseLong(s.trim()) : null;
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     private int parseIntOrDefault(String s, int def) {
-        try { return (s != null && !s.isEmpty()) ? Integer.parseInt(s.trim()) : def; }
-        catch (NumberFormatException e) { return def; }
+        try {
+            return (s != null && !s.isEmpty()) ? Integer.parseInt(s.trim()) : def;
+        } catch (NumberFormatException e) {
+            return def;
+        }
     }
 }

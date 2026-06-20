@@ -21,30 +21,33 @@ public class AdminUserServlet extends HttpServlet {
             throws ServletException, IOException {
 
         int page = 1;
-        try { page = Integer.parseInt(req.getParameter("page")); } catch (Exception ignored) {}
+        try {
+            page = Integer.parseInt(req.getParameter("page"));
+        } catch (Exception ignored) {
+        }
 
-        String keyword    = req.getParameter("keyword");
-        String roleParam  = req.getParameter("role");   // "admin" | "customer" | null
+        String keyword = req.getParameter("keyword");
+        String roleParam = req.getParameter("role");   // "admin" | "customer" | null
         String statusParam = req.getParameter("status"); // "active" | "locked" | null
 
         Boolean isAdmin = null;
-        if ("admin".equals(roleParam))    isAdmin = true;
+        if ("admin".equals(roleParam)) isAdmin = true;
         else if ("customer".equals(roleParam)) isAdmin = false;
 
         Boolean isActive = null;
-        if ("active".equals(statusParam))  isActive = true;
+        if ("active".equals(statusParam)) isActive = true;
         else if ("locked".equals(statusParam)) isActive = false;
 
         int pageSize = 10;
-        List<User> users   = userDAO.findAll(keyword, isAdmin, isActive, page, pageSize);
-        long totalUsers    = userDAO.countAll(keyword, isAdmin, isActive);
-        int  totalPages    = (int) Math.ceil((double) totalUsers / pageSize);
+        List<User> users = userDAO.findAll(keyword, isAdmin, isActive, page, pageSize);
+        long totalUsers = userDAO.countAll(keyword, isAdmin, isActive);
+        int totalPages = (int) Math.ceil((double) totalUsers / pageSize);
 
-        req.setAttribute("users",        users);
-        req.setAttribute("currentPage",  page);
-        req.setAttribute("totalPages",   totalPages);
-        req.setAttribute("keyword",      keyword != null ? keyword : "");
-        req.setAttribute("roleFilter",   roleParam   != null ? roleParam   : "");
+        req.setAttribute("users", users);
+        req.setAttribute("currentPage", page);
+        req.setAttribute("totalPages", totalPages);
+        req.setAttribute("keyword", keyword != null ? keyword : "");
+        req.setAttribute("roleFilter", roleParam != null ? roleParam : "");
         req.setAttribute("statusFilter", statusParam != null ? statusParam : "");
 
         req.getRequestDispatcher("/WEB-INF/views/admin/user/user-management.jsp").forward(req, resp);
@@ -53,7 +56,7 @@ public class AdminUserServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        
+
         String action = req.getParameter("action");
         if ("toggleStatus".equals(action)) {
             try {
@@ -67,9 +70,9 @@ public class AdminUserServlet extends HttpServlet {
         } else if ("edit".equals(action)) {
             req.setCharacterEncoding("UTF-8");
             try {
-                Long   id       = Long.parseLong(req.getParameter("id"));
+                Long id = Long.parseLong(req.getParameter("id"));
                 String fullname = req.getParameter("fullname");
-                String email    = req.getParameter("email");
+                String email = req.getParameter("email");
                 boolean isAdmin = "true".equals(req.getParameter("isAdmin"));
 
                 if (fullname == null || fullname.trim().isEmpty()) {

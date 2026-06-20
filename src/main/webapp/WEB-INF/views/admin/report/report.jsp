@@ -44,116 +44,84 @@
         <jsp:include page="/WEB-INF/views/admin/layout/admin-topbar.jsp"/>
 
         <div class="admin-content">
-            <!-- Thống kê chính -->
-            <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3 mb-3">
-                <div class="col">
-                    <div class="stat-card">
-                        <div class="stat-icon-wrap stat-icon-orange"><i class="bi bi-currency-dollar"></i></div>
-                        <div class="stat-info">
-                            <div class="stat-label">Tổng doanh thu</div>
-                            <div class="stat-number"><fmt:formatNumber value="${totalRevenue}" pattern="#,###"/>₫</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col">
-                    <div class="stat-card">
-                        <div class="stat-icon-wrap stat-icon-blue"><i class="bi bi-graph-up-arrow"></i></div>
-                        <div class="stat-info">
-                            <div class="stat-label">Doanh thu tháng này</div>
-                            <div class="stat-number"><fmt:formatNumber value="${monthlyRevenue}" pattern="#,###"/>₫</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col">
-                    <div class="stat-card">
-                        <div class="stat-icon-wrap stat-icon-green"><i class="bi bi-people"></i></div>
-                        <div class="stat-info">
-                            <div class="stat-label">Tổng khách hàng</div>
-                            <div class="stat-number"><fmt:formatNumber value="${totalCustomers}" pattern="#,###"/></div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col">
-                    <div class="stat-card">
-                        <div class="stat-icon-wrap stat-icon-purple"><i class="bi bi-person-plus"></i></div>
-                        <div class="stat-info">
-                            <div class="stat-label">Khách mới (tháng này)</div>
-                            <div class="stat-number" style="color:#2E7D32;">+<fmt:formatNumber value="${newCustomersMonth}" pattern="#,###"/></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
 
-            <!-- Thống kê phụ -->
-            <div class="row row-cols-1 row-cols-md-3 g-3 mb-4">
-                <div class="col">
-                    <div class="stat-card" style="padding:16px 24px;">
-                        <div class="stat-icon-wrap" style="background:#f1f5f9; color:var(--text-muted); width:48px; height:48px; font-size:20px;"><i class="bi bi-calculator"></i></div>
-                        <div class="stat-info">
-                            <div class="stat-label">Giá trị trung bình / đơn</div>
-                            <div class="stat-number" style="font-size:20px;">
-                                <c:choose>
-                                    <c:when test="${nonCancelledCount > 0}">
-                                        <fmt:formatNumber value="${totalRevenue / nonCancelledCount}" pattern="#,###"/>₫
-                                    </c:when>
-                                    <c:otherwise>—</c:otherwise>
-                                </c:choose>
+            <!-- Dashboard Stats Grid (Compact) -->
+            <div class="card shadow-sm border-0 mb-4" style="border-radius: var(--radius-lg); overflow: hidden;">
+                <!-- Nhóm 1: Doanh thu & Đơn hàng -->
+                <div class="row g-0 border-bottom">
+                    <div class="col-xl-3 col-md-6 border-end p-4">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="stat-icon-wrap stat-icon-orange flex-shrink-0" style="width: 50px; height: 50px;"><i class="bi bi-currency-dollar fs-4"></i></div>
+                            <div>
+                                <div class="text-muted fw-bold mb-1" style="font-size:12px; text-transform:uppercase; letter-spacing:0.5px;">Tổng doanh thu</div>
+                                <h4 class="fw-bold m-0" style="color:var(--text-main);"><fmt:formatNumber value="${totalRevenue}" pattern="#,###"/>₫</h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6 border-end p-4">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="stat-icon-wrap stat-icon-blue flex-shrink-0" style="width: 50px; height: 50px;"><i class="bi bi-graph-up-arrow fs-4"></i></div>
+                            <div>
+                                <div class="text-muted fw-bold mb-1" style="font-size:12px; text-transform:uppercase; letter-spacing:0.5px;">Doanh thu tháng</div>
+                                <h4 class="fw-bold m-0" style="color:var(--text-main);"><fmt:formatNumber value="${monthlyRevenue}" pattern="#,###"/>₫</h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6 border-end p-4">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="stat-icon-wrap flex-shrink-0" style="width: 50px; height: 50px; background:#f1f5f9; color:var(--text-muted);"><i class="bi bi-calculator fs-4"></i></div>
+                            <div>
+                                <div class="text-muted fw-bold mb-1" style="font-size:12px; text-transform:uppercase; letter-spacing:0.5px;">Giá trị TB / đơn</div>
+                                <h4 class="fw-bold m-0" style="color:var(--text-main);">
+                                    <c:choose>
+                                        <c:when test="${nonCancelledCount > 0}"><fmt:formatNumber value="${totalRevenue / nonCancelledCount}" pattern="#,###"/>₫</c:when>
+                                        <c:otherwise>—</c:otherwise>
+                                    </c:choose>
+                                </h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6 p-4 bg-white">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="stat-icon-wrap flex-shrink-0" style="width: 50px; height: 50px; background:#fee2e2; color:#be123c;"><i class="bi bi-x-circle fs-4"></i></div>
+                            <div>
+                                <div class="text-muted fw-bold mb-1" style="font-size:12px; text-transform:uppercase; letter-spacing:0.5px;">Đơn bị hủy</div>
+                                <h4 class="fw-bold m-0" style="color:#be123c;">${cancelledCount}</h4>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="col">
-                    <div class="stat-card" style="padding:16px 24px;">
-                        <div class="stat-icon-wrap" style="background:#fee2e2; color:#be123c; width:48px; height:48px; font-size:20px;"><i class="bi bi-x-circle"></i></div>
-                        <div class="stat-info">
-                            <div class="stat-label">Đơn bị hủy</div>
-                            <div class="stat-number" style="font-size:20px; color:#be123c;">${cancelledCount}</div>
+
+                <!-- Nhóm 2: Khách hàng -->
+                <div class="row g-0" style="background-color: #f8fafc;">
+                    <div class="col-xl-4 col-md-4 border-end p-4">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="stat-icon-wrap stat-icon-green flex-shrink-0" style="width: 50px; height: 50px;"><i class="bi bi-people fs-4"></i></div>
+                            <div>
+                                <div class="text-muted fw-bold mb-1" style="font-size:12px; text-transform:uppercase; letter-spacing:0.5px;">Tổng khách hàng</div>
+                                <h4 class="fw-bold m-0" style="color:var(--text-main);"><fmt:formatNumber value="${totalCustomers}" pattern="#,###"/></h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-4 col-md-4 border-end p-4">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="stat-icon-wrap stat-icon-purple flex-shrink-0" style="width: 50px; height: 50px;"><i class="bi bi-person-plus fs-4"></i></div>
+                            <div>
+                                <div class="text-muted fw-bold mb-1" style="font-size:12px; text-transform:uppercase; letter-spacing:0.5px;">Khách mới (Tháng này)</div>
+                                <h4 class="fw-bold m-0" style="color:#2E7D32;">+<fmt:formatNumber value="${newCustomersMonth}" pattern="#,###"/></h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-4 col-md-4 p-4">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="stat-icon-wrap flex-shrink-0" style="width: 50px; height: 50px; background:#e0f2fe; color:#0369a1;"><i class="bi bi-bag-check fs-4"></i></div>
+                            <div>
+                                <div class="text-muted fw-bold mb-1" style="font-size:12px; text-transform:uppercase; letter-spacing:0.5px;">Khách đã mua hàng</div>
+                                <h4 class="fw-bold m-0" style="color:#0369a1;">${customersWithOrders}</h4>
+                            </div>
                         </div>
                     </div>
                 </div>
-                <div class="col">
-                    <div class="stat-card" style="padding:16px 24px;">
-                        <div class="stat-icon-wrap" style="background:#e0f2fe; color:#0369a1; width:48px; height:48px; font-size:20px;"><i class="bi bi-bag-check"></i></div>
-                        <div class="stat-info">
-                            <div class="stat-label">Khách đã mua hàng</div>
-                            <div class="stat-number" style="font-size:20px;">${customersWithOrders}</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Bộ lọc -->
-            <div class="filter-bar-custom d-flex justify-content-between flex-wrap gap-3 align-items-center">
-                <form method="GET" action="" class="d-flex align-items-center gap-3 flex-wrap m-0 w-100">
-                    <div class="d-flex align-items-center gap-2">
-                        <label class="text-nowrap" style="font-size:14px;font-weight:600;color:var(--text-main);"><i class="bi bi-calendar-event me-1 text-primary"></i>Năm (Doanh thu):</label>
-                        <select name="year" class="filter-select" style="min-width: 100px;">
-                            <c:forEach begin="2023" end="${year + 1}" var="y">
-                                <option value="${y}" ${y == year ? 'selected' : ''}>${y}</option>
-                            </c:forEach>
-                        </select>
-                    </div>
-                    
-                    <div class="d-none d-md-block" style="width:1px; height:24px; background:var(--border);"></div>
-                    
-                    <div class="d-flex align-items-center gap-2">
-                        <label class="text-nowrap" style="font-size:14px;font-weight:600;color:var(--text-main);"><i class="bi bi-trophy me-1 text-primary"></i>Top sản phẩm từ:</label>
-                        <input type="date" name="fromDate" value="${fromDate}" class="filter-select">
-                        <label class="text-nowrap" style="font-size:14px;font-weight:600;color:var(--text-main);">đến</label>
-                        <input type="date" name="toDate" value="${toDate}" class="filter-select">
-                    </div>
-
-                    <div class="d-flex align-items-center gap-2 ms-auto">
-                        <button type="submit" class="btn btn-add py-2 px-3" style="font-size:14px; border-radius: 8px;">
-                            <i class="bi bi-funnel"></i>Lọc dữ liệu
-                        </button>
-                        <c:if test="${not empty fromDate or not empty toDate}">
-                            <a href="?" class="btn btn-outline-secondary py-2 px-3" style="font-size:14px; border-radius: 8px; font-weight: 500;">
-                                Xóa bộ lọc
-                            </a>
-                        </c:if>
-                    </div>
-                </form>
             </div>
 
             <!-- Bảng dữ liệu -->
@@ -161,8 +129,17 @@
                 <!-- Bảng doanh thu -->
                 <div class="col-xl-6">
                     <div class="card-box h-100 mb-0">
-                        <div class="card-box-head">
-                            <h3 class="section-heading"><i class="bi bi-graph-up text-white"></i>Doanh thu theo tháng — ${year}</h3>
+                        <div class="card-box-head d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <h3 class="section-heading m-0"><i class="bi bi-graph-up text-white"></i>Doanh thu theo tháng</h3>
+                            <form method="GET" action="" class="d-flex align-items-center m-0">
+                                <c:if test="${not empty fromDate}"><input type="hidden" name="fromDate" value="${fromDate}"></c:if>
+                                <c:if test="${not empty toDate}"><input type="hidden" name="toDate" value="${toDate}"></c:if>
+                                <select name="year" class="form-select form-select-sm border-0" style="min-width: 100px; border-radius: 8px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.1);" onchange="this.form.submit()">
+                                    <c:forEach begin="2023" end="${year + 1}" var="y">
+                                        <option value="${y}" ${y == year ? 'selected' : ''}>Năm ${y}</option>
+                                    </c:forEach>
+                                </select>
+                            </form>
                         </div>
                         <div class="table-responsive">
                             <table class="admin-table">
@@ -201,8 +178,18 @@
                 <!-- Bảng sản phẩm -->
                 <div class="col-xl-6">
                     <div class="card-box h-100 mb-0">
-                        <div class="card-box-head">
-                            <h3 class="section-heading"><i class="bi bi-star-fill text-white" style="background: #f59e0b;"></i>Top 10 sản phẩm bán chạy nhất</h3>
+                        <div class="card-box-head d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <h3 class="section-heading m-0"><i class="bi bi-star-fill text-white" style="background: #f59e0b;"></i>Top 10 sản phẩm bán chạy</h3>
+                            <form method="GET" action="" class="d-flex align-items-center gap-2 m-0">
+                                <c:if test="${not empty param.year}"><input type="hidden" name="year" value="${param.year}"></c:if>
+                                <input type="date" name="fromDate" value="${fromDate}" class="form-control form-control-sm border-0" style="max-width: 125px; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                                <span class="text-white" style="font-size: 13px; font-weight: 500;">đến</span>
+                                <input type="date" name="toDate" value="${toDate}" class="form-control form-control-sm border-0" style="max-width: 125px; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                                <button type="submit" class="btn btn-sm btn-light py-1 px-2" style="border-radius: 6px; font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,0.1);"><i class="bi bi-funnel-fill text-primary"></i></button>
+                                <c:if test="${not empty fromDate or not empty toDate}">
+                                    <a href="?year=${year}" class="btn btn-sm btn-danger py-1 px-2" title="Xóa bộ lọc" style="border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);"><i class="bi bi-x-lg"></i></a>
+                                </c:if>
+                            </form>
                         </div>
                         <div class="table-responsive">
                             <table class="admin-table">

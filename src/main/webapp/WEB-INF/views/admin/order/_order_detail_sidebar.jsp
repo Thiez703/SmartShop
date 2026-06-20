@@ -49,11 +49,19 @@
         <input type="hidden" name="action" value="updateStatus">
         <input type="hidden" name="id" value="${order.id}">
         <select name="status" class="form-select form-select-sm mb-3" style="border-radius:8px;font-size:13px;">
-            <option value="PENDING"   ${order.status == 'PENDING'   ? 'selected' : ''}>Chờ xác nhận</option>
-            <option value="CONFIRMED" ${order.status == 'CONFIRMED' ? 'selected' : ''}>Đã xác nhận</option>
-            <option value="SHIPPING"  ${order.status == 'SHIPPING'  ? 'selected' : ''}>Đang giao</option>
-            <option value="DELIVERED" ${order.status == 'DELIVERED' ? 'selected' : ''}>Đã giao</option>
-            <option value="CANCELLED" ${order.status == 'CANCELLED' ? 'selected' : ''}>Hủy đơn</option>
+            <c:choose>
+                <c:when test="${order.status == 'PENDING'}">
+                    <option value="CONFIRMED">Đã xác nhận</option>
+                    <option value="CANCELLED">Hủy đơn</option>
+                </c:when>
+                <c:when test="${order.status == 'CONFIRMED'}">
+                    <option value="SHIPPING">Đang giao</option>
+                    <option value="CANCELLED">Hủy đơn</option>
+                </c:when>
+                <c:when test="${order.status == 'SHIPPING'}">
+                    <option value="DELIVERED">Đã giao</option>
+                </c:when>
+            </c:choose>
         </select>
         <button type="submit" class="btn btn-primary btn-sm w-100" style="border-radius:8px;font-size:13px;">
             <i class="bi bi-check-lg me-1"></i>Lưu thay đổi

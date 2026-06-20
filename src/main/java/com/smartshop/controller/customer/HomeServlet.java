@@ -18,12 +18,12 @@ import java.util.stream.Collectors;
 @WebServlet(name = "HomeServlet", urlPatterns = {"/home"})
 public class HomeServlet extends HttpServlet {
 
-    private static final int FEATURED_SIZE  = 8;
-    private static final int SALE_SIZE      = 4;
+    private static final int FEATURED_SIZE = 8;
+    private static final int SALE_SIZE = 4;
 
-    private final ProductDAO  productDAO  = new ProductDAO();
+    private final ProductDAO productDAO = new ProductDAO();
     private final CategoryDAO categoryDAO = new CategoryDAO();
-    private final ReviewDAO   reviewDAO   = new ReviewDAO();
+    private final ReviewDAO reviewDAO = new ReviewDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
@@ -38,17 +38,17 @@ public class HomeServlet extends HttpServlet {
                 null, null, null, null, "newest", null, 1, SALE_SIZE);
 
         long totalElements = productDAO.countFiltered(null, null, null, null, null);
-        int  totalPages    = (int) Math.ceil((double) totalElements / FEATURED_SIZE);
+        int totalPages = (int) Math.ceil((double) totalElements / FEATURED_SIZE);
 
         List<Long> productIds = products.stream().map(Product::getId).collect(Collectors.toList());
         Map<Long, Double> avgRatingMap = reviewDAO.getAvgRatingBatch(productIds);
 
-        req.setAttribute("products",      products);
-        req.setAttribute("saleProducts",  saleProducts);
-        req.setAttribute("avgRatingMap",  avgRatingMap);
-        req.setAttribute("categories",    categoryDAO.findAll());
-        req.setAttribute("currentPage",   1);
-        req.setAttribute("totalPages",    totalPages);
+        req.setAttribute("products", products);
+        req.setAttribute("saleProducts", saleProducts);
+        req.setAttribute("avgRatingMap", avgRatingMap);
+        req.setAttribute("categories", categoryDAO.findAll());
+        req.setAttribute("currentPage", 1);
+        req.setAttribute("totalPages", totalPages);
 
         req.getRequestDispatcher("/WEB-INF/views/customer/home/home.jsp").forward(req, resp);
     }

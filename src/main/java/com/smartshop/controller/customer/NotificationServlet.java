@@ -33,7 +33,8 @@ public class NotificationServlet extends HttpServlet {
             try {
                 long id = Long.parseLong(markReadParam);
                 notifDAO.markAsRead(id);
-            } catch (NumberFormatException ignored) {}
+            } catch (NumberFormatException ignored) {
+            }
             String to = req.getParameter("to");
             if (to != null && !to.isBlank()) {
                 resp.sendRedirect(req.getContextPath() + to);
@@ -61,14 +62,14 @@ public class NotificationServlet extends HttpServlet {
                 Notification n = list.get(i);
                 if (i > 0) json.append(",");
                 json.append("{")
-                    .append("\"id\":").append(n.getId()).append(",")
-                    .append("\"title\":\"").append(escapeJson(n.getTitle())).append("\",")
-                    .append("\"message\":\"").append(escapeJson(n.getMessage())).append("\",")
-                    .append("\"link\":\"").append(escapeJson(n.getLink())).append("\",")
-                    .append("\"type\":\"").append(escapeJson(n.getType())).append("\",")
-                    .append("\"isRead\":").append(n.isRead()).append(",")
-                    .append("\"createdAt\":\"").append(n.getCreatedAt().toString()).append("\"")
-                    .append("}");
+                        .append("\"id\":").append(n.getId()).append(",")
+                        .append("\"title\":\"").append(escapeJson(n.getTitle())).append("\",")
+                        .append("\"message\":\"").append(escapeJson(n.getMessage())).append("\",")
+                        .append("\"link\":\"").append(escapeJson(n.getLink())).append("\",")
+                        .append("\"type\":\"").append(escapeJson(n.getType())).append("\",")
+                        .append("\"isRead\":").append(n.isRead()).append(",")
+                        .append("\"createdAt\":\"").append(n.getCreatedAt().toString()).append("\"")
+                        .append("}");
             }
             json.append("]}");
             resp.getWriter().write(json.toString());

@@ -23,12 +23,12 @@ import java.util.stream.Collectors;
 
 @WebServlet("/admin/products")
 @MultipartConfig(
-    maxFileSize    = 10 * 1024 * 1024,   // 10 MB mỗi file
-    maxRequestSize = 50 * 1024 * 1024    // 50 MB toàn request (5 ảnh x 10MB)
+        maxFileSize = 10 * 1024 * 1024,   // 10 MB mỗi file
+        maxRequestSize = 50 * 1024 * 1024    // 50 MB toàn request (5 ảnh x 10MB)
 )
 public class AdminProductServlet extends HttpServlet {
 
-    private ProductDAO  productDAO  = new ProductDAO();
+    private ProductDAO productDAO = new ProductDAO();
     private CategoryDAO categoryDAO = new CategoryDAO();
 
     @Override
@@ -37,33 +37,39 @@ public class AdminProductServlet extends HttpServlet {
         req.setCharacterEncoding("UTF-8");
 
         int page = 1;
-        try { page = Integer.parseInt(req.getParameter("page")); } catch (Exception ignored) {}
-        String keyword     = req.getParameter("keyword");
-        String catParam    = req.getParameter("categoryId");
+        try {
+            page = Integer.parseInt(req.getParameter("page"));
+        } catch (Exception ignored) {
+        }
+        String keyword = req.getParameter("keyword");
+        String catParam = req.getParameter("categoryId");
         String statusParam = req.getParameter("status");
-        Long categoryId    = null;
-        try { categoryId = Long.parseLong(catParam); } catch (Exception ignored) {}
+        Long categoryId = null;
+        try {
+            categoryId = Long.parseLong(catParam);
+        } catch (Exception ignored) {
+        }
 
         // null = all, true = active only, false = inactive only
         Boolean activeFilter = null;
-        if ("active".equals(statusParam))   activeFilter = Boolean.TRUE;
+        if ("active".equals(statusParam)) activeFilter = Boolean.TRUE;
         if ("inactive".equals(statusParam)) activeFilter = Boolean.FALSE;
 
         int pageSize = 10;
         List<Long> catIds = categoryId != null ? Collections.singletonList(categoryId) : null;
-        List<Product> products    = productDAO.findFiltered(catIds, null, null, null,
-                                                            null, keyword, page, pageSize, activeFilter);
-        long total                = productDAO.countFiltered(catIds, null, null, null, keyword, activeFilter);
-        int totalPages            = (int) Math.ceil((double) total / pageSize);
+        List<Product> products = productDAO.findFiltered(catIds, null, null, null,
+                null, keyword, page, pageSize, activeFilter);
+        long total = productDAO.countFiltered(catIds, null, null, null, keyword, activeFilter);
+        int totalPages = (int) Math.ceil((double) total / pageSize);
         List<Category> categories = categoryDAO.findAll();
 
-        req.setAttribute("products",    products);
-        req.setAttribute("categories",  categories);
-        req.setAttribute("totalPages",  totalPages);
+        req.setAttribute("products", products);
+        req.setAttribute("categories", categories);
+        req.setAttribute("totalPages", totalPages);
         req.setAttribute("currentPage", page);
-        req.setAttribute("keyword",     keyword);
-        req.setAttribute("categoryId",  categoryId);
-        req.setAttribute("status",      statusParam);
+        req.setAttribute("keyword", keyword);
+        req.setAttribute("categoryId", categoryId);
+        req.setAttribute("status", statusParam);
         req.getRequestDispatcher("/WEB-INF/views/admin/product/product-management.jsp").forward(req, resp);
     }
 
@@ -71,16 +77,23 @@ public class AdminProductServlet extends HttpServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         req.setCharacterEncoding("UTF-8");
-        String action    = req.getParameter("action");
+        String action = req.getParameter("action");
         String uploadDir = getServletContext().getRealPath("/uploads/products/");
         new File(uploadDir).mkdirs();
 
         try {
             switch (action) {
-                case "add":    handleAdd(req, resp, uploadDir);    break;
-                case "edit":   handleEdit(req, resp, uploadDir);   break;
-                case "delete": handleDelete(req, resp, uploadDir); break;
-                default: resp.sendRedirect(req.getContextPath() + "/admin/products");
+                case "add":
+                    handleAdd(req, resp, uploadDir);
+                    break;
+                case "edit":
+                    handleEdit(req, resp, uploadDir);
+                    break;
+                case "delete":
+                    handleDelete(req, resp, uploadDir);
+                    break;
+                default:
+                    resp.sendRedirect(req.getContextPath() + "/admin/products");
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -92,13 +105,13 @@ public class AdminProductServlet extends HttpServlet {
 
     private void handleAdd(HttpServletRequest req, HttpServletResponse resp, String uploadDir)
             throws Exception {
-        String  name        = req.getParameter("name").trim();
-        long    price       = Long.parseLong(req.getParameter("price"));
-        int     stock       = Integer.parseInt(req.getParameter("stockQuantity"));
-        String  description = req.getParameter("description");
-        long    categoryId  = Long.parseLong(req.getParameter("categoryId"));
-        boolean active      = "on".equals(req.getParameter("active"))
-                           || "true".equals(req.getParameter("active"));
+        String name = req.getParameter("name").trim();
+        long price = Long.parseLong(req.getParameter("price"));
+        int stock = Integer.parseInt(req.getParameter("stockQuantity"));
+        String description = req.getParameter("description");
+        long categoryId = Long.parseLong(req.getParameter("categoryId"));
+        boolean active = "on".equals(req.getParameter("active"))
+                || "true".equals(req.getParameter("active"));
 
         if (name.isEmpty() || price <= 0 || stock < 0) {
             resp.sendRedirect(req.getContextPath() + "/admin/products?error=invalid_input");
@@ -137,14 +150,14 @@ public class AdminProductServlet extends HttpServlet {
 
     private void handleEdit(HttpServletRequest req, HttpServletResponse resp, String uploadDir)
             throws Exception {
-        long    id          = Long.parseLong(req.getParameter("id"));
-        String  name        = req.getParameter("name").trim();
-        long    price       = Long.parseLong(req.getParameter("price"));
-        int     stock       = Integer.parseInt(req.getParameter("stockQuantity"));
-        String  description = req.getParameter("description");
-        long    categoryId  = Long.parseLong(req.getParameter("categoryId"));
-        boolean active      = "on".equals(req.getParameter("active"))
-                           || "true".equals(req.getParameter("active"));
+        long id = Long.parseLong(req.getParameter("id"));
+        String name = req.getParameter("name").trim();
+        long price = Long.parseLong(req.getParameter("price"));
+        int stock = Integer.parseInt(req.getParameter("stockQuantity"));
+        String description = req.getParameter("description");
+        long categoryId = Long.parseLong(req.getParameter("categoryId"));
+        boolean active = "on".equals(req.getParameter("active"))
+                || "true".equals(req.getParameter("active"));
 
         Product product = productDAO.findById(id);
         if (product == null) {
@@ -172,7 +185,7 @@ public class AdminProductServlet extends HttpServlet {
                 ProductImage img = productDAO.findImageById(imgId);
                 if (img != null) {
                     new File(uploadDir + "/" +
-                        img.getImageUrl().replace("/uploads/products/", "")).delete();
+                            img.getImageUrl().replace("/uploads/products/", "")).delete();
                     productDAO.deleteImage(imgId);
                 }
             }
@@ -208,7 +221,7 @@ public class AdminProductServlet extends HttpServlet {
             List<ProductImage> images = productDAO.findImagesByProductId(id);
             for (ProductImage img : images) {
                 new File(uploadDir + "/" +
-                    img.getImageUrl().replace("/uploads/products/", "")).delete();
+                        img.getImageUrl().replace("/uploads/products/", "")).delete();
                 productDAO.deleteImage(img.getId());
             }
             EntityManager em = JPAUtil.getEntityManager();
@@ -231,16 +244,16 @@ public class AdminProductServlet extends HttpServlet {
 
     private List<Part> getValidImageParts(HttpServletRequest req) throws Exception {
         return req.getParts().stream()
-            .filter(p -> "images".equals(p.getName())
-                    && p.getSubmittedFileName() != null
-                    && !p.getSubmittedFileName().isEmpty()
-                    && p.getSize() > 0)
-            .collect(Collectors.toList());
+                .filter(p -> "images".equals(p.getName())
+                        && p.getSubmittedFileName() != null
+                        && !p.getSubmittedFileName().isEmpty()
+                        && p.getSize() > 0)
+                .collect(Collectors.toList());
     }
 
     private String saveFile(Part part, String uploadDir) throws IOException {
         String original = part.getSubmittedFileName();
-        String ext      = original.substring(original.lastIndexOf('.'));
+        String ext = original.substring(original.lastIndexOf('.'));
         String fileName = java.util.UUID.randomUUID().toString() + ext;
         part.write(uploadDir + "/" + fileName);
         return fileName;

@@ -404,6 +404,7 @@ public class ProductDAO {
         if (maxPrice != null) sb.append(" AND p.price <= :maxPrice");
         if (minRating != null)
             sb.append(" AND (SELECT COALESCE(AVG(CAST(r.rating AS double)), 0.0) FROM Review r WHERE r.product.id = p.id) >= :minRating");
+
         //Nếu có lọc theo số sao thì chỉ lấy sản phẩm có điểm trung bình đánh giá >= số sao được chọn
         //COALESCE(giá_trị, giá_trị_mặc_định)
         if (keyword != null && !keyword.isEmpty())
