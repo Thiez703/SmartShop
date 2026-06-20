@@ -120,53 +120,18 @@
                               id="cartCount">${not empty cartItemCount ? cartItemCount : 0}</span>
                     </a>
 
-                    <div class="mini-cart-dropdown" id="miniCartDropdown">
-                        <div class="mini-cart-title">
-                            <i class="bi bi-cart3 me-1"></i> Giỏ hàng
-                        </div>
-                        <div id="miniCartContent">
-                            <div class="text-center py-2 text-muted" style="font-size:12px">Đang tải...</div>
-                        </div>
-                        <a href="${pageContext.request.contextPath}/cart" class="btn-view-cart">
-                            Xem giỏ hàng
-                        </a>
-                    </div>
+
                 </div>
 
-                <!-- Chuông thông báo + dropdown (chỉ khi đã đăng nhập) -->
+                <!-- Chuông thông báo (chỉ khi đã đăng nhập) -->
                 <c:if test="${not empty sessionUser}">
                 <div style="position:relative;">
-                    <button class="nav-icon-btn" id="notifBtn"
-                            style="cursor:pointer;position:relative;">
-                        <i class="bi bi-bell"></i>
+                    <a href="${pageContext.request.contextPath}/notifications" class="nav-icon-btn" id="notifBtn"
+                            style="cursor:pointer;position:relative;text-decoration:none;color:#ffffff;display:inline-flex;align-items:center;justify-content:center;">
+                        <i class="bi bi-bell" style="color:#ffffff;"></i>
                         <span class="nav-badge ${unreadNotifCount > 0 ? '' : 'd-none'}"
                               id="notifBadge">${not empty unreadNotifCount ? unreadNotifCount : 0}</span>
-                    </button>
-
-                    <!-- Notification Dropdown -->
-                    <div id="notifDropdown" style="
-                            display:none;position:absolute;right:0;top:calc(100% + 8px);
-                            width:360px;max-height:480px;overflow-y:auto;
-                            background:#fff;border-radius:12px;
-                            box-shadow:0 4px 24px rgba(0,0,0,.15);
-                            z-index:1060;border:1px solid #eee;">
-                        <!-- Header -->
-                        <div style="display:flex;justify-content:space-between;align-items:center;
-                                    padding:12px 16px;border-bottom:1px solid #f0f0f0;position:sticky;top:0;background:#fff;">
-                            <span style="font-weight:700;font-size:14px;">Thông báo</span>
-                            <button id="markAllBtn"
-                                    style="background:none;border:none;color:#F37021;
-                                           font-size:12px;cursor:pointer;padding:0;font-weight:500;">
-                                Đánh dấu tất cả đã đọc
-                            </button>
-                        </div>
-                        <!-- Danh sách -->
-                        <div id="notifList">
-                            <div style="text-align:center;padding:24px;color:#999;font-size:13px;">
-                                Đang tải...
-                            </div>
-                        </div>
-                    </div>
+                    </a>
                 </div>
                 </c:if>
 

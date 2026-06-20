@@ -1,170 +1,145 @@
 (function() {
     'use strict';
 
-    window.goPage = function(p) {
-        var url = new URL(window.location.href);
+    // Chuyển trang (Phân trang)
+    window.goPage = (p) => {
+        const url = new URL(window.location.href);
         url.searchParams.set('page', p);
         window.location.href = url.toString();
     };
 
-    window.fmtPrice = function(val) {
-        return parseInt(val).toLocaleString('vi-VN') + ' ₫';
-    };
+    // Định dạng tiền tệ
+    window.fmtPrice = (val) => parseInt(val).toLocaleString('vi-VN') + ' ₫';
 
+    // Đồng bộ 2 thanh kéo giá (min/max) và hiển thị thanh màu
     function syncDualRange(minId, maxId, labelId, fillId) {
-        var min   = document.getElementById(minId);
-        var max   = document.getElementById(maxId);
-        var label = document.getElementById(labelId);
-        var fill  = document.getElementById(fillId);
+        const min = document.getElementById(minId);
+        const max = document.getElementById(maxId);
+        const label = document.getElementById(labelId);
+        const fill = document.getElementById(fillId);
+        
         if (!min || !max) return;
 
-        var minVal = parseInt(min.value);
-        var maxVal = parseInt(max.value);
-        var maxAllowed = parseInt(min.max);
+        let minVal = parseInt(min.value);
+        let maxVal = parseInt(max.value);
+        const maxAllowed = parseInt(min.max);
 
-        if (minVal > maxVal) { max.value = minVal; maxVal = minVal; }
+        if (minVal > maxVal) { 
+            max.value = minVal; 
+            maxVal = minVal; 
+        }
 
         if (label) {
-            var maxText = maxVal >= maxAllowed
-                ? window.fmtPrice(maxVal) + '+'
-                : window.fmtPrice(maxVal);
-            label.textContent = window.fmtPrice(minVal) + ' — ' + maxText;
+            const maxText = maxVal >= maxAllowed ? `${window.fmtPrice(maxVal)}+` : window.fmtPrice(maxVal);
+            label.textContent = `${window.fmtPrice(minVal)} — ${maxText}`;
         }
 
         if (fill) {
-            var pct = function(v) { return (v / maxAllowed) * 100; };
-            fill.style.left  = pct(minVal) + '%';
-            fill.style.width = (pct(maxVal) - pct(minVal)) + '%';
+            const pctMin = (minVal / maxAllowed) * 100;
+            const pctMax = (maxVal / maxAllowed) * 100;
+            fill.style.left = `${pctMin}%`;
+            fill.style.width = `${pctMax - pctMin}%`;
         }
     }
 
-    window.updatePriceLabel = function() {
-        syncDualRange('minPrice', 'maxPrice', 'priceLabel', 'priceRangeFill');
-    };
+    // Cập nhật khoảng giá giao diện Desktop
+    window.updatePriceLabel = () => syncDualRange('minPrice', 'maxPrice', 'priceLabel', 'priceRangeFill');
 
-    window.updatePriceLabelMobile = function() {
-        syncDualRange('minPriceMobile', 'maxPriceMobile', 'priceLabelMobile', 'priceRangeFillMobile');
-    };
+    // Cập nhật khoảng giá giao diện Mobile
+    window.updatePriceLabelMobile = () => syncDualRange('minPriceMobile', 'maxPriceMobile', 'priceLabelMobile', 'priceRangeFillMobile');
 
-    // Đọc toàn bộ filter từ 1 filter-card rồi build URL
+    // Thu thập giá trị lọc để xây dựng URL mới
     function buildFilterUrl(filterCard, minPriceId, maxPriceId) {
-        var url = new URL(window.location.href);
+        const url = new URL(window.location.href);
 
-        // Danh mục — xóa hết categoryId cũ rồi append các id được chọn
         url.searchParams.delete('categoryId');
-        filterCard.querySelectorAll('input[type="checkbox"]:checked').forEach(function(cb) {
+        filterCard.querySelectorAll('input[type="checkbox"]:checked').forEach(cb => {
             if (cb.value) url.searchParams.append('categoryId', cb.value);
         });
 
-        // Khoảng giá
-        var minEl = document.getElementById(minPriceId);
-        var maxEl = document.getElementById(maxPriceId);
+        const minEl = document.getElementById(minPriceId);
+        const maxEl = document.getElementById(maxPriceId);
         if (minEl) url.searchParams.set('minPrice', minEl.value);
         if (maxEl) url.searchParams.set('maxPrice', maxEl.value);
 
-        // Đánh giá sao
-        var starRow = filterCard.querySelector('.star-filter-row');
-        var selectedRating = starRow ? starRow.dataset.selected : '';
-        if (selectedRating) {
-            url.searchParams.set('minRating', selectedRating);
-        } else {
-            url.searchParams.delete('minRating');
-        }
-
+        const starRow = filterCard.querySelector('.star-filter-row');
+        const selectedRating = starRow?.dataset.selected;
+        selectedRating ? url.searchParams.set('minRating', selectedRating) : url.searchParams.delete('minRating');
+        
         url.searchParams.delete('page');
         return url.toString();
     }
 
-    // Áp dụng logic checkbox danh mục cho 1 nhóm (desktop hoặc mobile)
+    // Xử lý checkbox danh mục (Tất cả / Riêng lẻ)
     function initCatCheckboxes(groupSelector) {
-        document.querySelectorAll(groupSelector).forEach(function(cb) {
+        const allCb = document.querySelector(`${groupSelector}.cat-all`);
+        const specificCbs = document.querySelectorAll(`${groupSelector}:not(.cat-all)`);
+        if (!allCb || specificCbs.length === 0) return;
+
+        allCb.addEventListener('change', function() {
+            if (this.checked) specificCbs.forEach(cb => cb.checked = false);
+        });
+
+        specificCbs.forEach(cb => {
             cb.addEventListener('change', function() {
-                if (this.classList.contains('cat-all')) {
-                    // Chọn "Tất cả" → bỏ hết danh mục cụ thể
-                    if (this.checked) {
-                        document.querySelectorAll(groupSelector + ':not(.cat-all)').forEach(function(o) {
-                            o.checked = false;
-                        });
-                    }
-                } else {
-                    // Chọn danh mục cụ thể → bỏ "Tất cả"
-                    if (this.checked) {
-                        document.querySelectorAll(groupSelector + '.cat-all').forEach(function(o) {
-                            o.checked = false;
-                        });
-                    }
-                    // Nếu không còn danh mục nào được chọn → tự động check lại "Tất cả"
-                    var anyChecked = document.querySelectorAll(groupSelector + ':not(.cat-all):checked').length > 0;
-                    if (!anyChecked) {
-                        document.querySelectorAll(groupSelector + '.cat-all').forEach(function(o) {
-                            o.checked = true;
-                        });
-                    }
-                }
+                if (this.checked) allCb.checked = false;
+                const anyChecked = Array.from(specificCbs).some(o => o.checked);
+                if (!anyChecked) allCb.checked = true;
             });
         });
     }
 
-    document.addEventListener('DOMContentLoaded', function() {
+    // Đổ màu các ngôi sao đánh giá
+    const renderStarRow = (row, val) => {
+        row.querySelectorAll('.filter-star-btn').forEach(btn => {
+            const n = parseInt(btn.dataset.val);
+            const icon = btn.querySelector('i');
+            const isActive = n <= val;
+            
+            icon.className = isActive ? 'bi bi-star-fill' : 'bi bi-star';
+            btn.classList.toggle('lit', isActive);
+        });
+    };
+
+    // Cập nhật nhãn hiển thị số sao đang chọn
+    const updateStarLabel = (row, val) => {
+        const label = row.querySelector('.filter-star-label');
+        if (!label) return;
+        label.textContent = !val ? 'Tất cả' : (val === 5 ? '5 sao' : `${val} sao trở lên`);
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
         window.updatePriceLabel();
         window.updatePriceLabelMobile();
 
-        // ── Category checkboxes ──
         initCatCheckboxes('.cat-filter');
         initCatCheckboxes('.cat-filter-m');
 
-        // ── Star filter — interactive ──
-        function renderStarRow(row, val) {
-            row.querySelectorAll('.filter-star-btn').forEach(function(btn) {
-                var n = parseInt(btn.dataset.val);
-                var icon = btn.querySelector('i');
-                if (n <= val) {
-                    icon.className = 'bi bi-star-fill';
-                    btn.classList.add('lit');
-                } else {
-                    icon.className = 'bi bi-star';
-                    btn.classList.remove('lit');
-                }
-            });
-        }
-
-        function updateStarLabel(row, val) {
-            var label = row.querySelector('.filter-star-label');
-            if (!label) return;
-            if (!val) { label.textContent = 'Tất cả'; return; }
-            label.textContent = val === 5 ? '5 sao' : val + ' sao trở lên';
-        }
-
-        document.querySelectorAll('.star-filter-row').forEach(function(row) {
-            // Khởi tạo trạng thái từ server (minRating truyền xuống)
-            var init = parseInt(row.dataset.selected) || 0;
+        // Gắn sự kiện cho bộ lọc sao
+        document.querySelectorAll('.star-filter-row').forEach(row => {
+            const init = parseInt(row.dataset.selected) || 0;
+            const resetBtn = row.nextElementSibling;
+            
             renderStarRow(row, init);
             updateStarLabel(row, init);
-            var resetBtn = row.nextElementSibling;
             if (resetBtn && init) resetBtn.classList.add('visible');
 
-            row.querySelectorAll('.filter-star-btn').forEach(function(btn) {
-                // Hover: fill tạm
-                btn.addEventListener('mouseenter', function() {
-                    renderStarRow(row, parseInt(this.dataset.val));
-                });
-                btn.addEventListener('mouseleave', function() {
-                    renderStarRow(row, parseInt(row.dataset.selected) || 0);
-                });
-                // Click: chọn hoặc bỏ chọn (toggle)
-                btn.addEventListener('click', function() {
-                    var val = parseInt(this.dataset.val);
-                    var cur = parseInt(row.dataset.selected) || 0;
-                    var next = (val === cur) ? 0 : val;
+            row.querySelectorAll('.filter-star-btn').forEach(btn => {
+                btn.addEventListener('mouseenter', () => renderStarRow(row, parseInt(btn.dataset.val)));
+                btn.addEventListener('mouseleave', () => renderStarRow(row, parseInt(row.dataset.selected) || 0));
+                
+                btn.addEventListener('click', () => {
+                    const val = parseInt(btn.dataset.val);
+                    const cur = parseInt(row.dataset.selected) || 0;
+                    const next = (val === cur) ? 0 : val;
+                    
                     row.dataset.selected = next || '';
                     renderStarRow(row, next);
                     updateStarLabel(row, next);
-                    var rb = row.nextElementSibling;
-                    if (rb) rb.classList.toggle('visible', !!next);
+                    if (resetBtn) resetBtn.classList.toggle('visible', !!next);
                 });
             });
 
-            // Nút "Tất cả đánh giá"
             if (resetBtn) {
                 resetBtn.addEventListener('click', function() {
                     row.dataset.selected = '';
@@ -175,27 +150,21 @@
             }
         });
 
-        // ── Apply filter (desktop) ──
-        var applyBtn = document.getElementById('applyFilterBtn');
-        if (applyBtn) {
-            applyBtn.addEventListener('click', function() {
-                window.location.href = buildFilterUrl(this.closest('.filter-card'), 'minPrice', 'maxPrice');
+        // Thiết lập sự kiện click cho các nút Áp dụng
+        const setupApplyBtn = (btnId, minId, maxId) => {
+            const btn = document.getElementById(btnId);
+            if (btn) btn.addEventListener('click', function() {
+                window.location.href = buildFilterUrl(this.closest('.filter-card'), minId, maxId);
             });
-        }
+        };
+        setupApplyBtn('applyFilterBtn', 'minPrice', 'maxPrice');
+        setupApplyBtn('applyFilterBtnMobile', 'minPriceMobile', 'maxPriceMobile');
 
-        // ── Apply filter (mobile) ──
-        var applyBtnMobile = document.getElementById('applyFilterBtnMobile');
-        if (applyBtnMobile) {
-            applyBtnMobile.addEventListener('click', function() {
-                window.location.href = buildFilterUrl(this.closest('.filter-card'), 'minPriceMobile', 'maxPriceMobile');
-            });
-        }
-
-        // ── Sort select ──
-        var sortSelect = document.getElementById('sortSelect');
+        // Sự kiện đổi kiểu Sắp xếp (Sort by)
+        const sortSelect = document.getElementById('sortSelect');
         if (sortSelect) {
             sortSelect.addEventListener('change', function() {
-                var url = new URL(window.location.href);
+                const url = new URL(window.location.href);
                 url.searchParams.set('sortBy', this.value);
                 url.searchParams.delete('page');
                 window.location.href = url.toString();
@@ -203,3 +172,4 @@
         }
     });
 })();
+

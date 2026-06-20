@@ -121,17 +121,10 @@ public class ReviewServlet extends HttpServlet {
             Optional<Review> existing = reviewDAO.findByOrderAndProduct(orderId, productId);
             Review savedReview;
 
-            if (existing.isPresent()) {
-                Review r = existing.get();
-                r.setRating(rating);
-                r.setComment(comment.trim());
-                reviewDAO.update(r);
-                savedReview = r;
+            if (existing.isPresent() || reviewDAO.hasReviewed(orderId, productId)) {
+                resp.getWriter().write("ERROR: Bạn đã đánh giá sản phẩm này rồi.");
+                return;
             } else {
-                if (reviewDAO.hasReviewed(orderId, productId)) {
-                    resp.getWriter().write("ERROR: Bạn đã đánh giá sản phẩm này rồi.");
-                    return;
-                }
                 Review r = new Review();
                 r.setOrder(buildOrderRef(orderId));
                 r.setUser(sessionUser);

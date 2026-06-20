@@ -128,17 +128,22 @@ public class OrderDetailServlet extends HttpServlet {
                     break;
                 }
                 case "confirm_received": {
-                    // Chỉ cho phép khi đang SHIPPING
-                    if (order.getStatus() != OrderStatus.SHIPPING) {
+                    // Chỉ cho phép khi shop đã xác nhận DELIVERED và chưa confirm lần nào
+                    if (order.getStatus() != OrderStatus.DELIVERED) {
                         resp.sendRedirect(req.getContextPath()
                                 + "/orders/detail?id=" + orderId + "&error=cannot_confirm");
                         return;
                     }
-                    orderDAO.updateStatus(orderId, OrderStatus.DELIVERED);
+                    if (order.isCustomerConfirmed()) {
+                        resp.sendRedirect(req.getContextPath()
+                                + "/orders/detail?id=" + orderId);
+                        return;
+                    }
+                    orderDAO.confirmReceived(orderId);
                     NotificationUtil.send(sessionUser,
                             "ORDER_DELIVERED",
-                            "Giao hàng thành công",
-                            "Đơn hàng #" + orderId + " đã giao thành công. Hãy đánh giá sản phẩm nhé!",
+                            "Bạn đã nhận hàng thành công",
+                            "Đơn hàng #" + orderId + " đã nhận thành công. Hãy đánh giá sản phẩm nhé!",
                             "/orders/detail?id=" + orderId);
                     resp.sendRedirect(req.getContextPath()
                             + "/orders/detail?id=" + orderId + "&success=delivered");

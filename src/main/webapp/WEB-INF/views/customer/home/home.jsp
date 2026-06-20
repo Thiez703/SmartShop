@@ -21,4 +21,10 @@
 </main>
 
 <c:set var="extraJs" value="/assets/js/pages/home.js" scope="request"/>
+<style>
+    /* Ẩn nút back to top ở trang home theo yêu cầu */
+    #backToTop {
+        display: none !important;
+    }
+</style>
 <jsp:include page="/WEB-INF/views/common/footer.jsp"/>

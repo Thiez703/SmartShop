@@ -8,29 +8,27 @@
 
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 
-<main class="page-wrapper">
+<main class="page-wrapper" style="background:#f8f9fc; padding-top: 30px; padding-bottom: 50px; min-height: 80vh;">
 <div class="container" style="max-width:760px;">
 
-    <div class="page-heading">
-        <i class="bi bi-bell"></i> Thông báo
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <h3 class="mb-0 fw-bold d-flex align-items-center" style="font-size: 24px; color:#1a1a2e;">
+            <i class="bi bi-bell-fill me-2" style="color:var(--primary);"></i> Thông báo
+            <c:if test="${not empty notifications}">
+                <span class="badge ms-2" style="font-size:13px; font-weight:600; border-radius:8px; background:rgba(243,112,33,0.1); color:var(--primary);">
+                    ${fn:length(notifications)}
+                </span>
+            </c:if>
+        </h3>
         <c:if test="${not empty notifications}">
-            <span style="font-size:14px;font-weight:400;color:var(--text-muted);margin-left:8px;">
-                (${fn:length(notifications)} thông báo)
-            </span>
-        </c:if>
-    </div>
-
-    <!-- Mark-all button -->
-    <c:if test="${not empty notifications}">
-    <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
-        <form method="post" action="${ctx}/notifications">
+        <form method="post" action="${ctx}/notifications" class="m-0">
             <input type="hidden" name="action" value="markAll">
-            <button type="submit" class="btn btn-sm btn-outline-secondary">
-                <i class="bi bi-check2-all me-1"></i>Đánh dấu tất cả đã đọc
+            <button type="submit" class="btn btn-sm fw-semibold" style="border-radius:20px; padding:8px 16px; background:#fff; color:var(--primary); border:1px solid rgba(243,112,33,0.2); transition:all .2s;" onmouseover="this.style.background='rgba(243,112,33,0.05)'" onmouseout="this.style.background='#fff'">
+                <i class="bi bi-check2-all me-1"></i>Đánh dấu đã đọc
             </button>
         </form>
+        </c:if>
     </div>
-    </c:if>
 
     <div class="notif-list">
         <c:choose>
@@ -40,52 +38,51 @@
                     <c:param name="markRead" value="${n.id}"/>
                     <c:if test="${not empty n.link}"><c:param name="to" value="${n.link}"/></c:if>
                 </c:url>
-                <a href="${notifUrl}" class="notif-item ${n.read ? '' : 'unread'}" style="display:flex;text-decoration:none;color:inherit;">
-                    <div class="notif-icon">
-                        <c:choose>
-                            <c:when test="${fn:containsIgnoreCase(n.type, 'DELIVERED')}">
-                                <i class="bi bi-bag-check-fill text-success"></i>
-                            </c:when>
-                            <c:when test="${fn:containsIgnoreCase(n.type, 'SHIPPING')}">
-                                <i class="bi bi-truck text-primary"></i>
-                            </c:when>
-                            <c:when test="${fn:containsIgnoreCase(n.type, 'CONFIRMED')}">
-                                <i class="bi bi-check-circle-fill text-success"></i>
-                            </c:when>
-                            <c:when test="${fn:containsIgnoreCase(n.type, 'CANCELLED')}">
-                                <i class="bi bi-x-circle-fill text-danger"></i>
-                            </c:when>
-                            <c:when test="${fn:containsIgnoreCase(n.type, 'ORDER')}">
-                                <i class="bi bi-receipt text-warning"></i>
-                            </c:when>
-                            <c:otherwise>
-                                <i class="bi bi-bell-fill text-secondary"></i>
-                            </c:otherwise>
-                        </c:choose>
-                    </div>
+                <a href="${notifUrl}" class="notif-item ${n.read ? '' : 'unread'}">
+                    <c:choose>
+                        <c:when test="${fn:containsIgnoreCase(n.type, 'DELIVERED')}">
+                            <div class="notif-icon-box icon-success"><i class="bi bi-bag-check-fill"></i></div>
+                        </c:when>
+                        <c:when test="${fn:containsIgnoreCase(n.type, 'SHIPPING')}">
+                            <div class="notif-icon-box icon-primary"><i class="bi bi-truck"></i></div>
+                        </c:when>
+                        <c:when test="${fn:containsIgnoreCase(n.type, 'CONFIRMED')}">
+                            <div class="notif-icon-box icon-success"><i class="bi bi-check-circle-fill"></i></div>
+                        </c:when>
+                        <c:when test="${fn:containsIgnoreCase(n.type, 'CANCELLED')}">
+                            <div class="notif-icon-box icon-danger"><i class="bi bi-x-circle-fill"></i></div>
+                        </c:when>
+                        <c:when test="${fn:containsIgnoreCase(n.type, 'ORDER')}">
+                            <div class="notif-icon-box icon-warning"><i class="bi bi-receipt"></i></div>
+                        </c:when>
+                        <c:otherwise>
+                            <div class="notif-icon-box icon-secondary"><i class="bi bi-bell-fill"></i></div>
+                        </c:otherwise>
+                    </c:choose>
+
                     <div class="notif-body">
                         <div class="notif-title">${n.title}</div>
                         <div class="notif-message">${n.message}</div>
-                        <div class="notif-time" data-created="${n.createdAt}">
-                            ${fn:substring(n.createdAt, 11, 16)}
-                            ${fn:substring(n.createdAt, 8, 10)}/${fn:substring(n.createdAt, 5, 7)}/${fn:substring(n.createdAt, 0, 4)}
-                            <c:if test="${not n.read}">
-                                <span class="unread-dot"></span>
-                            </c:if>
+                        <div class="notif-time">
+                            <i class="bi bi-clock me-1" style="font-size:11px;"></i>
+                            ${fn:substring(n.createdAt, 11, 16)} • ${fn:substring(n.createdAt, 8, 10)}/${fn:substring(n.createdAt, 5, 7)}/${fn:substring(n.createdAt, 0, 4)}
                         </div>
                     </div>
-                </div>
+                    
+                    <c:if test="${not n.read}">
+                        <div class="notif-unread-indicator"></div>
+                    </c:if>
                 </a>
                 </c:forEach>
             </c:when>
             <c:otherwise>
-                <div class="text-center py-5">
-                    <i class="bi bi-bell-slash" style="font-size:52px;color:var(--text-muted);"></i>
-                    <p class="mt-3 mb-1" style="font-size:16px;font-weight:600;">Chưa có thông báo nào</p>
-                    <p style="font-size:13px;color:var(--text-muted);">Các thông báo về đơn hàng sẽ xuất hiện tại đây.</p>
-                    <a href="${ctx}/products" class="btn btn-primary mt-2"
-                       style="border-radius:20px;padding:8px 24px;font-size:14px;font-weight:600;">
-                        <i class="bi bi-bag me-1"></i> Mua sắm ngay
+                <div class="text-center py-5" style="background:#fff; border-radius:16px; box-shadow:0 4px 15px rgba(0,0,0,0.02); padding: 60px 20px;">
+                    <i class="bi bi-bell-slash" style="font-size:64px;color:#cbd5e1;display:block;margin-bottom:16px;"></i>
+                    <h4 style="font-weight:700;color:#1e293b;margin-bottom:8px;">Chưa có thông báo nào</h4>
+                    <p style="color:#64748b;margin-bottom:24px;font-size:15px;">Các cập nhật về đơn hàng và ưu đãi sẽ xuất hiện tại đây.</p>
+                    <a href="${ctx}/products" class="btn btn-primary"
+                       style="border-radius:24px;padding:12px 32px;font-size:15px;font-weight:600;box-shadow:0 8px 20px rgba(243,112,33,0.25);">
+                        <i class="bi bi-cart2 me-2"></i>Tiếp tục mua sắm
                     </a>
                 </div>
             </c:otherwise>

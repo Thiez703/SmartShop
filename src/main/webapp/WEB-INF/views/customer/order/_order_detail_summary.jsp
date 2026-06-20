@@ -19,11 +19,16 @@
         </span>
     </div>
 
-    <%-- Xác nhận đã nhận: chỉ khi SHIPPING --%>
-    <c:if test="${order.status == 'SHIPPING'}">
+    <%-- Xác nhận đã nhận: chỉ khi DELIVERED và chưa xác nhận --%>
+    <c:if test="${order.status == 'DELIVERED' and !order.customerConfirmed}">
     <button class="btn-success-outline" data-order-id="${order.id}">
         <i class="bi bi-bag-check me-1"></i>Đã nhận hàng
     </button>
+    </c:if>
+    <c:if test="${order.status == 'DELIVERED' and order.customerConfirmed}">
+    <div style="text-align:center;color:#2E7D32;font-size:13px;font-weight:600;padding:8px 0;">
+        <i class="bi bi-check-circle-fill me-1"></i>Bạn đã xác nhận nhận hàng
+    </div>
     </c:if>
 
     <%-- Hủy đơn: chỉ khi PENDING hoặc CONFIRMED --%>

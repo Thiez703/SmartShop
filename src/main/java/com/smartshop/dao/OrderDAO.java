@@ -384,6 +384,23 @@ public class OrderDAO {
         }
     }
 
+    public void confirmReceived(Long id) {
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            em.getTransaction().begin();
+            Order order = em.find(Order.class, id);
+            if (order != null) {
+                order.setCustomerConfirmed(true);
+            }
+            em.getTransaction().commit();
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            throw e;
+        } finally {
+            em.close();
+        }
+    }
+
     public Optional<OrderStatus> findStatusByIdAndUser(Long orderId, Long userId) {
         EntityManager em = JPAUtil.getEntityManager();
         try {

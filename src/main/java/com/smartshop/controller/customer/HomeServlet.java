@@ -29,16 +29,18 @@ public class HomeServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
-        // 8 sản phẩm nổi bật (mới nhất)
+
         List<Product> products = productDAO.findFiltered(
                 null, null, null, null, "newest", null, 1, FEATURED_SIZE);
 
-        // 4 sản phẩm flash sale (mới nhất — chưa có trường sale riêng)
+
         List<Product> saleProducts = productDAO.findFiltered(
                 null, null, null, null, "newest", null, 1, SALE_SIZE);
 
+
         long totalElements = productDAO.countFiltered(null, null, null, null, null);
         int totalPages = (int) Math.ceil((double) totalElements / FEATURED_SIZE);
+
 
         List<Long> productIds = products.stream().map(Product::getId).collect(Collectors.toList());
         Map<Long, Double> avgRatingMap = reviewDAO.getAvgRatingBatch(productIds);

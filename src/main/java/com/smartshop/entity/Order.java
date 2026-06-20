@@ -48,6 +48,10 @@ public class Order {
     @Column(name = "cancel_reason", columnDefinition = "TEXT")
     private String cancelReason;
 
+    /** Khách hàng đã xác nhận nhận hàng (sau khi shop chuyển sang DELIVERED) */
+    @Column(name = "customer_confirmed", nullable = false)
+    private boolean customerConfirmed = false;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 

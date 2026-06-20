@@ -239,94 +239,6 @@ ul {
     color: var(--white);
 }
 
-/* Mini Cart Dropdown */
-.cart-wrapper {
-    position: relative;
-}
-
-.mini-cart-dropdown {
-    display: none;
-    position: absolute;
-    top: calc(100% + 10px);
-    right: 0;
-    left: auto;
-    width: 320px;
-    max-width: calc(100vw - 16px);
-    background: var(--white);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-lg);
-    padding: 16px;
-    z-index: 1050;
-}
-
-.cart-wrapper:hover .mini-cart-dropdown {
-    display: block;
-}
-
-.mini-cart-title {
-    font-weight: 700;
-    font-size: 14px;
-    margin-bottom: 12px;
-    color: var(--text);
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 8px;
-}
-
-.mini-cart-empty {
-    text-align: center;
-    color: var(--text-muted);
-    padding: 20px 0;
-    font-size: 13px;
-}
-
-.mini-cart-empty .empty-icon {
-    font-size: 36px;
-    display: block;
-    margin-bottom: 6px;
-}
-
-/* Mini cart item elements */
-.mc-item-thumb {
-    width: 44px;
-    height: 44px;
-    border-radius: 6px;
-    overflow: hidden;
-    background: #f0f0f0;
-    flex-shrink: 0;
-}
-.mc-item-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-.mc-item-name {
-    font-size: 12px;
-    font-weight: 500;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-.mc-item-meta {
-    font-size: 11px;
-    color: var(--primary);
-    font-weight: 700;
-}
-.mc-more {
-    font-size: 12px;
-    color: #757575;
-    text-align: center;
-    margin: 4px 0;
-}
-.mc-footer {
-    border-top: 1px solid #eee;
-    margin-top: 6px;
-    padding-top: 6px;
-    display: flex;
-    justify-content: space-between;
-    font-size: 12px;
-}
-.mc-footer-label { color: #757575; }
-.mc-footer-total { font-weight: 700; color: var(--primary); }
 
 /* Notification dropdown (header) */
 .notif-item-row {
@@ -1505,11 +1417,7 @@ ul {
         left: 0 !important;
     }
 
-    /* Mini-cart: prevent overflow */
-    .mini-cart-dropdown {
-        right: auto;
-        left: 0;
-    }
+
 }
 
 @media (max-width: 575px) {

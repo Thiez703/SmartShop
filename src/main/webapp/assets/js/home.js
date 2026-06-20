@@ -120,20 +120,6 @@ function addToCart(e, btn) {
 }
 
 /* ──────────────────────────────────────────────
-   5. BACK TO TOP BUTTON
-   ────────────────────────────────────────────── */
-(function () {
-    const btn = document.getElementById('backToTop');
-    if (!btn) return;
-    window.addEventListener('scroll', () => {
-        btn.classList.toggle('show', window.scrollY > 300);
-    }, { passive: true });
-    btn.addEventListener('click', () => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-})();
-
-/* ──────────────────────────────────────────────
    6. SKELETON → ẨN sau khi nội dung sẵn sàng
    ────────────────────────────────────────────── */
 (function () {

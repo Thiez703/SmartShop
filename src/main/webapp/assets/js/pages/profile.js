@@ -1,10 +1,3 @@
-function togglePwd(id, btn) {
-    var input = document.getElementById(id);
-    var icon = btn.querySelector('i');
-    input.type = input.type === 'password' ? 'text' : 'password';
-    icon.className = input.type === 'password' ? 'bi bi-eye' : 'bi bi-eye-slash';
-}
-
 document.getElementById('newPwd').addEventListener('input', function() {
     var v = this.value, score = 0;
     if (v.length >= 8) score++;

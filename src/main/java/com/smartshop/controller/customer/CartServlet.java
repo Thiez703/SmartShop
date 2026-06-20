@@ -37,10 +37,7 @@ public class CartServlet extends HttpServlet {
                 // Lấy số lượng sản phẩm trong giỏ hàng
                 handleGetCount(resp, sessionUser);
                 break;
-            case "preview":
-                // Lấy thông tin xem trước nhanh giỏ hàng
-                handleGetPreview(resp, sessionUser);
-                break;
+
             default:
                 // Hiển thị trang giỏ hàng chi tiết
                 renderCartPage(req, resp, sessionUser);
@@ -83,40 +80,6 @@ public class CartServlet extends HttpServlet {
         resp.setContentType("application/json;charset=UTF-8");
         int count = (user != null) ? cartDAO.countItems(user.getId()) : 0;
         resp.getWriter().write("{\"count\":" + count + "}");
-    }
-
-    /**
-     * AJAX endpoint: Trả về JSON chứa danh sách item thu gọn để xem nhanh (Preview).
-     */
-    private void handleGetPreview(HttpServletResponse resp, User user) throws IOException {
-        resp.setContentType("application/json;charset=UTF-8");
-
-        if (user == null) {
-            resp.getWriter().write("{\"items\":[],\"total\":0}");
-            return;
-        }
-
-        List<CartItem> items = cartDAO.findCartItemsByUserId(user.getId());
-        long total = items.stream()
-                .mapToLong(ci -> ci.getProduct().getPrice() * ci.getQuantity())
-                .sum();
-
-        StringBuilder json = new StringBuilder("{\"items\":[");
-        for (int i = 0; i < items.size(); i++) {
-            CartItem ci = items.get(i);
-            if (i > 0) json.append(",");
-
-            String img = ci.getProduct().getMainImageUrl();
-
-            json.append("{\"id\":").append(ci.getId())
-                    .append(",\"productName\":\"").append(escapeJson(ci.getProduct().getName()))
-                    .append("\",\"imageUrl\":\"").append(img)
-                    .append("\",\"price\":").append(ci.getProduct().getPrice())
-                    .append(",\"quantity\":").append(ci.getQuantity())
-                    .append("}");
-        }
-        json.append("],\"total\":").append(total).append("}");
-        resp.getWriter().write(json.toString());
     }
 
     /**

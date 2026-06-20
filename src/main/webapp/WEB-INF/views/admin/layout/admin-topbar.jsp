@@ -17,34 +17,11 @@
 
         <!-- Chuông thông báo -->
         <div style="position:relative;display:inline-block;">
-            <button class="btn-notif" id="adminNotifBtn" title="Thông báo">
+            <a href="${pageContext.request.contextPath}/notifications" class="btn-notif" id="adminNotifBtn" title="Thông báo" style="display:inline-flex; align-items:center; justify-content:center; text-decoration:none; color:inherit;">
                 <i class="bi bi-bell-fill" style="font-size:17px;"></i>
                 <span class="badge rounded-pill bg-danger d-none" id="adminNotifBadge"
                       style="position:absolute;top:2px;right:2px;font-size:9px;padding:3px 5px;min-width:17px;line-height:1.2;border:2px solid #fff;">0</span>
-            </button>
-
-            <!-- Dropdown thông báo -->
-            <div id="adminNotifDropdown" style="
-                    display:none;position:absolute;right:0;top:calc(100% + 8px);
-                    width:360px;max-height:460px;overflow-y:auto;
-                    background:#fff;border-radius:16px;
-                    box-shadow:0 8px 32px rgba(0,0,0,.15);
-                    z-index:1100;border:1px solid #e5e7eb;">
-                <div style="padding:14px 18px;border-bottom:1px solid #f3f4f6;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#fff;z-index:1;border-radius:16px 16px 0 0;">
-                    <span style="font-weight:800;font-size:14px;color:#1a1a2e;">
-                        <i class="bi bi-bell me-2" style="color:#F37021;"></i>Thông báo
-                    </span>
-                    <button id="adminMarkAllBtn" style="background:none;border:none;color:#F37021;font-size:12px;cursor:pointer;font-weight:700;padding:4px 8px;border-radius:6px;transition:background .15s;"
-                            onmouseover="this.style.background='#fff7f3'" onmouseout="this.style.background='none'">
-                        Đọc tất cả
-                    </button>
-                </div>
-                <div id="adminNotifList">
-                    <div style="text-align:center;padding:32px;color:#9ca3af;font-size:13px;">
-                        <i class="bi bi-hourglass-split" style="font-size:20px;display:block;margin-bottom:8px;"></i>Đang tải...
-                    </div>
-                </div>
-            </div>
+            </a>
         </div>
 
         <!-- Separator -->
