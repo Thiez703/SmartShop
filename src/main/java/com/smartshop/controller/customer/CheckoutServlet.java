@@ -32,9 +32,9 @@ public class CheckoutServlet extends HttpServlet {
 
         User sessionUser = (User) req.getSession(false).getAttribute("sessionUser");
 
-        String[] selectedIds = req.getParameterValues("selectedItems");
-        List<CartItem> allItems = cartDAO.findCartItemsByUserId(sessionUser.getId());
-        List<CartItem> cartItems = filterSelected(allItems, selectedIds);
+        String[] selectedIds = req.getParameterValues("selectedItems"); //Id những món hàng được chọn
+        List<CartItem> allItems = cartDAO.findCartItemsByUserId(sessionUser.getId()); // Tất cả các sp trong giỏ hàng
+        List<CartItem> cartItems = filterSelected(allItems, selectedIds);// Chi tiêt món hàng theo id được chọn
 
         if (cartItems.isEmpty()) {
             resp.sendRedirect(req.getContextPath() + "/cart");
@@ -56,13 +56,13 @@ public class CheckoutServlet extends HttpServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
-        req.setCharacterEncoding("UTF-8");
         User sessionUser = (User) req.getSession(false).getAttribute("sessionUser");
 
         // Bước 1: Lấy giỏ hàng — chỉ item được chọn
-        String[] selectedIds = req.getParameterValues("selectedItems");
-        List<CartItem> allItems = cartDAO.findCartItemsByUserId(sessionUser.getId());
-        List<CartItem> cartItems = filterSelected(allItems, selectedIds);
+        String[] selectedIds = req.getParameterValues("selectedItems"); //Id những món hàng được chọn
+        List<CartItem> allItems = cartDAO.findCartItemsByUserId(sessionUser.getId()); // Chi tiết Tất cả các sp trong giỏ hàng
+        List<CartItem> cartItems = filterSelected(allItems, selectedIds);// Lọc lại các sp để đảm bảo đúng voi các mặc hàng đã chọn
+
         List<Long> selectedCartItemIds = cartItems.stream()
                 .map(cartItem -> cartItem.getId()).collect(Collectors.toList());
         if (cartItems.isEmpty()) {
@@ -136,15 +136,6 @@ public class CheckoutServlet extends HttpServlet {
                 "Đơn hàng #" + saved.getId() + " đã được đặt thành công. Cảm ơn bạn!",
                 "/orders/detail?id=" + saved.getId());
 
-        List<User> admins = userDAO.findAdmins();
-        for (User admin : admins) {
-            NotificationUtil.send(admin,
-                    "NEW_ORDER_ADMIN",
-                    "Đơn hàng mới",
-                    "Khách hàng " + sessionUser.getFullname() + " vừa đặt đơn hàng #" + saved.getId(),
-                    "/admin/orders");
-        }
-
         // Bước 7: Redirect sang trang thành công
         resp.sendRedirect(req.getContextPath() + "/order-success?id=" + saved.getId());
     }
@@ -153,11 +144,9 @@ public class CheckoutServlet extends HttpServlet {
 
     private long calcTotal(List<CartItem> items) {
         long total = 0;
-
         for (CartItem ci : items) {
             total += ci.getProduct().getPrice() * ci.getQuantity();
         }
-
         return total;
     }
 
@@ -176,14 +165,8 @@ public class CheckoutServlet extends HttpServlet {
 
     /**
      * Hàm xác định địa chỉ giao hàng: Ưu tiên chọn địa chỉ cũ, nếu không sẽ tạo địa chỉ mới.
-     *
-     * @param req  Đối tượng HttpServletRequest để lấy dữ liệu từ form
-     * @param user Người dùng đang thực hiện đặt hàng
-     * @return Đối tượng Address hoàn chỉnh hoặc null nếu thông tin không hợp lệ
      */
     private Address resolveAddress(HttpServletRequest req, User user) {
-
-        // --- BƯỚC 1: XỬ LÝ TRƯỜNG HỢP CHỌN ĐỊA CHỈ ĐÃ CÓ ---
         String addressIdParam = req.getParameter("addressId");
 
         if (addressIdParam != null && !addressIdParam.isEmpty()) {

@@ -34,24 +34,28 @@ public class RegisterServlet extends HttpServlet {
         String fullname        = req.getParameter("fullname");
 
         // 2. Validate — không được trống
-        if (isBlank(email) || isBlank(password) || isBlank(fullname)) {
-            forwardWithError(req, resp, "Vui lòng điền đầy đủ thông tin.");
+        if ((email == null || email.trim().isEmpty()) || (password == null || password.trim().isEmpty()) || (fullname == null || fullname.trim().isEmpty())) {
+            req.setAttribute("error", "Vui lòng điền đầy đủ thông tin.");
+            req.getRequestDispatcher("/WEB-INF/views/auth/register.jsp").forward(req, resp);
             return;
         }
 
         if (password.length() < 6) {
-            forwardWithError(req, resp, "Mật khẩu phải có ít nhất 6 ký tự.");
+            req.setAttribute("error", "Mật khẩu phải có ít nhất 6 ký tự.");
+            req.getRequestDispatcher("/WEB-INF/views/auth/register.jsp").forward(req, resp);
             return;
         }
 
         if (!password.equals(confirmPassword)) {
-            forwardWithError(req, resp, "Mật khẩu xác nhận không khớp.");
+            req.setAttribute("error", "Mật khẩu xác nhận không khớp.");
+            req.getRequestDispatcher("/WEB-INF/views/auth/register.jsp").forward(req, resp);
             return;
         }
 
         // Validate — email chưa tồn tại
         if (userDAO.findByEmail(email.trim()).isPresent()) {
-            forwardWithError(req, resp, "Email này đã được sử dụng, vui lòng dùng email khác.");
+            req.setAttribute("error", "Email này đã được sử dụng, vui lòng dùng email khác.");
+            req.getRequestDispatcher("/WEB-INF/views/auth/register.jsp").forward(req, resp);
             return;
         }
 
@@ -85,15 +89,4 @@ public class RegisterServlet extends HttpServlet {
         resp.sendRedirect(req.getContextPath() + "/login?registered=true");
     }
 
-    // ==================== Helper methods ====================
-
-    private static boolean isBlank(String s) {
-        return s == null || s.trim().isEmpty();
-    }
-
-    private void forwardWithError(HttpServletRequest req, HttpServletResponse resp, String msg)
-            throws ServletException, IOException {
-        req.setAttribute("error", msg);
-        req.getRequestDispatcher("/WEB-INF/views/auth/register.jsp").forward(req, resp);
-    }
 }

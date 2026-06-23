@@ -31,14 +31,14 @@ public class OrderListServlet extends HttpServlet {
         int page = parsePageNumber(req.getParameter("page"));
 
         // ── Truy vấn qua DAO ─────────────────────────────────────────
-        List<Order> orders       = orderDAO.findByUserId(sessionUser.getId(), status, page, PAGE_SIZE);
-        long        totalElements = orderDAO.countByUserId(sessionUser.getId(), status);
-        int         totalPages   = (int) Math.ceil((double) totalElements / PAGE_SIZE);
+        List<Order> orders = orderDAO.findByUserId(sessionUser.getId(), status, page, PAGE_SIZE); // Laays danh sách orders
+        long totalElements = orderDAO.countByUserId(sessionUser.getId(), status); // Tổng có bao nhiêu đơn hàng
+        int totalPages = (int) Math.ceil((double) totalElements / PAGE_SIZE); //tổng số trang
 
         // ── Truyền vào request ───────────────────────────────────────
-        req.setAttribute("orders",       orders);
-        req.setAttribute("totalPages",   totalPages);
-        req.setAttribute("currentPage",  page);
+        req.setAttribute("orders", orders);
+        req.setAttribute("totalPages", totalPages);
+        req.setAttribute("currentPage", page);
         req.setAttribute("statusFilter", req.getParameter("status")); // chuỗi gốc để tab active
 
         req.getRequestDispatcher("/WEB-INF/views/customer/order/order-list.jsp").forward(req, resp);
@@ -46,14 +46,19 @@ public class OrderListServlet extends HttpServlet {
 
     private OrderStatus parseStatus(String s) {
         if (s == null || s.isEmpty()) return null;
-        try { return OrderStatus.valueOf(s); }
-        catch (IllegalArgumentException e) { return null; }
+        try {
+            return OrderStatus.valueOf(s);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 
     private int parsePageNumber(String s) {
         try {
             int p = (s != null && !s.isEmpty()) ? Integer.parseInt(s) : 1;
             return p < 1 ? 1 : p;
-        } catch (NumberFormatException e) { return 1; }
+        } catch (NumberFormatException e) {
+            return 1;
+        }
     }
 }

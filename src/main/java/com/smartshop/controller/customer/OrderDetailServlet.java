@@ -66,7 +66,6 @@ public class OrderDetailServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        req.setCharacterEncoding("UTF-8");
 
         User sessionUser = (User) req.getSession(false).getAttribute("sessionUser");
         if (sessionUser == null) {
@@ -95,7 +94,7 @@ public class OrderDetailServlet extends HttpServlet {
         try {
             switch (action != null ? action : "") {
                 case "cancel": {
-                    // Chỉ cho phép hủy khi PENDING hoặc CONFIRMED
+                    // Chỉ cho phép hủy khi chờ xác nhận hoặc đã xác nhận
                     if (order.getStatus() != OrderStatus.PENDING
                             && order.getStatus() != OrderStatus.CONFIRMED) {
                         resp.sendRedirect(req.getContextPath()
@@ -110,7 +109,7 @@ public class OrderDetailServlet extends HttpServlet {
                     }
                     orderDAO.updateStatus(orderId, OrderStatus.CANCELLED, cancelReason.trim());
                     // Hoàn tồn kho
-                    for (OrderDetail detail : order.getOrderDetails()) {
+                    for (OrderDetail detail : order.getOrderDetails()) { // Duyệt từng mặt hàng bên trong đơn hàng
                         productDAO.restoreStock(detail.getProduct().getId(), detail.getQuantity());
                     }
                     NotificationUtil.send(sessionUser,

@@ -125,13 +125,37 @@
 
                 <!-- Chuông thông báo (chỉ khi đã đăng nhập) -->
                 <c:if test="${not empty sessionUser}">
-                <div style="position:relative;">
-                    <a href="${pageContext.request.contextPath}/notifications" class="nav-icon-btn" id="notifBtn"
+                <div class="dropdown">
+                    <a href="#" class="nav-icon-btn dropdown-toggle" id="notifBtn" data-bs-toggle="dropdown" aria-expanded="false"
                             style="cursor:pointer;position:relative;text-decoration:none;color:#ffffff;display:inline-flex;align-items:center;justify-content:center;">
                         <i class="bi bi-bell" style="color:#ffffff;"></i>
                         <span class="nav-badge ${unreadNotifCount > 0 ? '' : 'd-none'}"
                               id="notifBadge">${not empty unreadNotifCount ? unreadNotifCount : 0}</span>
                     </a>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3 py-2 mt-2" style="width: 320px; max-height: 400px; overflow-y: auto;">
+                        <li><h6 class="dropdown-header fw-bold" style="font-size:14px;">Thông báo mới</h6></li>
+                        <c:choose>
+                            <c:when test="${not empty topNotifications}">
+                                <c:forEach var="n" items="${topNotifications}">
+                                    <c:url var="notifUrl" value="/notifications">
+                                        <c:param name="markRead" value="${n.id}"/>
+                                        <c:if test="${not empty n.link}"><c:param name="to" value="${n.link}"/></c:if>
+                                    </c:url>
+                                    <li>
+                                        <a class="dropdown-item py-2" href="${notifUrl}" style="white-space: normal; line-height: 1.4; border-bottom: 1px solid #f0f0f0; ${not n.read ? 'background-color: #f8f9fa; font-weight: 600;' : ''}">
+                                            <div style="font-size:13px; color: #333;">${n.title}</div>
+                                            <div style="font-size:12px; color: #666; margin-top: 4px;">${n.message}</div>
+                                        </a>
+                                    </li>
+                                </c:forEach>
+                            </c:when>
+                            <c:otherwise>
+                                <li><span class="dropdown-item-text text-muted py-3 text-center d-block" style="font-size:13px;">Chưa có thông báo nào</span></li>
+                            </c:otherwise>
+                        </c:choose>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-center text-primary fw-semibold" href="${pageContext.request.contextPath}/notifications" style="font-size:13px;">Xem tất cả</a></li>
+                    </ul>
                 </div>
                 </c:if>
 

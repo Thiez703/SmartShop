@@ -23,6 +23,7 @@ public class OrderSuccessServlet extends HttpServlet {
 
         User sessionUser = (User) req.getSession(false).getAttribute("sessionUser");
 
+        
         String idParam = req.getParameter("id");
         if (idParam == null || idParam.isEmpty()) {
             resp.sendRedirect(req.getContextPath() + "/orders");

@@ -169,17 +169,7 @@ public class UserDAO {
             em.close();
         }
     }
-// đã hiểu
-    public List<User> findAdmins() {
-        EntityManager em = JPAUtil.getEntityManager();
-        try {
-            return em.createQuery(
-                    "SELECT u FROM User u WHERE u.isAdmin = true AND u.active = true",
-                    User.class).getResultList();
-        } finally {
-            em.close();
-        }
-    }
+
 //đã hiểu
     public void updateInfo(Long id, String fullname, String email, boolean isAdmin) {
         EntityManager em = JPAUtil.getEntityManager();

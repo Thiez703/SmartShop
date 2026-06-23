@@ -167,10 +167,12 @@ public class CartServlet extends HttpServlet {
     // INTERNAL HELPERS
     // ========================================================================
 
+        //Báo lỗi không đủ tồn kho
     private void sendAddError(HttpServletRequest req, HttpServletResponse resp, Product product) throws IOException {
         String msg = "Sản phẩm \"" + product.getName() + "\" chỉ còn " + product.getStockQuantity() + " sản phẩm trong kho!";
 
-        if ("XMLHttpRequest".equals(req.getHeader("X-Requested-With"))) {
+        if ("XMLHttpRequest".equals(req.getHeader("X-Requested-With"))) { // getHeader("X-Requested-With") --> mở
+                                                                                // X-Requested-With trong header của request để phân biệt AJAX hay non-AJAX
             resp.setStatus(HttpServletResponse.SC_CONFLICT);
             resp.setContentType("application/json;charset=UTF-8");
             resp.getWriter().write("{\"error\":\"" + escapeJson(msg) + "\"}");

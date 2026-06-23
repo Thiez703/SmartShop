@@ -41,7 +41,6 @@ public class HomeServlet extends HttpServlet {
         long totalElements = productDAO.countFiltered(null, null, null, null, null);
         int totalPages = (int) Math.ceil((double) totalElements / FEATURED_SIZE);
 
-
         List<Long> productIds = products.stream().map(Product::getId).collect(Collectors.toList());
         Map<Long, Double> avgRatingMap = reviewDAO.getAvgRatingBatch(productIds);
 

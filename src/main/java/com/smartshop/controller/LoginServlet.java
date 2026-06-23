@@ -38,7 +38,7 @@ public class LoginServlet extends HttpServlet {
         String remember = req.getParameter("remember");
 
         // Validate không được trống
-        if (isBlank(email) || isBlank(password)) {
+        if ((email == null || email.trim().isEmpty()) || (password == null || password.trim().isEmpty())) {
             req.setAttribute("errorMessage", "Vui lòng nhập email và mật khẩu.");
             req.getRequestDispatcher("/WEB-INF/views/auth/login.jsp").forward(req, resp);
             return;
@@ -89,7 +89,4 @@ public class LoginServlet extends HttpServlet {
         }
     }
 
-    private static boolean isBlank(String s) {
-        return s == null || s.trim().isEmpty();
-    }
 }

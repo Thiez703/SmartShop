@@ -122,7 +122,7 @@ public class ProductDAO {
         EntityManager em = JPAUtil.getEntityManager();
         try {
             List<Long> ids = em.createQuery(
-                            "SELECT p.id FROM Product p " +
+                            "SELECT p.id FROM Product p " +                         //khác cái đang xem
                                     "WHERE p.active = true AND p.category.id = :catId AND p.id <> :excludeId " +
                                     "ORDER BY p.createdAt DESC",
                             Long.class)

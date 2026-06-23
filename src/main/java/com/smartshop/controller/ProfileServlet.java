@@ -18,10 +18,10 @@ import java.util.List;
 @WebServlet("/profile")
 public class ProfileServlet extends HttpServlet {
 
-    private final UserDAO    userDAO    = new UserDAO();
+    private final UserDAO userDAO = new UserDAO();
     private final AddressDAO addressDAO = new AddressDAO();
 
-    // ── GET ─────────────────────────────────────────────────────────
+    // ── GET ────────────────────────────────────────
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
@@ -51,16 +51,25 @@ public class ProfileServlet extends HttpServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
-        req.setCharacterEncoding("UTF-8");
         String action = req.getParameter("action");
         if (action == null) action = "";
 
         switch (action) {
-            case "updateInfo":     handleUpdateInfo(req, resp);     break;
-            case "changePassword": handleChangePassword(req, resp); break;
-            case "addAddress":     handleAddAddress(req, resp);     break;
-            case "deleteAddress":  handleDeleteAddress(req, resp);  break;
-            case "setDefault":     handleSetDefault(req, resp);     break;
+            case "updateInfo":
+                handleUpdateInfo(req, resp);
+                break;
+            case "changePassword":
+                handleChangePassword(req, resp);
+                break;
+            case "addAddress":
+                handleAddAddress(req, resp);
+                break;
+            case "deleteAddress":
+                handleDeleteAddress(req, resp);
+                break;
+            case "setDefault":
+                handleSetDefault(req, resp);
+                break;
             default:
                 resp.sendRedirect(req.getContextPath() + "/profile");
         }
@@ -71,17 +80,21 @@ public class ProfileServlet extends HttpServlet {
             throws IOException {
 
         User sessionUser = (User) req.getSession(false).getAttribute("sessionUser");
-        String fullname  = req.getParameter("fullname");
-        String email     = req.getParameter("email");
+        String fullname = req.getParameter("fullname");
+        String email = req.getParameter("email");
 
-        if (isBlank(fullname) || isBlank(email)) {
-            setFlashErr(req, "Họ tên và email không được để trống.");
+        if ((fullname == null || fullname.trim().isEmpty()) || (email == null || email.trim().isEmpty())) {
+            req.getSession(false).setAttribute("flashErr", "Họ tên và email không được để trống.");
             resp.sendRedirect(req.getContextPath() + "/profile?tab=info");
             return;
         }
 
-        // Load fresh từ DB để tránh mất các field khác
-        User user = userDAO.findById(sessionUser.getId()).orElse(sessionUser);
+        User user = userDAO.findById(sessionUser.getId()).orElse(null);
+        if (user == null) {
+            req.getSession(false).setAttribute("flashErr", "Tài khoản không tồn tại, vui lòng đăng nhập lại.");
+            resp.sendRedirect(req.getContextPath() + "/login");
+            return;
+        }
         user.setFullname(fullname.trim());
         user.setEmail(email.trim());
         userDAO.update(user);
@@ -90,7 +103,7 @@ public class ProfileServlet extends HttpServlet {
         sessionUser.setFullname(user.getFullname());
         sessionUser.setEmail(user.getEmail());
 
-        setFlash(req, "Cập nhật thông tin thành công!");
+        req.getSession(false).setAttribute("flashMsg", "Cập nhật thông tin thành công!");
         resp.sendRedirect(req.getContextPath() + "/profile?tab=info");
     }
 
@@ -99,23 +112,23 @@ public class ProfileServlet extends HttpServlet {
             throws IOException {
 
         User sessionUser = (User) req.getSession(false).getAttribute("sessionUser");
-        String curPwd     = req.getParameter("curPwd");
-        String newPwd     = req.getParameter("newPwd");
+        String curPwd = req.getParameter("curPwd");
+        String newPwd = req.getParameter("newPwd");
         String confirmPwd = req.getParameter("confirmPwd");
 
         User user = userDAO.findById(sessionUser.getId()).orElse(null);
         if (user == null || !BCrypt.checkpw(curPwd, user.getPassword())) {
-            setFlashErr(req, "Mật khẩu hiện tại không đúng.");
+            req.getSession(false).setAttribute("flashErr", "Mật khẩu hiện tại không đúng.");
             resp.sendRedirect(req.getContextPath() + "/profile?tab=password");
             return;
         }
-        if (isBlank(newPwd) || newPwd.length() < 6) {
-            setFlashErr(req, "Mật khẩu mới phải có ít nhất 6 ký tự.");
+        if ((newPwd == null || newPwd.trim().isEmpty()) || newPwd.length() < 6) {
+            req.getSession(false).setAttribute("flashErr", "Mật khẩu mới phải có ít nhất 6 ký tự.");
             resp.sendRedirect(req.getContextPath() + "/profile?tab=password");
             return;
         }
         if (!newPwd.equals(confirmPwd)) {
-            setFlashErr(req, "Xác nhận mật khẩu không khớp.");
+            req.getSession(false).setAttribute("flashErr", "Xác nhận mật khẩu không khớp.");
             resp.sendRedirect(req.getContextPath() + "/profile?tab=password");
             return;
         }
@@ -123,7 +136,7 @@ public class ProfileServlet extends HttpServlet {
         user.setPassword(BCrypt.hashpw(newPwd, BCrypt.gensalt()));
         userDAO.update(user);
 
-        setFlash(req, "Đổi mật khẩu thành công!");
+        req.getSession(false).setAttribute("flashMsg", "Đổi mật khẩu thành công!");
         resp.sendRedirect(req.getContextPath() + "/profile?tab=password");
     }
 
@@ -132,15 +145,15 @@ public class ProfileServlet extends HttpServlet {
             throws IOException {
 
         User sessionUser = (User) req.getSession(false).getAttribute("sessionUser");
-        String fullname  = req.getParameter("addrFullname");
-        String phone     = req.getParameter("addrPhone");
-        String province  = req.getParameter("addrProvince");
-        String district  = req.getParameter("addrDistrict");
-        String detail    = req.getParameter("addrDetail");
+        String fullname = req.getParameter("addrFullname");
+        String phone = req.getParameter("addrPhone");
+        String province = req.getParameter("addrProvince");
+        String district = req.getParameter("addrDistrict");
+        String detail = req.getParameter("addrDetail");
 
-        if (isBlank(fullname) || isBlank(phone) || isBlank(province)
-                || isBlank(district) || isBlank(detail)) {
-            setFlashErr(req, "Vui lòng điền đầy đủ thông tin địa chỉ.");
+        if ((fullname == null || fullname.trim().isEmpty()) || (phone == null || phone.trim().isEmpty()) || (province == null || province.trim().isEmpty())
+                || (district == null || district.trim().isEmpty()) || (detail == null || detail.trim().isEmpty())) {
+            req.getSession(false).setAttribute("flashErr", "Vui lòng điền đầy đủ thông tin địa chỉ.");
             resp.sendRedirect(req.getContextPath() + "/profile?tab=address");
             return;
         }
@@ -158,7 +171,7 @@ public class ProfileServlet extends HttpServlet {
         addr.setDefault(isFirst);
         addressDAO.save(addr);
 
-        setFlash(req, "Thêm địa chỉ thành công!");
+        req.getSession(false).setAttribute("flashMsg", "Thêm địa chỉ thành công!");
         resp.sendRedirect(req.getContextPath() + "/profile?tab=address");
     }
 
@@ -167,11 +180,11 @@ public class ProfileServlet extends HttpServlet {
             throws IOException {
 
         User sessionUser = (User) req.getSession(false).getAttribute("sessionUser");
-        Long addressId   = parseLong(req.getParameter("addressId"));
+        Long addressId = parseLong(req.getParameter("addressId"));
         if (addressId != null) {
             addressDAO.deleteById(addressId, sessionUser.getId());
         }
-        setFlash(req, "Đã xóa địa chỉ.");
+        req.getSession(false).setAttribute("flashMsg", "Đã xóa địa chỉ.");
         resp.sendRedirect(req.getContextPath() + "/profile?tab=address");
     }
 
@@ -180,30 +193,21 @@ public class ProfileServlet extends HttpServlet {
             throws IOException {
 
         User sessionUser = (User) req.getSession(false).getAttribute("sessionUser");
-        Long addressId   = parseLong(req.getParameter("addressId"));
+        Long addressId = parseLong(req.getParameter("addressId"));
         if (addressId != null) {
             addressDAO.setDefault(addressId, sessionUser.getId());
         }
-        setFlash(req, "Đã cập nhật địa chỉ mặc định.");
+        req.getSession(false).setAttribute("flashMsg", "Đã cập nhật địa chỉ mặc định.");
         resp.sendRedirect(req.getContextPath() + "/profile?tab=address");
     }
 
     // ── Helpers ──────────────────────────────────────────────────────
 
-    private void setFlash(HttpServletRequest req, String msg) {
-        req.getSession(false).setAttribute("flashMsg", msg);
-    }
-
-    private void setFlashErr(HttpServletRequest req, String msg) {
-        req.getSession(false).setAttribute("flashErr", msg);
-    }
-
-    private boolean isBlank(String s) {
-        return s == null || s.trim().isEmpty();
-    }
-
     private Long parseLong(String s) {
-        try { return (s != null && !s.isEmpty()) ? Long.parseLong(s) : null; }
-        catch (NumberFormatException e) { return null; }
+        try {
+            return (s != null && !s.isEmpty()) ? Long.parseLong(s) : null;
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 }

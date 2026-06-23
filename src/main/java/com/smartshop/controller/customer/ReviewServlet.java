@@ -13,12 +13,10 @@ import com.smartshop.entity.User;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.MultipartConfig;
 import javax.servlet.annotation.WebServlet;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.Part;
+import javax.servlet.http.*;
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -28,15 +26,15 @@ import java.util.stream.Collectors;
 @MultipartConfig(maxFileSize = 5 * 1024 * 1024, maxRequestSize = 25 * 1024 * 1024)
 public class ReviewServlet extends HttpServlet {
 
-    private final ReviewDAO  reviewDAO  = new ReviewDAO();
-    private final OrderDAO   orderDAO   = new OrderDAO();
+    private final ReviewDAO reviewDAO = new ReviewDAO();
+    private final OrderDAO orderDAO = new OrderDAO();
     private final ProductDAO productDAO = new ProductDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
-        Long orderId   = parseLong(req.getParameter("orderId"));
+        Long orderId = parseLong(req.getParameter("orderId"));
         Long productId = parseLong(req.getParameter("productId"));
 
         if (orderId == null || productId == null) {
@@ -45,11 +43,9 @@ public class ReviewServlet extends HttpServlet {
         }
 
         // Kiểm tra flash success (sau khi POST redirect)
-        javax.servlet.http.HttpSession session = req.getSession(false);
-        boolean justSubmitted = session != null && Boolean.TRUE.equals(session.getAttribute("reviewSuccess"));
-        if (justSubmitted) {
-            session.removeAttribute("reviewSuccess");
-        }
+        HttpSession session = req.getSession(false);
+        boolean justSubmitted = session != null && session.getAttribute("reviewSuccess") != null;
+        if (justSubmitted) session.removeAttribute("reviewSuccess");
 
         // Nếu đã review rồi (và không phải vừa submit) → redirect về chi tiết đơn hàng
         if (!justSubmitted && reviewDAO.hasReviewed(orderId, productId)) {
@@ -93,10 +89,10 @@ public class ReviewServlet extends HttpServlet {
             return;
         }
 
-        Long    orderId   = parseLong(req.getParameter("orderId"));
-        Long    productId = parseLong(req.getParameter("productId"));
-        Integer rating    = parseInteger(req.getParameter("rating"));
-        String  comment   = req.getParameter("comment");
+        Long orderId = parseLong(req.getParameter("orderId"));
+        Long productId = parseLong(req.getParameter("productId"));
+        Integer rating = parseInteger(req.getParameter("rating"));
+        String comment = req.getParameter("comment");
 
         String reviewBase = req.getContextPath() + "/review?orderId=" + orderId + "&productId=" + productId;
 
@@ -107,19 +103,19 @@ public class ReviewServlet extends HttpServlet {
 
         Optional<OrderStatus> statusOpt = orderDAO.findStatusByIdAndUser(orderId, sessionUser.getId());
         if (!statusOpt.isPresent() || statusOpt.get() != OrderStatus.DELIVERED) {
-            setFlashError(req, "Chỉ có thể đánh giá sản phẩm trong đơn hàng đã giao thành công.");
+            req.getSession(false).setAttribute("reviewError", "Chỉ có thể đánh giá sản phẩm trong đơn hàng đã giao thành công.");
             resp.sendRedirect(reviewBase);
             return;
         }
 
         if (rating == null || rating < 1 || rating > 5) {
-            setFlashError(req, "Vui lòng chọn số sao đánh giá.");
+            req.getSession(false).setAttribute("reviewError", "Vui lòng chọn số sao đánh giá.");
             resp.sendRedirect(reviewBase);
             return;
         }
 
         if (comment == null || comment.trim().length() < 20) {
-            setFlashError(req, "Nhận xét phải có ít nhất 20 ký tự.");
+            req.getSession(false).setAttribute("reviewError", "Nhận xét phải có ít nhất 20 ký tự.");
             resp.sendRedirect(reviewBase);
             return;
         }
@@ -127,31 +123,24 @@ public class ReviewServlet extends HttpServlet {
         try {
             List<Part> imageParts = getValidImageParts(req);
 
-            Optional<Review> existing = reviewDAO.findByOrderAndProduct(orderId, productId);
-            Review savedReview;
-
-            if (existing.isPresent() || reviewDAO.hasReviewed(orderId, productId)) {
-                setFlashError(req, "Bạn đã đánh giá sản phẩm này rồi.");
-                resp.sendRedirect(reviewBase);
-                return;
-            } else {
-                Review r = new Review();
-                r.setOrder(buildOrderRef(orderId));
-                r.setUser(sessionUser);
-                r.setProduct(buildProductRef(productId));
-                r.setRating(rating);
-                r.setComment(comment.trim());
-                savedReview = reviewDAO.save(r);
-            }
+            Review r = Review.builder()
+                    .order(Order.builder().id(orderId).build())
+                    .user(sessionUser)
+                    .product(Product.builder().id(productId).build())
+                    .rating(rating)
+                    .comment(comment.trim())
+                    .build();
+            Review savedReview = reviewDAO.save(r);
 
             if (!imageParts.isEmpty()) {
                 String uploadDir = getServletContext().getRealPath("/uploads/reviews/");
                 new File(uploadDir).mkdirs();
                 for (Part part : imageParts) {
                     String fileName = saveFile(part, uploadDir);
-                    ReviewImage img = new ReviewImage();
-                    img.setReview(savedReview);
-                    img.setImageUrl("/uploads/reviews/" + fileName);
+                    ReviewImage img = ReviewImage.builder()
+                            .review(savedReview)
+                            .imageUrl("/uploads/reviews/" + fileName)
+                            .build();
                     reviewDAO.saveImage(img);
                 }
             }
@@ -160,14 +149,14 @@ public class ReviewServlet extends HttpServlet {
             resp.sendRedirect(reviewBase);
         } catch (Exception e) {
             e.printStackTrace();
-            setFlashError(req, "Có lỗi xảy ra, vui lòng thử lại.");
+            req.getSession(false).setAttribute("reviewError", "Có lỗi xảy ra, vui lòng thử lại.");
             resp.sendRedirect(reviewBase);
         }
     }
 
     private void handleDelete(HttpServletRequest req, HttpServletResponse resp, User sessionUser)
             throws IOException {
-        Long reviewId  = parseLong(req.getParameter("reviewId"));
+        Long reviewId = parseLong(req.getParameter("reviewId"));
         Long productId = parseLong(req.getParameter("productId"));
 
         if (reviewId == null) {
@@ -177,55 +166,54 @@ public class ReviewServlet extends HttpServlet {
 
         reviewDAO.delete(reviewId, sessionUser.getId());
 
-        String redirectUrl = productId != null
-                ? req.getContextPath() + "/product?id=" + productId + "&deleted=1"
-                : req.getContextPath() + "/orders";
+        String redirectUrl =
+                productId != null
+                        ? req.getContextPath() + "/product?id=" + productId + "&deleted=1"
+                        : req.getContextPath() + "/orders";
         resp.sendRedirect(redirectUrl);
     }
 
     private List<Part> getValidImageParts(HttpServletRequest req) throws IOException, ServletException {
-        return req.getParts().stream()
-                .filter(p -> "images".equals(p.getName())
-                        && p.getSubmittedFileName() != null
-                        && !p.getSubmittedFileName().isEmpty()
-                        && p.getSize() > 0)
-                .limit(5)
-                .collect(Collectors.toList());
+        List<Part> gioChuaAnh = new ArrayList<>();
+        for (Part p : req.getParts()) {
+            
+            // Kiểm tra xem món đồ này có phải là ảnh hợp lệ không?
+            boolean laAnhDungChuan = "images".equals(p.getName()) 
+                                  && p.getSubmittedFileName() != null 
+                                  && !p.getSubmittedFileName().isEmpty() 
+                                  && p.getSize() > 0;
+
+            if (laAnhDungChuan) {
+                gioChuaAnh.add(p);
+            }
+            if (gioChuaAnh.size() == 5) {
+                break;
+            }
+        }
+        return gioChuaAnh;
     }
 
     private String saveFile(Part part, String uploadDir) throws IOException {
         String original = part.getSubmittedFileName();
-        String ext = original.contains(".")
-                ? original.substring(original.lastIndexOf('.'))
-                : ".jpg";
+        String ext = original.contains(".") ? original.substring(original.lastIndexOf('.')) : ".jpg";
         String fileName = UUID.randomUUID().toString() + ext;
         part.write(uploadDir + "/" + fileName);
         return fileName;
     }
 
-    private void setFlashError(HttpServletRequest req, String msg) {
-        req.getSession(false).setAttribute("reviewError", msg);
-    }
-
-    private Order buildOrderRef(Long orderId) {
-        Order o = new Order();
-        o.setId(orderId);
-        return o;
-    }
-
-    private Product buildProductRef(Long productId) {
-        Product p = new Product();
-        p.setId(productId);
-        return p;
-    }
-
     private Long parseLong(String s) {
-        try { return (s != null && !s.isEmpty()) ? Long.parseLong(s.trim()) : null; }
-        catch (NumberFormatException e) { return null; }
+        try {
+            return (s != null && !s.isEmpty()) ? Long.parseLong(s.trim()) : null;
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     private Integer parseInteger(String s) {
-        try { return (s != null && !s.isEmpty()) ? Integer.parseInt(s.trim()) : null; }
-        catch (NumberFormatException e) { return null; }
+        try {
+            return (s != null && !s.isEmpty()) ? Integer.parseInt(s.trim()) : null;
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 }

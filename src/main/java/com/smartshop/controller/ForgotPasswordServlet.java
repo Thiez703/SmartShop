@@ -32,7 +32,7 @@ public class ForgotPasswordServlet extends HttpServlet {
 
         String email = req.getParameter("email");
 
-        if (email == null || email.isBlank()) {
+        if (email == null || email.trim().isEmpty()) {
             req.setAttribute("errorMsg", "Vui lòng nhập email.");
             req.getRequestDispatcher("/WEB-INF/views/auth/forgot-password.jsp").forward(req, resp);
             return;

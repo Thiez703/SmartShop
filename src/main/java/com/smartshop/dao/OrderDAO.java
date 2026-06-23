@@ -73,7 +73,7 @@ public class OrderDAO {
         }
     }
 
-    // đã hiểu nhung cần đọc lại
+    // đã hiểu
     //Tìm 1 đơn hàng cụ thể
     public Optional<Order> findByIdForUser(Long orderId, Long userId) {
         EntityManager em = JPAUtil.getEntityManager();
@@ -194,10 +194,11 @@ public class OrderDAO {
             if (order.getAddress() != null) {
                 order.setAddress(em.getReference(Address.class, order.getAddress().getId()));
             }
+            //lập các sản phẩm
             for (OrderDetail d : order.getOrderDetails()) {
-                Product managed = em.find(Product.class, d.getProduct().getId());
-                d.setProduct(managed);
-                if (d.getProductName() == null || d.getProductName().isEmpty()) {
+                Product managed = em.find(Product.class, d.getProduct().getId()); //lấy sp theo id
+                d.setProduct(managed); // gán cái sp vừa tìm được vào product trong hóa đơn
+                if (d.getProductName() == null || d.getProductName().isEmpty()) {// đảm bảo phải có tên
                     d.setProductName(managed.getName());
                 }
                 if (managed.getStockQuantity() < d.getQuantity()) {
