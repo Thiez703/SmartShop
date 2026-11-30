@@ -17,6 +17,22 @@
         <hibernate.version>5.6.15.Final</hibernate.version>
     </properties>
 
+    <dependencyManagement>
+        <dependencies>
+            <!-- Hibernate 5.6 kéo byte-buddy 1.12 (không hiểu Java 21), Mockito 5 cần bản mới -->
+            <dependency>
+                <groupId>net.bytebuddy</groupId>
+                <artifactId>byte-buddy</artifactId>
+                <version>1.15.10</version>
+            </dependency>
+            <dependency>
+                <groupId>net.bytebuddy</groupId>
+                <artifactId>byte-buddy-agent</artifactId>
+                <version>1.15.10</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
     <dependencies>
 
         <!-- ==================== SERVLET API ==================== -->
@@ -104,6 +120,14 @@
             <scope>test</scope>
         </dependency>
 
+        <!-- Mockito 5 (inline mock maker mặc định): mock DAO/static util cho unit test controller -->
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-core</artifactId>
+            <version>5.14.2</version>
+            <scope>test</scope>
+        </dependency>
+
     </dependencies>
 
     <build>
@@ -136,6 +160,43 @@
                 <version>3.4.0</version>
                 <configuration>
                     <failOnMissingWebXml>true</failOnMissingWebXml>
+                </configuration>
+            </plugin>
+
+            <!-- ==================== TOMCAT 9 RUNNER (CARGO) ==================== -->
+            <!-- Khởi động Tomcat 9 và chạy ứng dụng: .\mvnw cargo:run -->
+            <!-- Tự động tải Tomcat 9.0.98 nếu chưa có; deploy tại http://localhost:8080/SmartShop -->
+            <plugin>
+                <groupId>org.codehaus.cargo</groupId>
+                <artifactId>cargo-maven3-plugin</artifactId>
+                <version>1.10.18</version>
+                <configuration>
+                    <container>
+                        <containerId>tomcat9x</containerId>
+                        <type>installed</type>
+                        <zipUrlInstaller>
+                            <url>https://repo1.maven.org/maven2/org/apache/tomcat/tomcat/9.0.98/tomcat-9.0.98.zip</url>
+                            <downloadDir>${user.home}/.cargo/downloads</downloadDir>
+                            <extractDir>${user.home}/.cargo/installs</extractDir>
+                        </zipUrlInstaller>
+                    </container>
+                    <configuration>
+                        <type>standalone</type>
+                        <properties>
+                            <cargo.servlet.port>8080</cargo.servlet.port>
+                            <cargo.logging>medium</cargo.logging>
+                        </properties>
+                    </configuration>
+                    <deployables>
+                        <deployable>
+                            <groupId>com.smartshop</groupId>
+                            <artifactId>SmartShop</artifactId>
+                            <type>war</type>
+                            <properties>
+                                <context>/SmartShop</context>
+                            </properties>
+                        </deployable>
+                    </deployables>
                 </configuration>
             </plugin>
 

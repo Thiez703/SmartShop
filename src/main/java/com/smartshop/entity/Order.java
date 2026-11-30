@@ -50,6 +50,7 @@ public class Order {
 
     /** Khách hàng đã xác nhận nhận hàng (sau khi shop chuyển sang DELIVERED) */
     @Column(name = "customer_confirmed", nullable = false)
+    @Builder.Default
     private boolean customerConfirmed = false;
 
     @Column(name = "created_at", nullable = false, updatable = false)
